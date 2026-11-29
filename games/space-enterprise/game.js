@@ -1,7 +1,8 @@
-import {fmt} from './format.js?v=X01c';
-import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X01c';
+import {fmt} from './format.js?v=X02b';
+import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X02b';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=X01c';
+import {key,pack,unpack} from './save.js?v=X02b';
+import {contracts,contractStatus} from './contracts.js?v=X02b';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -17,9 +18,9 @@ function resume(){const old=state;state=accrue(old,Date.now(),old.legacy,true);a
 try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now(),old.legacy,true);welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
 
 const el=id=>document.getElementById(id);
-let activeWorld='lunar',activeView='worlds',activeDivision='automation';
+let activeWorld='lunar',activeView='worlds',activeDivision='automation',activeFilter='available';
 const divisionInfo={engineering:['Industrial Engineering','Reduce business upgrade costs.'],planetary:['Planetary Sciences','Improve production on individual worlds.'],logistics:['Commercial Logistics','Support future commercial contracts.'],exploration:['Exploration Sciences','Support future expeditions.'],construction:['Advanced Construction','Support future industrial construction and megaprojects.']};
-function selectView(view){activeView=view;el('world-view').hidden=view!=='worlds';el('research').hidden=view!=='research';for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));render()}
+function selectView(view){activeView=view;el('world-view').hidden=view!=='worlds';el('research').hidden=view!=='research';el('contracts').hidden=view!=='contracts';for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));render()}
 function selectDivision(id){activeDivision=id;for(const b of document.querySelectorAll('[data-division]'))b.setAttribute('aria-pressed',String(b.dataset.division===id));el('automation-panel').hidden=!['automation','engineering','planetary'].includes(id);el('division-preview').hidden=!el('automation-panel').hidden;el('research-heading').textContent=id==='automation'?'Advanced Automation':divisionInfo[id][0];if(!el('division-preview').hidden){el('division-title').textContent=divisionInfo[id][0];el('division-description').textContent=divisionInfo[id][1]}render()}
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>selectView(b.dataset.view);
 for(const b of document.querySelectorAll('[data-division]'))b.onclick=()=>selectDivision(b.dataset.division);
@@ -43,13 +44,18 @@ for(const item of research){
  card.querySelector('button').onclick=()=>{if(blocked)return;state=buyResearch(accrue(state,Date.now()),item.id);persist();render()};
  el('research-cards').append(card);researchCards.set(item.id,card);
 }
+const contractCards=new Map();
+for(const c of contracts){const card=document.createElement('section');card.className='business contract-card';card.innerHTML='<small class="client"></small><h3></h3><p class="objective"></p><progress max="1" value="0"></progress><p class="progress-text"></p><p class="reward"></p><button type="button" disabled>Claiming available in X02c</button>';card.querySelector('.client').textContent=c.client;card.querySelector('h3').textContent=c.name;card.querySelector('.objective').textContent=c.objective;card.querySelector('.reward').textContent='Reward: '+c.reward;el('contract-cards').append(card);contractCards.set(c.id,card)}
+function selectFilter(filter){activeFilter=filter;for(const b of document.querySelectorAll('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===filter));renderContracts()}
+for(const b of document.querySelectorAll('[data-filter]'))b.onclick=()=>selectFilter(b.dataset.filter);
+function renderContracts(){let shown=0,ready=0,discovered=0;for(const c of contracts){const card=contractCards.get(c.id),status=contractStatus(state,c),p=c.progress(state);if(status!=='locked')discovered++;if(status==='ready')ready++;const visible=activeFilter==='available'?status!=='locked':activeFilter==='ready'?status==='ready':false;card.hidden=!visible;if(!visible)continue;shown++;card.querySelector('progress').max=p.max;card.querySelector('progress').value=p.done;card.querySelector('progress').setAttribute('aria-label',c.objective);card.querySelector('.progress-text').textContent=p.done+'/'+p.max+' · '+(status==='ready'?'Objective achieved':'In progress · No deadline');card.querySelector('button').hidden=status!=='ready'}el('contract-summary').textContent=discovered+'/'+contracts.length+' discovered · '+ready+' ready · 0 claimed';el('contract-empty').hidden=shown>0;el('contract-empty').textContent=activeFilter==='completed'?'No claimed contracts yet. Claiming activates in X02c.':activeFilter==='ready'?'No objectives ready to claim.':'No available contracts.'}
 function render(){
  el('credits').textContent=fmt(state.credits);el('income').textContent='+'+fmt(total(state))+' credits/sec';
  if(!worldAvailable(state,worlds.find(w=>w.id===activeWorld)))activeWorld='lunar';
  for(const w of worlds){const button=worldButtons.get(w.id);button.disabled=!worldAvailable(state,w);button.setAttribute('aria-pressed',String(w.id===activeWorld))}
  const locked=worlds.find(w=>!worldAvailable(state,w));
  el('world-hint').textContent=locked?locked.name+': build the '+businesses.find(b=>b.id===locked.requires).name+' and hold '+fmt(units(businesses.find(b=>b.id===locked.first).unlock))+' credits.':'Travel is free. All worlds keep earning.';
- el('world-title').textContent=activeView==='research'?'Research Center':worlds.find(w=>w.id===activeWorld).name;
+ el('world-title').textContent=activeView==='contracts'?'Commercial Contracts':activeView==='research'?'Research Center':worlds.find(w=>w.id===activeWorld).name;
  for(const w of worlds){const scene=el(w.id==='lunar'?'scene':w.id+'-scene');scene.hidden=activeWorld!==w.id;scene.setAttribute('aria-label',w.name+' outpost with '+businesses.filter(b=>worldOf(b)===w.id&&state.levels[b.id]).map(b=>b.name).join(', '))}
  let revealed=false;
  for(const b of businesses){
@@ -76,6 +82,7 @@ function render(){
  el('world-development').textContent=worlds.map(w=>w.name+' collective bonus: +'+worldBonus(state,w)+'%').join(' · ');
  el('research-factor').textContent=activeDivision==='engineering'?'Current upgrade discount: '+engineeringDiscount(state)+'%':activeDivision==='planetary'?worlds.map(w=>w.name+': +'+planetaryBonus(state,w.id)+'%').join(' · '):'Research income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
  for(const item of research){const card=researchCards.get(item.id),button=card.querySelector('button'),owned=state.research.includes(item.id),req=researchRequirement(state,item);card.hidden=(item.division||'automation')!==activeDivision;button.textContent=owned?'Researched':'Research · '+fmt(units(item.price))+' credits';button.disabled=blocked||owned||!!req||state.credits<units(item.price);card.querySelector('.hint').textContent=owned?'Permanent benefit active.':req|| (state.credits<units(item.price)?'Insufficient credits.':'Available to research.')}
+ if(activeView==='contracts')renderContracts();
  el('district').hidden=activeWorld!=='lunar'||!state.levels.fuel;
  // Decorative traffic follows ownership; no effect on production or saved state.
  el('traffic-cargo').hidden=!state.levels.cargo;
@@ -96,6 +103,6 @@ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){blocked=true
 el('continue').onclick=()=>el('welcome').hidden=true;
 el('settings-toggle').onclick=()=>{el('settings').hidden=!el('settings').hidden;el('settings-toggle').setAttribute('aria-expanded',String(!el('settings').hidden))};
 el('export').onclick=()=>{if(!blocked)checkpoint();const url=URL.createObjectURL(new Blob([JSON.stringify(pack(state),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='space-enterprise-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-el('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error('File too large');const next=unpack(JSON.parse(await file.text()));if(!confirm('Replace current progress with this backup?'))return;next.last=Date.now();localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;activeWorld='lunar';blocked=false;selectDivision('automation');selectView('worlds');persist();render();el('welcome').hidden=true}catch(err){alert('Restore failed. Current progress was not replaced.')}finally{e.target.value=''}};
-el('reset').onclick=()=>{if(!confirm('Reset Space Enterprise? All current progress will be lost.'))return;const next=initial(Date.now());try{localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;activeWorld='lunar';blocked=false;selectDivision('automation');selectView('worlds');persist();render();el('welcome').hidden=true}catch{warn('Reset failed: storage unavailable.')}};
+el('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error('File too large');const next=unpack(JSON.parse(await file.text()));if(!confirm('Replace current progress with this backup?'))return;next.last=Date.now();localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;activeWorld='lunar';blocked=false;selectFilter('available');selectDivision('automation');selectView('worlds');persist();render();el('welcome').hidden=true}catch(err){alert('Restore failed. Current progress was not replaced.')}finally{e.target.value=''}};
+el('reset').onclick=()=>{if(!confirm('Reset Space Enterprise? All current progress will be lost.'))return;const next=initial(Date.now());try{localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;activeWorld='lunar';blocked=false;selectFilter('available');selectDivision('automation');selectView('worlds');persist();render();el('welcome').hidden=true}catch{warn('Reset failed: storage unavailable.')}};
 
