@@ -1,0 +1,23 @@
+# Idle World — Goal Box v1.0
+
+## Primary goal
+Create a collection of relaxing, casual, one-handed idle games for personal enjoyment, accessible from a single cover page.
+
+## Guardrails
+- Portrait-first, thumb-friendly controls; useful interactions within 30 seconds.
+- No energy or stamina timers, forced cooldowns, login obligations, combat, advertising or monetization.
+- Automatic income and elapsed-time offline progression; no punishment for absence.
+- Simple purchases and upgrades; avoid inventory, staffing and complex production chains.
+- Generate graphics, menus, buttons and lightweight animations in HTML/CSS; no dependency on Game Graphics Workshop or external assets.
+- Local automatic saving, independent per game; backup/restore planned.
+- Vanilla HTML, CSS and JavaScript; no server or framework required.
+- Personal use; keep scope small and expand through verified increments.
+
+## Final target
+A mobile-friendly, installable web collection with a cover page, multiple independently playable idle games and reusable, tested shared functionality. Space Enterprise is the first game: begin with a lunar mine, earn credits, upgrade businesses and eventually expand to other worlds. No forced prestige reset.
+
+## Success criteria
+A player can open the hub, select a game, make an affordable upgrade with one hand, leave and return to preserved progress and earned income. New games can be added without rewriting existing games.
+
+## Status
+Initial direction established 2026-11-28. Theme details, balancing, research and future game selection remain adjustable. Verify each increment before expanding.
