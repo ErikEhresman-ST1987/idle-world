@@ -1,11 +1,16 @@
 // Versioned local save; imported backups restore their snapshot, not duplicate historical earnings.
 export const key='idle-world:space-enterprise:save';
-export function pack(s){return {schemaVersion:6,gameId:'space-enterprise',savedAt:s.last,state:{credits:s.credits,levels:{...s.levels},research:[...(s.research||[])]}}}
+export function pack(s){return {schemaVersion:7,gameId:'space-enterprise',savedAt:s.last,state:{credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])]}}}
 export function unpack(x){
- if(!x||![1,2,3,4,5,6].includes(x.schemaVersion)||x.gameId!=='space-enterprise'||!Number.isSafeInteger(x.savedAt)||x.savedAt<0||!x.state||!Number.isFinite(x.state.credits)||x.state.credits<0)throw Error('Invalid save');
+ if(!x||![1,2,3,4,5,6,7].includes(x.schemaVersion)||x.gameId!=='space-enterprise'||!Number.isSafeInteger(x.savedAt)||x.savedAt<0||!x.state)throw Error('Invalid save');
+ const modern=x.schemaVersion===7;
+ const c=x.state.credits;
+ if(modern?typeof c!=='string'||!/^\d{1,400}$/.test(c):!Number.isFinite(c)||c<0)throw Error('Invalid credits');
+ if(modern&&(typeof x.state.carry!=='string'||!/^\d{1,3}$/.test(x.state.carry)||BigInt(x.state.carry)>999n))throw Error('Invalid carry');
+ const credits=modern?BigInt(c):BigInt(Math.floor(c))*1000000n+BigInt(Math.round((c-Math.floor(c))*1000000));
  const levels=x.state.levels,ids=['mine','solar','refinery','water','cargo','fuel','manufacturing','spaceport','shipyard','trade','survey','crystal','thermal','materials','deserttrade','oceansurvey','marine','tidal','aquatic','oceantrade'];if(!levels||typeof levels!=='object'||Array.isArray(levels)||Object.keys(levels).some(k=>!ids.slice(0,x.schemaVersion<3?10:x.schemaVersion<6?15:20).includes(k)))throw Error('Invalid businesses');
  let gap=false;for(const id of ids){const n=levels[id]??0;if(!Number.isSafeInteger(n)||n<0||n>1500||(gap&&n>0))throw Error('Invalid level');if(!n)gap=true}if(!levels.mine)throw Error('Missing mine');
  const research=x.schemaVersion===1?[]:x.state.research;
  if(!Array.isArray(research)||new Set(research).size!==research.length||research.some(id=>!['automation','optimization','quantum','logistics'].includes(id)))throw Error('Invalid research');
- return {credits:x.state.credits,levels:{...levels},research:[...research],last:x.savedAt,legacy:x.schemaVersion===1,previousEconomy:x.schemaVersion<4,previousModernization:x.schemaVersion<5};
+ return {credits,carry:modern?BigInt(x.state.carry):0n,levels:{...levels},research:[...research],last:x.savedAt,legacy:x.schemaVersion===1,previousEconomy:x.schemaVersion<4,previousModernization:x.schemaVersion<5};
 }
