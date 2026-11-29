@@ -1,7 +1,7 @@
-import {fmt} from './format.js?v=N02';
-import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=N02';
+import {fmt} from './format.js?v=S07c';
+import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=S07c';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=N02';
+import {key,pack,unpack} from './save.js?v=S07c';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -77,6 +77,7 @@ function render(){
  el('traffic-spaceport').hidden=!state.levels.spaceport;
  el('traffic-trade').hidden=!state.levels.trade;
  el('ocean-vessel').hidden=!state.levels.oceantrade;
+ el('ice-vessel').hidden=!state.levels.polartrade;
  el('scene').setAttribute('aria-label','Lunar outpost with '+businesses.filter(b=>worldOf(b)==='lunar'&&state.levels[b.id]).map(b=>b.name).join(', '));
 }
 render();
