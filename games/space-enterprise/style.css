@@ -6,3 +6,27 @@
 
 /* S04: second district appears with the fuel depot; CSS-only facilities. */
 .quantity{position:sticky;top:0;z-index:2;background:#101827;padding:8px 0 10px;color:#b7c5d8;font-size:.85rem}.quantity>div{display:flex;gap:6px}.quantity button{flex:1;min-height:44px;margin-top:5px;background:#293b50;color:#edf4ff}.quantity button[aria-pressed=true]{background:#85d9c1;color:#102a30}.district{height:205px}.district-label{position:absolute;top:12px;left:12px;color:#dce8f4;font-size:.75rem}.fuel{left:8%;bottom:66px;width:23%;height:39px;border-radius:12px 12px 5px 5px;background:repeating-linear-gradient(90deg,#6d8497 0 8px,#b7c9d2 8px 19px,#6d8497 19px 24px);border-bottom:5px solid #d7a768}.manufacturing{left:39%;bottom:66px;width:26%;height:38px;background:linear-gradient(135deg,#c4d0db,#63758a);border-radius:4px}.manufacturing:before{content:"";position:absolute;bottom:100%;left:15%;width:12px;height:24px;background:#9caebe;box-shadow:24px 0 #9caebe}.manufacturing:after{content:"";position:absolute;inset:12px 8px auto;height:7px;background:#e9b46c}.spaceport{left:8%;bottom:15px;width:32%;height:30px;border:2px dashed #e1c180;border-radius:50%;background:#44556b}.spaceport:after{content:"";position:absolute;inset:-15px 12px 8px;background:linear-gradient(#dce7ef,#7194b0);clip-path:polygon(50% 0,100% 85%,70% 75%,50% 100%,30% 75%,0 85%)}.shipyard{right:6%;bottom:15px;width:43%;height:36px;border:4px solid #aab8c8;border-bottom:0;background:repeating-linear-gradient(90deg,transparent 0 20px,#708299 20px 24px)}.shipyard:after{content:"";position:absolute;inset:8px 10px 2px;background:#c3d1df;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%)}.trade{right:7%;bottom:66px;width:19%;height:62px;background:linear-gradient(90deg,#647a91,#b8c8d8);border-radius:8px 8px 2px 2px}.trade:after{content:"";position:absolute;inset:9px 6px;background:repeating-linear-gradient(0deg,#7fe1e0 0 5px,#42566e 5px 11px)}
+
+/* S05: decorative motion only. Hidden facilities do not animate.
+   Slow cycles and transform/opacity effects keep the scene calm. */
+.solar-array:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#d8f6ff88 48%,transparent 65%);background-size:240% 100%;animation:solar-glint 9s linear infinite}
+@keyframes solar-glint{0%,45%{background-position:100% 0}85%,100%{background-position:0 0}}
+.refinery:before,.refinery:after{animation:process-light 4s ease-in-out infinite alternate}.refinery:after{animation-delay:1.5s}
+@keyframes process-light{from{border-top-color:#a98b68}to{border-top-color:#ffdda1}}
+.water:after{transform-origin:left;animation:water-flow 5s ease-in-out infinite}
+@keyframes water-flow{0%,100%{transform:scaleX(.45);opacity:.65}50%{transform:scaleX(1);opacity:1}}
+.cargo:after{animation:cargo-arrival 18s ease-in-out infinite}
+@keyframes cargo-arrival{0%,100%{transform:translate(110px,-110px);opacity:0}12%{opacity:1}30%,65%{transform:translate(0,0);opacity:1}88%{transform:translate(-100px,-110px);opacity:0}}
+.fuel:after{content:"";position:absolute;left:12%;right:12%;bottom:7px;height:4px;background:repeating-linear-gradient(90deg,#8ce9e5 0 7px,transparent 7px 12px);animation:soft-light 3.5s ease-in-out infinite alternate}
+@keyframes soft-light{from{opacity:.35}to{opacity:1}}
+.manufacturing:after{background:repeating-linear-gradient(90deg,#e9b46c 0 8px,#596d84 8px 14px);background-size:28px 100%;animation:machine-flow 3s linear infinite}
+@keyframes machine-flow{to{background-position:28px 0}}
+.spaceport:after{animation:launch-cycle 22s ease-in-out infinite}
+@keyframes launch-cycle{0%,25%,100%{transform:translateY(0);opacity:1}45%{transform:translateY(-150px);opacity:0}65%{transform:translateY(-150px);opacity:0}85%{transform:translateY(0);opacity:1}}
+.shipyard:before{content:"";position:absolute;z-index:1;left:8%;top:3px;width:6px;height:25px;background:#9de9ed99;animation:yard-scan 6s ease-in-out infinite alternate}
+@keyframes yard-scan{to{transform:translateX(65px)}}
+.trade:after{animation:soft-light 6s ease-in-out infinite alternate}
+.skyship{position:absolute;left:-48px;top:42px;width:34px;height:10px;background:linear-gradient(#dce7ef,#7194b0);clip-path:polygon(0 45%,40% 0,72% 20%,100% 55%,65% 100%,20% 80%);animation:sky-cross 32s linear infinite;pointer-events:none}
+.skyship.second{top:72px;animation-duration:23s;animation-delay:-11s;transform:scale(.7)}
+@keyframes sky-cross{0%,35%{left:-48px;opacity:0}40%{opacity:.8}78%{opacity:.8}85%,100%{left:110%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.skyship{display:none!important}}
