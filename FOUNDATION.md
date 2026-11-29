@@ -19,9 +19,9 @@ Single currency: credits. Businesses generate independent passive income. Start 
 ## Development increments
 IW01: cover page, game registry and navigation-ready structure; documentation.
 S01: playable lunar scene, credit counter, mine and upgrade.
-S02: additional business purchases and upgrades.
+S02: four additional businesses, sequential discovery, combined income and visual unlock progression (brought forward from S04 with user approval).
 S03: versioned saving and offline income.
-S04: visual unlock progression.
+S04: refine visual progression if needed; initial building unlocks implemented in S02.
 S05: lightweight CSS animations.
 S06: optional research and milestone bonuses.
 S07: additional worlds.
@@ -32,4 +32,4 @@ Add second game only after first game's core is verified; extract reusable modul
 IW01: cover loads; portrait layout is readable; Space Enterprise is correctly marked in development; no broken launch links; future entries can be added via registry. S01 onward: verify actual mobile behavior, purchase arithmetic, elapsed income, save isolation and navigation as applicable. Record pass/fail before next increment. Never label untested functionality as verified.
 
 ## Current status
-IW01 deployed and visually verified on iPad; phone portrait remains untested. S01 implemented: standalone game, CSS lunar scene, elapsed-time session income and mine upgrades. Starts with 10 credits; rate equals level, upgrade cost is ceil(10 × 1.6^(level−1)). S01 device verification pending. No persistence, closed-game offline earnings or PWA yet. Decisions are revisable; document changes and verification results. Use smallest meaningful increments, modular commented code, and avoid speculative abstractions.
+IW01 deployed and visually verified on iPad; phone portrait remains untested. S01 implemented: standalone game, CSS lunar scene, elapsed-time session income and mine upgrades. Starts with 10 credits; rate equals level, upgrade cost is ceil(10 × 1.6^(level−1)). S01 verified on iPad: live game, scenery, credit accrual, upgrades, increased rate and disabled unaffordable button; user enjoyed gameplay. Animation and return navigation not explicitly verified. S02 implemented; device verification pending. Upgrade base costs: mine 10, solar 40, refinery 200, water 1000, cargo 6000; each grows by 1.6 per level, income grows linearly. No persistence, closed-game offline earnings or PWA yet. Decisions are revisable; document changes and verification results. Use smallest meaningful increments, modular commented code, and avoid speculative abstractions.
