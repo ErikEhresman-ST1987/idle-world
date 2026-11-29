@@ -1,7 +1,7 @@
-import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations} from './economy.js?v=E04b';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=E04c';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=E04b';
-let state=initial(Date.now()), blocked=false, lastWrite=0;
+import {key,pack,unpack} from './save.js?v=E04c';
+let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
 function persist(){
@@ -10,8 +10,10 @@ function persist(){
  catch(e){warn('Saving unavailable. Export a backup before leaving.');return false}
 }
 function reconcile(){state=accrue(state,Date.now())}
-function welcome(seconds,earned){if(seconds<10)return;document.getElementById('away').textContent=Math.floor(seconds/60)+' min '+Math.floor(seconds%60)+' sec away';document.getElementById('earned').textContent='+'+Math.floor(earned).toLocaleString()+' credits';document.getElementById('welcome').hidden=false}
-try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now(),old.legacy);welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
+function duration(seconds){const n=Math.floor(seconds);return Math.floor(n/3600)+' hr '+Math.floor(n%3600/60)+' min '+n%60+' sec'}
+function welcome(seconds,earned){if(seconds<10)return;document.getElementById('away').textContent='Time away: '+duration(seconds);document.getElementById('credited').textContent='Credited time: '+duration(Math.min(seconds,offlineCapSeconds));document.getElementById('cap-status').textContent=seconds>=offlineCapSeconds?'Maximum offline earnings reached.':'Offline earnings accumulate for up to 12 hours.';document.getElementById('earned').textContent='+'+Math.floor(earned).toLocaleString()+' credits';document.getElementById('welcome').hidden=false}
+function resume(){const old=state;state=accrue(old,Date.now(),old.legacy,true);away=false;welcome((state.last-old.last)/1000,state.credits-old.credits);persist()}
+try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now(),old.legacy,true);welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
 
 const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('en-US');
 let activeWorld='lunar';
@@ -75,16 +77,16 @@ function render(){
  el('scene').setAttribute('aria-label','Lunar outpost with '+businesses.filter(b=>worldOf(b)==='lunar'&&state.levels[b.id]).map(b=>b.name).join(', '));
 }
 render();
-setInterval(()=>{if(document.hidden||blocked)return;reconcile();render();if(Date.now()-lastWrite>=2000)persist()},200);
-function checkpoint(){if(!blocked){reconcile();persist()}}
-let hiddenAt=null;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();hiddenAt=state.last}else if(!blocked){const before=state.credits,old=hiddenAt??state.last;reconcile();welcome((state.last-old)/1000,state.credits-before);persist();render();hiddenAt=null}});
-window.addEventListener('pagehide',checkpoint);
-window.addEventListener('pageshow',e=>{if(e.persisted&&!blocked){try{const raw=localStorage.getItem(key);if(raw)state=unpack(JSON.parse(raw));state=accrue(state,Date.now(),state.legacy);persist();render()}catch{blocked=true;warn('Save could not be read.')}}});
+setInterval(()=>{if(document.hidden||blocked)return;if(away)resume();else reconcile();render();if(Date.now()-lastWrite>=2000)persist()},200);
+function checkpoint(){if(!blocked&&!away){reconcile();persist()}}
+function suspend(){if(!blocked&&!away){checkpoint();away=true}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(!blocked&&away){resume();render()}});
+window.addEventListener('pagehide',suspend);
+window.addEventListener('pageshow',e=>{if(e.persisted&&!blocked){try{const raw=localStorage.getItem(key);if(raw)state=unpack(JSON.parse(raw));if(!document.hidden&&away)resume();render()}catch{blocked=true;warn('Save could not be read.')}}});
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){blocked=true;warn('Another tab changed your save. Reload before continuing.');render()}});
 el('continue').onclick=()=>el('welcome').hidden=true;
 el('settings-toggle').onclick=()=>{el('settings').hidden=!el('settings').hidden;el('settings-toggle').setAttribute('aria-expanded',String(!el('settings').hidden))};
 el('export').onclick=()=>{if(!blocked)checkpoint();const url=URL.createObjectURL(new Blob([JSON.stringify(pack(state),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='space-enterprise-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-el('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error('File too large');const next=unpack(JSON.parse(await file.text()));if(!confirm('Replace current progress with this backup?'))return;next.last=Date.now();localStorage.setItem(key,JSON.stringify(pack(next)));state=next;activeWorld='lunar';blocked=false;persist();render();el('welcome').hidden=true}catch(err){alert('Restore failed. Current progress was not replaced.')}finally{e.target.value=''}};
-el('reset').onclick=()=>{if(!confirm('Reset Space Enterprise? All current progress will be lost.'))return;const next=initial(Date.now());try{localStorage.setItem(key,JSON.stringify(pack(next)));state=next;blocked=false;persist();render();el('welcome').hidden=true}catch{warn('Reset failed: storage unavailable.')}};
+el('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error('File too large');const next=unpack(JSON.parse(await file.text()));if(!confirm('Replace current progress with this backup?'))return;next.last=Date.now();localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;activeWorld='lunar';blocked=false;persist();render();el('welcome').hidden=true}catch(err){alert('Restore failed. Current progress was not replaced.')}finally{e.target.value=''}};
+el('reset').onclick=()=>{if(!confirm('Reset Space Enterprise? All current progress will be lost.'))return;const next=initial(Date.now());try{localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;blocked=false;persist();render();el('welcome').hidden=true}catch{warn('Reset failed: storage unavailable.')}};
 
