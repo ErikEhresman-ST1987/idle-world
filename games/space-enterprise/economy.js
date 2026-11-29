@@ -1,4 +1,4 @@
-import {commercialBonus} from './contracts.js?v=X03c';
+import {commercialBonus} from './contracts.js?v=X04b';
 // S04: data-driven businesses, independent income, sequential discovery.
 export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'}];
 export const businesses=[
@@ -53,8 +53,17 @@ for(let i=0;i<4;i++)research.push({id:'auto'+(i+1),name:autoNames[i],bonus:[50,7
 const planetPrices=[[100000n,1000000000n,10000000000000n],[5000000000n,50000000000000n,500000000000000000n],[1000000000000000n,10000000000000000000n,100000000000000000000000n],[3000000000000000000n,30000000000000000000000n,300000000000000000000000000n],[10n**25n,10n**29n,10n**33n]];
 for(let j=0;j<worlds.length;j++)for(let i=0;i<3;i++){const w=worlds[j];research.push({id:w.id+'-research'+(i+1),name:w.name+' '+['Development','Optimization','Mastery'][i],division:'planetary',world:w.id,planet:[25,50,100][i],price:planetPrices[j][i],facility:w.first,minimum:[0,10,25][i],requires:i?[w.id+'-research'+i]:[]})}
 for(let i=0;i<3;i++)research.push({id:'commercial'+(i+1),name:['Commercial Administration','Interstellar Logistics','Advanced Commercial Networks'][i],division:'logistics',commercial:10*(i+1),price:10n**BigInt(8+6*i),facility:['trade','deserttrade','oceantrade'][i],requires:i?['commercial'+i]:[]});
-export function researchRequirement(s,b){const missing=(b.requires||[]).filter(id=>!(s.research||[]).includes(id));if(missing.length)return 'Requires '+missing.map(id=>research.find(x=>x.id===id).name).join(', ');if(b.mine&&(s.levels.mine||0)<b.mine)return 'Requires Mineral Mine level '+b.mine;if(b.facility&&!s.levels[b.facility])return 'Requires '+businesses.find(x=>x.id===b.facility).name;if(b.minimum&&businesses.some(x=>worldOf(x)===b.world&&(s.levels[x.id]||0)<b.minimum))return 'Requires every world business at level '+b.minimum;return ''}
-export const engineeringDiscount=s=>Math.max(0,...research.filter(b=>b.discount&&(s.research||[]).includes(b.id)).map(b=>b.discount));
+export const projects=[{id:'habitat',name:'Orbital Habitat',price:300n*10n**24n,benefit:'+10% enterprise production'},{id:'transport',name:'Interplanetary Transport Network',price:1500n*10n**24n,benefit:'5 additional percentage points upgrade discount'},{id:'station',name:'Deep Space Research Station',price:7500n*10n**24n,benefit:'10% research discount and +5% enterprise production'}];
+export const stages=['Planning','Foundation','Primary construction','Systems installation','Commissioning'];
+for(let i=0;i<3;i++)research.push({id:'construction'+(i+1),name:['Advanced Structural Engineering','Interplanetary Infrastructure','Large-Scale Systems Engineering'][i],division:'construction',project:projects[i].id,price:projects[i].price/20n,facility:i?'industrialtrade':'orbital',facilityLevel:i===2?10:1,requires:i?['construction'+i]:[]});
+export const projectStage=(s,id)=>s.projects?.[id]||0;
+export const projectBonus=s=>(projectStage(s,'habitat')===5?10:0)+(projectStage(s,'station')===5?5:0);
+export const researchPrice=(s,b)=>units(b.price)*BigInt(projectStage(s,'station')===5?90:100)/100n;
+export const projectPrice=(s,p)=>units(p.price)*BigInt([5,10,20,30,35,0][projectStage(s,p.id)])/100n;
+export function projectRequirement(s,p){const i=projects.indexOf(p);return s.research.includes('construction'+(i+1))?'':'Requires '+research.find(r=>r.project===p.id).name}
+export function buildProject(s,id){const p=projects.find(x=>x.id===id);if(!p||projectStage(s,id)>=5||projectRequirement(s,p)||s.credits<projectPrice(s,p))return s;return {...s,credits:s.credits-projectPrice(s,p),projects:{...s.projects,[id]:projectStage(s,id)+1}}}
+export function researchRequirement(s,b){const missing=(b.requires||[]).filter(id=>!(s.research||[]).includes(id));if(missing.length)return 'Requires '+missing.map(id=>research.find(x=>x.id===id).name).join(', ');if(b.mine&&(s.levels.mine||0)<b.mine)return 'Requires Mineral Mine level '+b.mine;if(b.facility&&!s.levels[b.facility])return 'Requires '+businesses.find(x=>x.id===b.facility).name;if(b.facilityLevel&&(s.levels[b.facility]||0)<b.facilityLevel)return 'Requires '+businesses.find(x=>x.id===b.facility).name+' level '+b.facilityLevel;if(b.minimum&&businesses.some(x=>worldOf(x)===b.world&&(s.levels[x.id]||0)<b.minimum))return 'Requires every world business at level '+b.minimum;return ''}
+export const engineeringDiscount=s=>(projectStage(s,'transport')===5?5:0)+Math.max(0,...research.filter(b=>b.discount&&(s.research||[]).includes(b.id)).map(b=>b.discount));
 export const planetaryBonus=(s,w)=>Math.max(0,...research.filter(b=>b.world===w&&b.planet&&(s.research||[]).includes(b.id)).map(b=>b.planet));
 export const researchFactor=s=>1+research.reduce((n,b)=>n+((s.research||[]).includes(b.id)?(b.bonus||0):0),0)/100;
 export const developmentMilestones=[[10,1],[25,2],[50,3],[75,4],[100,5]];
@@ -67,13 +76,13 @@ const factors=s=>[BigInt(Math.round(researchFactor(s)*100)),BigInt(Math.round(de
 const raw=(b,l)=>BigInt(b.base)*BigInt(l)*BigInt(multiplier(l));
 const calc=(b,l,r,d,g)=>raw(b,l)*r*d*BigInt(g)*100n;
 const commercialRate=(s,b)=>BigInt(100+commercialBonus(s))*BigInt(100+commercialBonus(s,worldOf(b)));
-export const rate=(b,l,s={})=>calc(b,l,...factors(s),generation(l).factor)*BigInt(100+planetaryBonus(s,worldOf(b)))*commercialRate(s,b)/1000000n;
+export const rate=(b,l,s={})=>BigInt(100+projectBonus(s))*calc(b,l,...factors(s),generation(l).factor)*BigInt(100+planetaryBonus(s,worldOf(b)))*commercialRate(s,b)/100000000n;
 const totals=new WeakMap();
-export function total(s){let byResearch=totals.get(s.levels);if(!byResearch){byResearch=new Map();totals.set(s.levels,byResearch)}const k=(s.research||[]).join(',')+'|'+(s.claims||[]).join(',');if(!byResearch.has(k)){const [r,d]=factors(s);byResearch.set(k,businesses.reduce((n,b)=>{const l=s.levels[b.id]||0;return n+calc(b,l,r,d,generation(l).factor)*BigInt(100+planetaryBonus(s,worldOf(b)))*commercialRate(s,b)/1000000n},0n))}return byResearch.get(k)}
-export function buyResearch(s,id){const b=research.find(x=>x.id===id),owned=s.research||[];if(!b||owned.includes(id)||researchRequirement(s,b)||s.credits<units(b.price))return s;return {...s,credits:s.credits-units(b.price),research:[...owned,id]}}
+export function total(s){let byResearch=totals.get(s.levels);if(!byResearch){byResearch=new Map();totals.set(s.levels,byResearch)}const k=(s.research||[]).join(',')+'|'+(s.claims||[]).join(',')+'|'+projectBonus(s);if(!byResearch.has(k)){const [r,d]=factors(s);byResearch.set(k,businesses.reduce((n,b)=>{const l=s.levels[b.id]||0;return n+rate(b,l,s)},0n))}return byResearch.get(k)}
+export function buyResearch(s,id){const b=research.find(x=>x.id===id),owned=s.research||[];if(!b||owned.includes(id)||researchRequirement(s,b)||s.credits<researchPrice(s,b))return s;return {...s,credits:s.credits-researchPrice(s,b),research:[...owned,id]}}
 const prices=new Map();
 export function cost(b,l,s={}){if(!l)return units(b.unlock);const k=b.id+':'+l;if(!prices.has(k)){const x=BigInt(Math.min(l-1,9)),y=BigInt(Math.min(Math.max(l-10,0),15)),z=BigInt(Math.max(l-25,0));const n=BigInt(b.upgrade)*8n**x*5n**y*23n**z,d=5n**x*4n**y*20n**z;prices.set(k,((n+d-1n)/d)*SCALE)}return ((prices.get(k)/SCALE*BigInt(100-engineeringDiscount(s))+99n)/100n)*SCALE}
-export const initial=now=>({credits:units(10),carry:0n,levels:{mine:1},research:[],claims:[],last:now});
+export const initial=now=>({credits:units(10),carry:0n,levels:{mine:1},research:[],claims:[],projects:{},last:now});
 export const offlineCapSeconds=43200;
 export function accrue(s,now,legacy=false,offline=false){const [r,d]=factors(s);const income=legacy?businesses.reduce((n,b)=>n+units(b.base)*BigInt(s.levels[b.id]||0),0n):s.previousModernization?businesses.reduce((n,b)=>n+calc(b,s.levels[b.id]||0,r,s.previousEconomy?100n:d,1),0n):total(s);const ms=BigInt(Math.min(Math.max(0,now-s.last),offline?43200000:Infinity));const earned=income*ms+(s.carry||0n);return {...s,legacy:false,previousEconomy:false,previousModernization:false,credits:s.credits+earned/1000n,carry:earned%1000n,last:Math.max(now,s.last)}}
 export function purchase(s,id){const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;const b=businesses[i],l=s.levels[id]||0,p=cost(b,l,s);if(l>=1500||(!l&&i>0&&!s.levels[businesses[i-1].id])||s.credits<p)return s;return {...s,credits:s.credits-p,levels:{...s.levels,[id]:l+1}}}
