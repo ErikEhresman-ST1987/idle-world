@@ -1,4 +1,5 @@
 // S04: data-driven businesses, independent income, sequential discovery.
+export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'}];
 export const businesses=[
 {id:'mine',name:'Mineral Mine',unlock:0,base:1,upgrade:10},
 {id:'solar',name:'Solar Power Station',unlock:100,base:4,upgrade:40},
@@ -9,8 +10,15 @@ export const businesses=[
 {id:'manufacturing',name:'Manufacturing Plant',unlock:350000,base:3500,upgrade:140000},
 {id:'spaceport',name:'Spaceport',unlock:1500000,base:15000,upgrade:600000},
 {id:'shipyard',name:'Orbital Shipyard',unlock:10000000,base:80000,upgrade:4000000},
-{id:'trade',name:'Interstellar Trade Center',unlock:75000000,base:500000,upgrade:30000000}
+{id:'trade',name:'Interstellar Trade Center',unlock:75000000,base:500000,upgrade:30000000},
+{"id":"survey","name":"Geological Survey Station","unlock":500000000,"base":3000000,"upgrade":200000000,"world":"desert"},
+{"id":"crystal","name":"Crystal Mine","unlock":2500000000,"base":15000000,"upgrade":1000000000,"world":"desert"},
+{"id":"thermal","name":"Thermal Power Plant","unlock":12000000000,"base":70000000,"upgrade":4800000000,"world":"desert"},
+{"id":"materials","name":"Advanced Materials Factory","unlock":60000000000,"base":350000000,"upgrade":24000000000,"world":"desert"},
+{"id":"deserttrade","name":"Desert Trade Hub","unlock":300000000000,"base":1750000000,"upgrade":120000000000,"world":"desert"}
 ];
+export const worldOf=b=>b.world||'lunar';
+export function worldAvailable(s,w){if(!w.requires)return true;return !!s.levels[w.first]|| (!!s.levels[w.requires]&&s.credits>=businesses.find(b=>b.id===w.first).unlock)}
 export const milestones=[[10,2],[25,4],[50,8],[100,16]];
 export const multiplier=level=>milestones.reduce((m,[n,x])=>level>=n?x:m,1);
 export const research=[
