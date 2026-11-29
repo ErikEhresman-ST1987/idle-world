@@ -32,13 +32,15 @@ export const developmentMilestones=[[10,1],[25,2],[50,3],[75,4],[100,5]];
 export const developmentBonus=level=>developmentMilestones.reduce((n,[threshold,bonus])=>n+(level>=threshold?bonus:0),0);
 export const worldBonus=(s,w)=>5*developmentBonus(Math.min(...businesses.filter(b=>worldOf(b)===w.id).map(b=>s.levels?.[b.id]||0)));
 export const developmentFactor=s=>1+(businesses.reduce((n,b)=>n+developmentBonus(s.levels?.[b.id]||0),0)+worlds.reduce((n,w)=>n+worldBonus(s,w),0))/100;
-export const rate=(b,level,s={})=>b.base*level*multiplier(level)*researchFactor(s)*developmentFactor(s);
+export const generations=[{level:1,name:'Original',factor:1},{level:25,name:'Automated',factor:3},{level:50,name:'Advanced',factor:8},{level:100,name:'Quantum',factor:16}];
+export const generation=level=>generations.reduce((g,x)=>level>=x.level?x:g,generations[0]);
+export const rate=(b,level,s={})=>b.base*level*multiplier(level)*researchFactor(s)*developmentFactor(s)*generation(level).factor;
 export function buyResearch(s,id){const b=research.find(x=>x.id===id);const owned=s.research||[];if(!b||owned.includes(id)||s.credits<b.price)return s;return {...s,credits:s.credits-b.price,research:[...owned,id]}}
 
 export const cost=(b,level)=>level===0?b.unlock:Math.ceil(b.upgrade*1.6**Math.min(level-1,9)*1.25**Math.min(Math.max(level-10,0),15)*1.15**Math.max(level-25,0));
 export const total=s=>businesses.reduce((n,b)=>n+rate(b,s.levels[b.id]||0,s),0);
 export const initial=now=>({credits:10,levels:{mine:1},research:[],last:now});
-export function accrue(s,now,legacy=false){const income=legacy?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0),0):s.previousEconomy?total(s)/developmentFactor(s):total(s);return {...s,legacy:false,previousEconomy:false,credits:s.credits+Math.max(0,now-s.last)/1000*income,last:Math.max(now,s.last)}}
+export function accrue(s,now,legacy=false){const income=legacy?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0),0):s.previousModernization?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0)*multiplier(s.levels[b.id]||0)*researchFactor(s)*(s.previousEconomy?1:developmentFactor(s)),0):total(s);return {...s,legacy:false,previousEconomy:false,previousModernization:false,credits:s.credits+Math.max(0,now-s.last)/1000*income,last:Math.max(now,s.last)}}
 export function purchase(s,id){
  const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;
  const b=businesses[i],level=s.levels[id]||0,price=cost(b,level);
