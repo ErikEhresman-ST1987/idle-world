@@ -1,5 +1,5 @@
 // S04: data-driven businesses, independent income, sequential discovery.
-export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'}];
+export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'}];
 export const businesses=[
 {id:'mine',name:'Mineral Mine',unlock:0,base:1,upgrade:10},
 {id:'solar',name:'Solar Power Station',unlock:100,base:4,upgrade:40},
@@ -20,7 +20,12 @@ export const businesses=[
 {"id":"marine","name":"Marine Mineral Extractor","unlock":750000000000000,"base":42000000000,"upgrade":300000000000000,"world":"ocean"},
 {"id":"tidal","name":"Tidal Power Station","unlock":3600000000000000,"base":200000000000,"upgrade":1440000000000000,"world":"ocean"},
 {"id":"aquatic","name":"Aquatic Processing Facility","unlock":18000000000000000,"base":1000000000000,"upgrade":7200000000000000,"world":"ocean"},
-{"id":"oceantrade","name":"Ocean Trade Port","unlock":90000000000000000,"base":5000000000000,"upgrade":36000000000000000,"world":"ocean"}
+{"id":"oceantrade","name":"Ocean Trade Port","unlock":90000000000000000,"base":5000000000000,"upgrade":36000000000000000,"world":"ocean"},
+{"id":"polar","name":"Polar Survey Station","unlock":450000000000000000,"base":25000000000000,"upgrade":180000000000000000,"world":"ice"},
+{"id":"cryomine","name":"Cryogenic Resource Mine","unlock":2250000000000000000,"base":125000000000000,"upgrade":900000000000000000,"world":"ice"},
+{"id":"geo","name":"Geothermal Power Station","unlock":11000000000000000000,"base":600000000000000,"upgrade":4400000000000000000,"world":"ice"},
+{"id":"cryotech","name":"Cryogenic Technology Factory","unlock":55000000000000000000,"base":3000000000000000,"upgrade":22000000000000000000,"world":"ice"},
+{"id":"polartrade","name":"Polar Trade Nexus","unlock":275000000000000000000,"base":15000000000000000,"upgrade":110000000000000000000,"world":"ice"}
 ];
 export const SCALE=1000000n;
 export const units=n=>BigInt(n)*SCALE;
