@@ -1,6 +1,6 @@
-import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch} from './economy.js?v=S06';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable} from './economy.js?v=S07a';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=S06';
+import {key,pack,unpack} from './save.js?v=S07a';
 let state=initial(Date.now()), blocked=false, lastWrite=0;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -14,6 +14,9 @@ function welcome(seconds,earned){if(seconds<10)return;document.getElementById('a
 try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now(),old.legacy);welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
 
 const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('en-US');
+let activeWorld='lunar';
+const worldButtons=new Map();
+for(const w of worlds){const button=document.createElement('button');button.textContent=w.name;button.onclick=()=>{if(worldAvailable(state,w)){activeWorld=w.id;render()}};el('world-nav').append(button);worldButtons.set(w.id,button)}
 let quantity='1';const cards=new Map();
 for(const button of document.querySelectorAll('[data-quantity]'))button.onclick=()=>{quantity=button.dataset.quantity;for(const b of document.querySelectorAll('[data-quantity]'))b.setAttribute('aria-pressed',String(b===button));render()};
 for(const b of businesses){
@@ -34,10 +37,16 @@ for(const item of research){
 }
 function render(){
  el('credits').textContent=fmt(state.credits);el('income').textContent='+'+fmt(total(state))+' credits/sec';
+ if(!worldAvailable(state,worlds.find(w=>w.id===activeWorld)))activeWorld='lunar';
+ for(const w of worlds){const button=worldButtons.get(w.id);button.disabled=!worldAvailable(state,w);button.setAttribute('aria-pressed',String(w.id===activeWorld))}
+ el('world-hint').textContent=worldAvailable(state,worlds[1])?'Travel is free. All worlds keep earning.':'Desert World: build the Interstellar Trade Center and hold 500,000,000 credits.';
+ el('world-title').textContent=worlds.find(w=>w.id===activeWorld).name;
+ el('scene').hidden=activeWorld!=='lunar';el('desert-scene').hidden=activeWorld!=='desert';
  let revealed=false;
  for(const b of businesses){
   const level=state.levels[b.id]||0,card=cards.get(b.id),q=quote(b,level,state.credits,quantity),price=q.price;
-  card.hidden=!level&&revealed;if(!level)revealed=true;
+  const visibleWorld=worldOf(b)===activeWorld;
+  card.hidden=!visibleWorld||(!level&&revealed);if(visibleWorld&&!level)revealed=true;
   card.querySelector('.active').textContent=level?'● Operating':'Next discovery';
   card.querySelector('.production').textContent=level?'Level '+level+' · '+fmt(rate(b,level,state))+' credits/sec':'Starts at '+fmt(rate(b,1,state))+' credits/sec';
   const button=card.querySelector('button');button.textContent=(level?'Upgrade ×'+(quantity==='max'?q.count:quantity):'Build')+' · '+fmt(price)+' credits';button.disabled=blocked||(level&&!q.valid)||state.credits<price||!Number.isFinite(price);
@@ -51,12 +60,12 @@ function render(){
  }
  el('research-factor').textContent='Enterprise income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
  for(const item of research){const button=researchCards.get(item.id).querySelector('button'),owned=state.research.includes(item.id);button.textContent=owned?'Researched':'Research · '+fmt(item.price)+' credits';button.disabled=blocked||owned||state.credits<item.price}
- el('district').hidden=!state.levels.fuel;
+ el('district').hidden=activeWorld!=='lunar'||!state.levels.fuel;
  // Decorative traffic follows ownership; no effect on production or saved state.
  el('traffic-cargo').hidden=!state.levels.cargo;
  el('traffic-spaceport').hidden=!state.levels.spaceport;
  el('traffic-trade').hidden=!state.levels.trade;
- el('scene').setAttribute('aria-label','Lunar outpost with '+businesses.filter(b=>state.levels[b.id]).map(b=>b.name).join(', '));
+ el('scene').setAttribute('aria-label','Lunar outpost with '+businesses.filter(b=>worldOf(b)==='lunar'&&state.levels[b.id]).map(b=>b.name).join(', '));
 }
 render();
 setInterval(()=>{if(document.hidden||blocked)return;reconcile();render();if(Date.now()-lastWrite>=2000)persist()},200);
@@ -69,6 +78,6 @@ window.addEventListener('storage',e=>{if(e.key===key||e.key===null){blocked=true
 el('continue').onclick=()=>el('welcome').hidden=true;
 el('settings-toggle').onclick=()=>{el('settings').hidden=!el('settings').hidden;el('settings-toggle').setAttribute('aria-expanded',String(!el('settings').hidden))};
 el('export').onclick=()=>{if(!blocked)checkpoint();const url=URL.createObjectURL(new Blob([JSON.stringify(pack(state),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='space-enterprise-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-el('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error('File too large');const next=unpack(JSON.parse(await file.text()));if(!confirm('Replace current progress with this backup?'))return;next.last=Date.now();localStorage.setItem(key,JSON.stringify(pack(next)));state=next;blocked=false;persist();render();el('welcome').hidden=true}catch(err){alert('Restore failed. Current progress was not replaced.')}finally{e.target.value=''}};
+el('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error('File too large');const next=unpack(JSON.parse(await file.text()));if(!confirm('Replace current progress with this backup?'))return;next.last=Date.now();localStorage.setItem(key,JSON.stringify(pack(next)));state=next;activeWorld='lunar';blocked=false;persist();render();el('welcome').hidden=true}catch(err){alert('Restore failed. Current progress was not replaced.')}finally{e.target.value=''}};
 el('reset').onclick=()=>{if(!confirm('Reset Space Enterprise? All current progress will be lost.'))return;const next=initial(Date.now());try{localStorage.setItem(key,JSON.stringify(pack(next)));state=next;blocked=false;persist();render();el('welcome').hidden=true}catch{warn('Reset failed: storage unavailable.')}};
 
