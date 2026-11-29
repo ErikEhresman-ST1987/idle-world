@@ -60,3 +60,6 @@ User approved Model A and revised integrated sequence: X03b economy and graphics
 
 ## X03c existing world refresh
 User requested proceeding before late industrial tests due to credit requirements; visible X03b behavior reported working. Replaced all 25 original facility graphics with native SVG, retaining ownership and generation bindings, world scenery, economic constants and schema11. Reusable architectural motifs with world palettes. No economic changes. First-pass artwork, actual render and device verification outstanding; X03b late-game tests deferred.
+
+## X03c-1 animation restoration
+User approved artwork and requested animations only; no economic or access changes. Added localized SVG motion to all 30 facilities, including turbine, survey dish, drill, hoist, robotic assembly, spacecraft, production lights and fallback beacons. Reduced-motion preference respected. No economy, save, contract or game JS changes. Device visual verification pending.

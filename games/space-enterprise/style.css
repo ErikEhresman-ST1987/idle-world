@@ -123,3 +123,8 @@
 .legacy-geo{left:68%;bottom:105px}
 .legacy-cryotech{left:18%;bottom:8px}
 .legacy-polartrade{left:52%;bottom:8px}
+
+/* X03c-1 localized SVG motion, no gameplay changes. */
+.motion-spin{transform-origin:60px 35px;animation:facility-spin 5s linear infinite}.motion-dish{transform-origin:60px 28px;animation:facility-dish 4s ease-in-out infinite alternate}.motion-drill{animation:facility-drill .85s ease-in-out infinite alternate}.motion-hoist{animation:facility-hoist 3s ease-in-out infinite alternate}.motion-robot{transform-origin:60px 65px;animation:facility-robot 2s ease-in-out infinite alternate}.motion-ship{animation:facility-ship 5s ease-in-out infinite alternate}.motion-flow{animation:facility-flow 2s linear infinite}.motion-beacon{animation:facility-beacon 2s ease-in-out infinite alternate}
+@keyframes facility-spin{to{transform:rotate(360deg)}}@keyframes facility-dish{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}@keyframes facility-drill{to{transform:translateY(5px)}}@keyframes facility-hoist{to{transform:translateY(8px)}}@keyframes facility-robot{to{transform:scaleX(.86)}}@keyframes facility-ship{to{transform:translateY(-5px)}}@keyframes facility-flow{to{stroke-dashoffset:-22}}@keyframes facility-beacon{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.scene svg [class^="motion-"]{animation:none!important}}
