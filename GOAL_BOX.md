@@ -21,3 +21,6 @@ A player can open the hub, select a game, make an affordable upgrade with one ha
 
 ## Status
 Initial direction established 2026-11-28. Theme details, balancing, research and future game selection remain adjustable. Verify each increment before expanding.
+
+## Space Enterprise economic refinement (approved)
+Expansion remains rewarding; established businesses retain strategic value through development and modernization. Balanced development is rewarded, not required. Offline earnings at full rate capped at 12 hours (planned E04c); active earnings unlimited. Preserve existing progress and simple gameplay. E04a–E04d precede Ocean World.
