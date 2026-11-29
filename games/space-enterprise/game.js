@@ -1,6 +1,6 @@
-import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable} from './economy.js?v=S07a';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus} from './economy.js?v=E04a';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=S07a';
+import {key,pack,unpack} from './save.js?v=E04a';
 let state=initial(Date.now()), blocked=false, lastWrite=0;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -49,16 +49,20 @@ function render(){
   card.hidden=!visibleWorld||(!level&&revealed);if(visibleWorld&&!level)revealed=true;
   card.querySelector('.active').textContent=level?'● Operating':'Next discovery';
   card.querySelector('.production').textContent=level?'Level '+level+' · '+fmt(rate(b,level,state))+' credits/sec':'Starts at '+fmt(rate(b,1,state))+' credits/sec';
+  const projected={...state,levels:{...state.levels,[b.id]:level+(q.count||1)}};
   const button=card.querySelector('button');button.textContent=(level?'Upgrade ×'+(quantity==='max'?q.count:quantity):'Build')+' · '+fmt(price)+' credits';button.disabled=blocked||(level&&!q.valid)||state.credits<price||!Number.isFinite(price);
-  card.querySelector('.hint').textContent=level?'After upgrade: '+fmt(rate(b,level+(q.count||1),state))+' credits/sec':'Adds a new facility to your outpost.';
+  card.querySelector('.hint').textContent=level?'After upgrade: '+fmt(rate(b,level+(q.count||1),projected))+' credits/sec'+' · Enterprise income +' +fmt(total(projected)-total(state))+'/sec':'Adds a new facility to your outpost.';
   const m=card.querySelector('.milestone'),next=milestones.find(([n])=>n>level);
   m.hidden=!level;m.querySelector('p').textContent='Production milestone: ×'+multiplier(level);
   m.querySelector('progress').value=next?100*level/next[0]:100;
   m.querySelector('progress').setAttribute('aria-label',next?'Progress toward level '+next[0]:'All milestones achieved');
-  m.querySelector('small').textContent=next?'Level '+level+' / '+next[0]+' · Next reward ×'+next[1]:'All milestones achieved';
+  const devNext=developmentMilestones.find(([n])=>n>level);
+  m.querySelector('small').textContent=(next?'Level '+level+' / '+next[0]+' · Next reward ×'+next[1]:'All milestones achieved')+' · Development +'+developmentBonus(level)+'%'+(devNext?' · Next +'+devNext[1]+'% at '+devNext[0]:'');
   const building=el('building-'+b.id);if(building)building.hidden=!level;
  }
- el('research-factor').textContent='Enterprise income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
+ el('development-factor').textContent='Enterprise development: +'+Math.round((developmentFactor(state)-1)*100)+'%';
+ el('world-development').textContent=worlds.map(w=>w.name+' collective bonus: +'+worldBonus(state,w)+'%').join(' · ');
+ el('research-factor').textContent='Research income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
  for(const item of research){const button=researchCards.get(item.id).querySelector('button'),owned=state.research.includes(item.id);button.textContent=owned?'Researched':'Research · '+fmt(item.price)+' credits';button.disabled=blocked||owned||state.credits<item.price}
  el('district').hidden=activeWorld!=='lunar'||!state.levels.fuel;
  // Decorative traffic follows ownership; no effect on production or saved state.
