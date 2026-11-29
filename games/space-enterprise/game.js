@@ -1,6 +1,6 @@
-import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus} from './economy.js?v=E04a';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations} from './economy.js?v=E04b';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=E04a';
+import {key,pack,unpack} from './save.js?v=E04b';
 let state=initial(Date.now()), blocked=false, lastWrite=0;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -21,7 +21,7 @@ let quantity='1';const cards=new Map();
 for(const button of document.querySelectorAll('[data-quantity]'))button.onclick=()=>{quantity=button.dataset.quantity;for(const b of document.querySelectorAll('[data-quantity]'))b.setAttribute('aria-pressed',String(b===button));render()};
 for(const b of businesses){
  const card=document.createElement('section');card.className='business';card.hidden=true;
- card.innerHTML='<div class="heading"><h2></h2><span class="active"></span></div><p class="production"></p><button type="button"></button><p class="hint"></p><div class="milestone" hidden><p></p><progress max="100" value="0"></progress><small></small></div>';
+ card.innerHTML='<div class="heading"><h2></h2><span class="active"></span></div><p class="production"></p><p class="generation"></p><button type="button"></button><p class="hint"></p><div class="milestone" hidden><p></p><progress max="100" value="0"></progress><small></small></div>';
  card.querySelector('h2').textContent=b.name;
  const button=card.querySelector('button');
  button.addEventListener('click',()=>{if(blocked)return;state=bulk(accrue(state,Date.now()),b.id,quantity);persist();render()});
@@ -49,6 +49,9 @@ function render(){
   card.hidden=!visibleWorld||(!level&&revealed);if(visibleWorld&&!level)revealed=true;
   card.querySelector('.active').textContent=level?'● Operating':'Next discovery';
   card.querySelector('.production').textContent=level?'Level '+level+' · '+fmt(rate(b,level,state))+' credits/sec':'Starts at '+fmt(rate(b,1,state))+' credits/sec';
+  const gen=generation(level),nextGen=generations.find(x=>x.level>level);
+  card.querySelector('.generation').textContent=level?gen.name+' technology · ×'+gen.factor+(nextGen?' · '+nextGen.name+' at level '+nextGen.level:' · Highest generation'):'Original technology';
+  card.dataset.generation=gen.name.toLowerCase();
   const projected={...state,levels:{...state.levels,[b.id]:level+(q.count||1)}};
   const button=card.querySelector('button');button.textContent=(level?'Upgrade ×'+(quantity==='max'?q.count:quantity):'Build')+' · '+fmt(price)+' credits';button.disabled=blocked||(level&&!q.valid)||state.credits<price||!Number.isFinite(price);
   card.querySelector('.hint').textContent=level?'After upgrade: '+fmt(rate(b,level+(q.count||1),projected))+' credits/sec'+' · Enterprise income +' +fmt(total(projected)-total(state))+'/sec':'Adds a new facility to your outpost.';
@@ -58,7 +61,7 @@ function render(){
   m.querySelector('progress').setAttribute('aria-label',next?'Progress toward level '+next[0]:'All milestones achieved');
   const devNext=developmentMilestones.find(([n])=>n>level);
   m.querySelector('small').textContent=(next?'Level '+level+' / '+next[0]+' · Next reward ×'+next[1]:'All milestones achieved')+' · Development +'+developmentBonus(level)+'%'+(devNext?' · Next +'+devNext[1]+'% at '+devNext[0]:'');
-  const building=el('building-'+b.id);if(building)building.hidden=!level;
+  const building=el('building-'+b.id);if(building){building.hidden=!level;building.dataset.generation=gen.name.toLowerCase();}
  }
  el('development-factor').textContent='Enterprise development: +'+Math.round((developmentFactor(state)-1)*100)+'%';
  el('world-development').textContent=worlds.map(w=>w.name+' collective bonus: +'+worldBonus(state,w)+'%').join(' · ');
