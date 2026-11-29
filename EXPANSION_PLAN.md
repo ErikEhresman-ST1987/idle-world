@@ -57,3 +57,6 @@ X03 design approved. Actual X02c-2 engine with temporary industrial registry, ex
 
 ## X03b integrated implementation
 User approved Model A and revised integrated sequence: X03b economy and graphics together, X03c existing-world graphical refresh, X03d integrated verification. Model A provisional late reward and research balance retained pending targeted verification. Native SVG industrial facilities, existing generation colors, schema11, original contract objectives frozen. Sprite Factory reference: AI-NATIVE-GRAPHICS-RESEARCH.md. First-pass vector artwork; visual reference and device render verification outstanding. No external dependencies.
+
+## X03c existing world refresh
+User requested proceeding before late industrial tests due to credit requirements; visible X03b behavior reported working. Replaced all 25 original facility graphics with native SVG, retaining ownership and generation bindings, world scenery, economic constants and schema11. Reusable architectural motifs with world palettes. No economic changes. First-pass artwork, actual render and device verification outstanding; X03b late-game tests deferred.

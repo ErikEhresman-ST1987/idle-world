@@ -1,4 +1,4 @@
-import {contracts,contractStatus} from './contracts.js?v=X03b';
+import {contracts,contractStatus} from './contracts.js?v=X03c';
 // Versioned local save; imported backups restore their snapshot, not duplicate historical earnings.
 export const key='idle-world:space-enterprise:save';
 export function pack(s){return {schemaVersion:11,gameId:'space-enterprise',savedAt:s.last,state:{credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])],claims:[...(s.claims||[])]}}}

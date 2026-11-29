@@ -1,4 +1,4 @@
-import {commercialBonus} from './contracts.js?v=X03b';
+import {commercialBonus} from './contracts.js?v=X03c';
 // S04: data-driven businesses, independent income, sequential discovery.
 export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'}];
 export const businesses=[
