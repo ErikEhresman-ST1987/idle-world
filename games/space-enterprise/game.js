@@ -1,7 +1,7 @@
-import {fmt} from './format.js?v=X01b';
-import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X01b';
+import {fmt} from './format.js?v=X01c';
+import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X01c';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=X01b';
+import {key,pack,unpack} from './save.js?v=X01c';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -20,7 +20,7 @@ const el=id=>document.getElementById(id);
 let activeWorld='lunar',activeView='worlds',activeDivision='automation';
 const divisionInfo={engineering:['Industrial Engineering','Reduce business upgrade costs.'],planetary:['Planetary Sciences','Improve production on individual worlds.'],logistics:['Commercial Logistics','Support future commercial contracts.'],exploration:['Exploration Sciences','Support future expeditions.'],construction:['Advanced Construction','Support future industrial construction and megaprojects.']};
 function selectView(view){activeView=view;el('world-view').hidden=view!=='worlds';el('research').hidden=view!=='research';for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));render()}
-function selectDivision(id){activeDivision=id;for(const b of document.querySelectorAll('[data-division]'))b.setAttribute('aria-pressed',String(b.dataset.division===id));el('automation-panel').hidden=id!=='automation';el('division-preview').hidden=id==='automation';if(id!=='automation'){el('division-title').textContent=divisionInfo[id][0];el('division-description').textContent=divisionInfo[id][1]}}
+function selectDivision(id){activeDivision=id;for(const b of document.querySelectorAll('[data-division]'))b.setAttribute('aria-pressed',String(b.dataset.division===id));el('automation-panel').hidden=!['automation','engineering','planetary'].includes(id);el('division-preview').hidden=!el('automation-panel').hidden;el('research-heading').textContent=id==='automation'?'Advanced Automation':divisionInfo[id][0];if(!el('division-preview').hidden){el('division-title').textContent=divisionInfo[id][0];el('division-description').textContent=divisionInfo[id][1]}render()}
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>selectView(b.dataset.view);
 for(const b of document.querySelectorAll('[data-division]'))b.onclick=()=>selectDivision(b.dataset.division);
 const worldButtons=new Map();
@@ -38,8 +38,8 @@ for(const b of businesses){
 const researchCards=new Map();
 for(const item of research){
  const card=document.createElement('section');card.className='business';
- card.innerHTML='<h3></h3><p></p><button type="button"></button>';
- card.querySelector('h3').textContent=item.name;card.querySelector('p').textContent='+'+item.bonus+'% income across all businesses';
+ card.innerHTML='<h3></h3><p></p><button type="button"></button><p class="hint"></p>';
+ card.querySelector('h3').textContent=item.name;card.querySelector('p').textContent=item.discount?'Total upgrade discount: '+item.discount+'%':item.planet?'Total world production bonus: +'+item.planet+'%':'+'+item.bonus+'% income across all businesses';
  card.querySelector('button').onclick=()=>{if(blocked)return;state=buyResearch(accrue(state,Date.now()),item.id);persist();render()};
  el('research-cards').append(card);researchCards.set(item.id,card);
 }
@@ -53,7 +53,7 @@ function render(){
  for(const w of worlds){const scene=el(w.id==='lunar'?'scene':w.id+'-scene');scene.hidden=activeWorld!==w.id;scene.setAttribute('aria-label',w.name+' outpost with '+businesses.filter(b=>worldOf(b)===w.id&&state.levels[b.id]).map(b=>b.name).join(', '))}
  let revealed=false;
  for(const b of businesses){
-  const level=state.levels[b.id]||0,card=cards.get(b.id),q=quote(b,level,state.credits,quantity),price=q.price;
+  const level=state.levels[b.id]||0,card=cards.get(b.id),q=quote(b,level,state.credits,quantity,state),price=q.price;
   const visibleWorld=worldOf(b)===activeWorld;
   card.hidden=!visibleWorld||(!level&&revealed);if(visibleWorld&&!level)revealed=true;
   card.querySelector('.active').textContent=level?'● Operating':'Next discovery';
@@ -74,8 +74,8 @@ function render(){
  }
  el('development-factor').textContent='Enterprise development: +'+Math.round((developmentFactor(state)-1)*100)+'%';
  el('world-development').textContent=worlds.map(w=>w.name+' collective bonus: +'+worldBonus(state,w)+'%').join(' · ');
- el('research-factor').textContent='Research income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
- for(const item of research){const button=researchCards.get(item.id).querySelector('button'),owned=state.research.includes(item.id);button.textContent=owned?'Researched':'Research · '+fmt(units(item.price))+' credits';button.disabled=blocked||owned||state.credits<units(item.price)}
+ el('research-factor').textContent=activeDivision==='engineering'?'Current upgrade discount: '+engineeringDiscount(state)+'%':activeDivision==='planetary'?worlds.map(w=>w.name+': +'+planetaryBonus(state,w.id)+'%').join(' · '):'Research income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
+ for(const item of research){const card=researchCards.get(item.id),button=card.querySelector('button'),owned=state.research.includes(item.id),req=researchRequirement(state,item);card.hidden=(item.division||'automation')!==activeDivision;button.textContent=owned?'Researched':'Research · '+fmt(units(item.price))+' credits';button.disabled=blocked||owned||!!req||state.credits<units(item.price);card.querySelector('.hint').textContent=owned?'Permanent benefit active.':req|| (state.credits<units(item.price)?'Insufficient credits.':'Available to research.')}
  el('district').hidden=activeWorld!=='lunar'||!state.levels.fuel;
  // Decorative traffic follows ownership; no effect on production or saved state.
  el('traffic-cargo').hidden=!state.levels.cargo;
