@@ -1,7 +1,7 @@
-import {fmt} from './format.js?v=E04e';
-import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=E04e';
+import {fmt} from './format.js?v=S07b';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=S07b';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=E04e';
+import {key,pack,unpack} from './save.js?v=S07b';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -42,9 +42,10 @@ function render(){
  el('credits').textContent=fmt(state.credits);el('income').textContent='+'+fmt(total(state))+' credits/sec';
  if(!worldAvailable(state,worlds.find(w=>w.id===activeWorld)))activeWorld='lunar';
  for(const w of worlds){const button=worldButtons.get(w.id);button.disabled=!worldAvailable(state,w);button.setAttribute('aria-pressed',String(w.id===activeWorld))}
- el('world-hint').textContent=worldAvailable(state,worlds[1])?'Travel is free. All worlds keep earning.':'Desert World: build the Interstellar Trade Center and hold '+fmt(500000000)+' credits.';
+ const locked=worlds.find(w=>!worldAvailable(state,w));
+ el('world-hint').textContent=locked?locked.name+': build the '+businesses.find(b=>b.id===locked.requires).name+' and hold '+fmt(businesses.find(b=>b.id===locked.first).unlock)+' credits.':'Travel is free. All worlds keep earning.';
  el('world-title').textContent=worlds.find(w=>w.id===activeWorld).name;
- el('scene').hidden=activeWorld!=='lunar';el('desert-scene').hidden=activeWorld!=='desert';
+ for(const w of worlds){const scene=el(w.id==='lunar'?'scene':w.id+'-scene');scene.hidden=activeWorld!==w.id;scene.setAttribute('aria-label',w.name+' outpost with '+businesses.filter(b=>worldOf(b)===w.id&&state.levels[b.id]).map(b=>b.name).join(', '))}
  let revealed=false;
  for(const b of businesses){
   const level=state.levels[b.id]||0,card=cards.get(b.id),q=quote(b,level,state.credits,quantity),price=q.price;
@@ -75,6 +76,7 @@ function render(){
  el('traffic-cargo').hidden=!state.levels.cargo;
  el('traffic-spaceport').hidden=!state.levels.spaceport;
  el('traffic-trade').hidden=!state.levels.trade;
+ el('ocean-vessel').hidden=!state.levels.oceantrade;
  el('scene').setAttribute('aria-label','Lunar outpost with '+businesses.filter(b=>worldOf(b)==='lunar'&&state.levels[b.id]).map(b=>b.name).join(', '));
 }
 render();
