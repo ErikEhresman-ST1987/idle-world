@@ -89,3 +89,6 @@
 
 /* X01b: independent research view; shared balance and settings. */
 #view-nav,#research-nav{display:grid;gap:6px;margin:12px 0}#view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#research-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#view-nav button,#research-nav button{margin:0;min-height:44px;background:#293b50;color:#edf4ff;padding:6px 3px;font-size:.85rem;overflow-wrap:anywhere}#view-nav button[aria-pressed=true],#research-nav button[aria-pressed=true]{background:#85d9c1;color:#102a30}#research h3{margin:8px 0}#research-factor{color:#91e7be}#division-preview{margin-top:12px}#research{margin-top:12px}
+
+/* X02b read-only contracts workspace */
+#view-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#contract-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}#contract-nav button{margin:0;min-height:44px;background:#293b50;color:#edf4ff;padding:6px 3px;font-size:.85rem;overflow-wrap:anywhere}#contract-nav button[aria-pressed=true]{background:#85d9c1;color:#102a30}.contract-card h3{margin:6px 0}.contract-card progress{width:100%;accent-color:#85d9c1}.contract-card .client,.contract-card .progress-text{font-size:.85rem;color:#b7c5d8}.contract-card .reward,#contract-summary{color:#91e7be}.contract-card button{min-height:44px}
