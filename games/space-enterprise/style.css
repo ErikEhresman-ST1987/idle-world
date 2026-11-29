@@ -86,3 +86,6 @@
 .ice-polartrade{right:10%;bottom:19px;width:34%;height:49px}.ice-polartrade:before{content:"";position:absolute;bottom:100%;left:15%;width:70%;height:15px;border:4px solid #c6dfed;border-bottom:0}
 #ice-vessel{top:52px;animation-duration:24s}
 @media(prefers-reduced-motion:reduce){.ice *,.ice *:before,.ice *:after{animation:none!important}}
+
+/* X01b: independent research view; shared balance and settings. */
+#view-nav,#research-nav{display:grid;gap:6px;margin:12px 0}#view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#research-nav{grid-template-columns:repeat(3,minmax(0,1fr))}#view-nav button,#research-nav button{margin:0;min-height:44px;background:#293b50;color:#edf4ff;padding:6px 3px;font-size:.85rem;overflow-wrap:anywhere}#view-nav button[aria-pressed=true],#research-nav button[aria-pressed=true]{background:#85d9c1;color:#102a30}#research h3{margin:8px 0}#research-factor{color:#91e7be}#division-preview{margin-top:12px}#research{margin-top:12px}
