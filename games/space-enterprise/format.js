@@ -1,12 +1,11 @@
-// Display only: never use formatted values in economic calculations.
+// Fixed-point display only; input is microcredits.
 export function fmt(n){
- if(!Number.isFinite(n))return 'Unavailable';
- if(n<0)return '-'+fmt(-n);
- if(n<1000)return Math.floor(n).toLocaleString('en-US');
- const units=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
- let i=Math.floor(Math.log10(n)/3);
- if(i>=units.length)return n.toExponential(2);
- let value=Number((n/10**(i*3)).toFixed(2));
- if(value>=1000){i++;value=1}
- return i>=units.length?n.toExponential(2):value.toLocaleString('en-US',{maximumFractionDigits:2})+' '+units[i];
+ if(n<0n)return '-'+fmt(-n);
+ const scale=1000000n,whole=n/scale;
+ if(whole<1000n)return whole.toString();
+ const suffix=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+ let i=Math.floor((whole.toString().length-1)/3),d=scale*10n**BigInt(i*3),v=(n*100n+d/2n)/d;
+ if(v>=100000n){i++;v=100n}
+ if(i>=suffix.length){let exponent=whole.toString().length-1,den=scale*10n**BigInt(exponent),m=(n*100n+den/2n)/den;if(m>=1000n){m=100n;exponent++}return (m/100n)+'.'+(m%100n).toString().padStart(2,'0')+'e+'+exponent}
+ return (v/100n).toString()+((v%100n)?'.'+(v%100n).toString().padStart(2,'0').replace(/0$/,''):'')+' '+suffix[i]
 }
