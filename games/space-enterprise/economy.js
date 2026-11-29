@@ -39,7 +39,17 @@ export const research=[
 {id:'quantum',name:'Quantum Processing',bonus:100,price:10000000},
 {id:'logistics',name:'Advanced Logistics',bonus:200,price:100000000}
 ];
-export const researchFactor=s=>1+research.reduce((n,b)=>n+((s.research||[]).includes(b.id)?b.bonus:0),0)/100;
+export const legacyResearch=research.slice();
+const engineeringNames=['Precision Engineering','Standardized Components','Modular Manufacturing','Advanced Fabrication','Quantum Engineering'];
+for(let i=0;i<5;i++)research.push({id:'eng'+(i+1),name:engineeringNames[i],division:'engineering',discount:3*(i+1),price:10n**BigInt(6+4*i),mine:[10,25,50,75,100][i],requires:i?['eng'+i]:[]});
+const autoNames=['Autonomous Industry','Intelligent Manufacturing','Quantum Automation','Unified Enterprise Systems'];
+for(let i=0;i<4;i++)research.push({id:'auto'+(i+1),name:autoNames[i],bonus:[50,75,100,150][i],price:10n**BigInt(12+4*i),facility:['trade','deserttrade','oceantrade','polartrade'][i],requires:i?['auto'+i]:legacyResearch.map(x=>x.id)});
+const planetPrices=[[100000n,1000000000n,10000000000000n],[5000000000n,50000000000000n,500000000000000000n],[1000000000000000n,10000000000000000000n,100000000000000000000000n],[3000000000000000000n,30000000000000000000000n,300000000000000000000000000n]];
+for(let j=0;j<worlds.length;j++)for(let i=0;i<3;i++){const w=worlds[j];research.push({id:w.id+'-research'+(i+1),name:w.name+' '+['Development','Optimization','Mastery'][i],division:'planetary',world:w.id,planet:[25,50,100][i],price:planetPrices[j][i],facility:w.first,minimum:[0,10,25][i],requires:i?[w.id+'-research'+i]:[]})}
+export function researchRequirement(s,b){const missing=(b.requires||[]).filter(id=>!(s.research||[]).includes(id));if(missing.length)return 'Requires '+missing.map(id=>research.find(x=>x.id===id).name).join(', ');if(b.mine&&(s.levels.mine||0)<b.mine)return 'Requires Mineral Mine level '+b.mine;if(b.facility&&!s.levels[b.facility])return 'Requires '+businesses.find(x=>x.id===b.facility).name;if(b.minimum&&businesses.some(x=>worldOf(x)===b.world&&(s.levels[x.id]||0)<b.minimum))return 'Requires every world business at level '+b.minimum;return ''}
+export const engineeringDiscount=s=>Math.max(0,...research.filter(b=>b.discount&&(s.research||[]).includes(b.id)).map(b=>b.discount));
+export const planetaryBonus=(s,w)=>Math.max(0,...research.filter(b=>b.world===w&&b.planet&&(s.research||[]).includes(b.id)).map(b=>b.planet));
+export const researchFactor=s=>1+research.reduce((n,b)=>n+((s.research||[]).includes(b.id)?(b.bonus||0):0),0)/100;
 export const developmentMilestones=[[10,1],[25,2],[50,3],[75,4],[100,5]];
 export const developmentBonus=level=>developmentMilestones.reduce((n,[threshold,bonus])=>n+(level>=threshold?bonus:0),0);
 export const worldBonus=(s,w)=>5*developmentBonus(Math.min(...businesses.filter(b=>worldOf(b)===w.id).map(b=>s.levels?.[b.id]||0)));
@@ -49,15 +59,15 @@ export const generation=level=>generations.reduce((g,x)=>level>=x.level?x:g,gene
 const factors=s=>[BigInt(Math.round(researchFactor(s)*100)),BigInt(Math.round(developmentFactor(s)*100))];
 const raw=(b,l)=>BigInt(b.base)*BigInt(l)*BigInt(multiplier(l));
 const calc=(b,l,r,d,g)=>raw(b,l)*r*d*BigInt(g)*100n;
-export const rate=(b,l,s={})=>calc(b,l,...factors(s),generation(l).factor);
+export const rate=(b,l,s={})=>calc(b,l,...factors(s),generation(l).factor)*BigInt(100+planetaryBonus(s,worldOf(b)))/100n;
 const totals=new WeakMap();
-export function total(s){let byResearch=totals.get(s.levels);if(!byResearch){byResearch=new Map();totals.set(s.levels,byResearch)}const k=(s.research||[]).join(',');if(!byResearch.has(k)){const [r,d]=factors(s);byResearch.set(k,businesses.reduce((n,b)=>{const l=s.levels[b.id]||0;return n+calc(b,l,r,d,generation(l).factor)},0n))}return byResearch.get(k)}
-export function buyResearch(s,id){const b=research.find(x=>x.id===id),owned=s.research||[];if(!b||owned.includes(id)||s.credits<units(b.price))return s;return {...s,credits:s.credits-units(b.price),research:[...owned,id]}}
+export function total(s){let byResearch=totals.get(s.levels);if(!byResearch){byResearch=new Map();totals.set(s.levels,byResearch)}const k=(s.research||[]).join(',');if(!byResearch.has(k)){const [r,d]=factors(s);byResearch.set(k,businesses.reduce((n,b)=>{const l=s.levels[b.id]||0;return n+calc(b,l,r,d,generation(l).factor)*BigInt(100+planetaryBonus(s,worldOf(b)))/100n},0n))}return byResearch.get(k)}
+export function buyResearch(s,id){const b=research.find(x=>x.id===id),owned=s.research||[];if(!b||owned.includes(id)||researchRequirement(s,b)||s.credits<units(b.price))return s;return {...s,credits:s.credits-units(b.price),research:[...owned,id]}}
 const prices=new Map();
-export function cost(b,l){if(!l)return units(b.unlock);const k=b.id+':'+l;if(!prices.has(k)){const x=BigInt(Math.min(l-1,9)),y=BigInt(Math.min(Math.max(l-10,0),15)),z=BigInt(Math.max(l-25,0));const n=BigInt(b.upgrade)*8n**x*5n**y*23n**z,d=5n**x*4n**y*20n**z;prices.set(k,((n+d-1n)/d)*SCALE)}return prices.get(k)}
+export function cost(b,l,s={}){if(!l)return units(b.unlock);const k=b.id+':'+l;if(!prices.has(k)){const x=BigInt(Math.min(l-1,9)),y=BigInt(Math.min(Math.max(l-10,0),15)),z=BigInt(Math.max(l-25,0));const n=BigInt(b.upgrade)*8n**x*5n**y*23n**z,d=5n**x*4n**y*20n**z;prices.set(k,((n+d-1n)/d)*SCALE)}return ((prices.get(k)/SCALE*BigInt(100-engineeringDiscount(s))+99n)/100n)*SCALE}
 export const initial=now=>({credits:units(10),carry:0n,levels:{mine:1},research:[],last:now});
 export const offlineCapSeconds=43200;
 export function accrue(s,now,legacy=false,offline=false){const [r,d]=factors(s);const income=legacy?businesses.reduce((n,b)=>n+units(b.base)*BigInt(s.levels[b.id]||0),0n):s.previousModernization?businesses.reduce((n,b)=>n+calc(b,s.levels[b.id]||0,r,s.previousEconomy?100n:d,1),0n):total(s);const ms=BigInt(Math.min(Math.max(0,now-s.last),offline?43200000:Infinity));const earned=income*ms+(s.carry||0n);return {...s,legacy:false,previousEconomy:false,previousModernization:false,credits:s.credits+earned/1000n,carry:earned%1000n,last:Math.max(now,s.last)}}
-export function purchase(s,id){const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;const b=businesses[i],l=s.levels[id]||0,p=cost(b,l);if(l>=1500||(!l&&i>0&&!s.levels[businesses[i-1].id])||s.credits<p)return s;return {...s,credits:s.credits-p,levels:{...s.levels,[id]:l+1}}}
-export function quote(b,l,credits,quantity){if(!l)return {count:1,price:units(b.unlock),valid:true};let price=0n,count=0,limit=quantity==='max'?1500:Number(quantity);while(count<limit&&l+count<1500){const next=price+cost(b,l+count);if(quantity==='max'&&next>credits)break;price=next;count++}return {count,price,valid:count>0&&(quantity==='max'||count===limit)}}
-export function bulk(s,id,quantity){const b=businesses.find(b=>b.id===id);if(!b)return s;const l=s.levels[id]||0;if(!l)return purchase(s,id);const q=quote(b,l,s.credits,quantity);if(!q.valid||q.price>s.credits)return s;return {...s,credits:s.credits-q.price,levels:{...s.levels,[id]:l+q.count}}}
+export function purchase(s,id){const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;const b=businesses[i],l=s.levels[id]||0,p=cost(b,l,s);if(l>=1500||(!l&&i>0&&!s.levels[businesses[i-1].id])||s.credits<p)return s;return {...s,credits:s.credits-p,levels:{...s.levels,[id]:l+1}}}
+export function quote(b,l,credits,quantity,s={}){if(!l)return {count:1,price:units(b.unlock),valid:true};let price=0n,count=0,limit=quantity==='max'?1500:Number(quantity);while(count<limit&&l+count<1500){const next=price+cost(b,l+count,s);if(quantity==='max'&&next>credits)break;price=next;count++}return {count,price,valid:count>0&&(quantity==='max'||count===limit)}}
+export function bulk(s,id,quantity){const b=businesses.find(b=>b.id===id);if(!b)return s;const l=s.levels[id]||0;if(!l)return purchase(s,id);const q=quote(b,l,s.credits,quantity,s);if(!q.valid||q.price>s.credits)return s;return {...s,credits:s.credits-q.price,levels:{...s.levels,[id]:l+q.count}}}
