@@ -1,5 +1,5 @@
 // S04: data-driven businesses, independent income, sequential discovery.
-export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'}];
+export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'}];
 export const businesses=[
 {id:'mine',name:'Mineral Mine',unlock:0,base:1,upgrade:10},
 {id:'solar',name:'Solar Power Station',unlock:100,base:4,upgrade:40},
@@ -15,7 +15,12 @@ export const businesses=[
 {"id":"crystal","name":"Crystal Mine","unlock":2500000000,"base":15000000,"upgrade":1000000000,"world":"desert"},
 {"id":"thermal","name":"Thermal Power Plant","unlock":12000000000,"base":70000000,"upgrade":4800000000,"world":"desert"},
 {"id":"materials","name":"Advanced Materials Factory","unlock":60000000000,"base":350000000,"upgrade":24000000000,"world":"desert"},
-{"id":"deserttrade","name":"Desert Trade Hub","unlock":300000000000,"base":1750000000,"upgrade":120000000000,"world":"desert"}
+{"id":"deserttrade","name":"Desert Trade Hub","unlock":300000000000,"base":1750000000,"upgrade":120000000000,"world":"desert"},
+{"id":"oceansurvey","name":"Ocean Survey Platform","unlock":150000000000000,"base":8500000000,"upgrade":60000000000000,"world":"ocean"},
+{"id":"marine","name":"Marine Mineral Extractor","unlock":750000000000000,"base":42000000000,"upgrade":300000000000000,"world":"ocean"},
+{"id":"tidal","name":"Tidal Power Station","unlock":3600000000000000,"base":200000000000,"upgrade":1440000000000000,"world":"ocean"},
+{"id":"aquatic","name":"Aquatic Processing Facility","unlock":18000000000000000,"base":1000000000000,"upgrade":7200000000000000,"world":"ocean"},
+{"id":"oceantrade","name":"Ocean Trade Port","unlock":90000000000000000,"base":5000000000000,"upgrade":36000000000000000,"world":"ocean"}
 ];
 export const worldOf=b=>b.world||'lunar';
 export function worldAvailable(s,w){if(!w.requires)return true;return !!s.levels[w.first]|| (!!s.levels[w.requires]&&s.credits>=businesses.find(b=>b.id===w.first).unlock)}
