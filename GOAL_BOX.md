@@ -24,3 +24,6 @@ Initial direction established 2026-11-28. Theme details, balancing, research and
 
 ## Space Enterprise economic refinement (approved)
 Expansion remains rewarding; established businesses retain strategic value through development and modernization. Balanced development is rewarded, not required. Offline earnings at full rate capped at 12 hours (planned E04c); active earnings unlimited. Preserve existing progress and simple gameplay. E04a–E04d precede Ocean World.
+
+## Phase II expansion (approved concepts)
+Space Enterprise expands with research, contracts, Industrial Production World, megaprojects, expeditions and optional personnel assignments. See EXPANSION_PLAN.md for sequence and guardrails. Optional personnel supersedes the original blanket avoidance of staffing only for simple voluntary bonus assignments; no mandatory staffing or management burden. Final refinement/PWA follows expansion verification. Detailed mechanics remain open for approval.
