@@ -1,6 +1,6 @@
-import {businesses,rate,cost,total,initial,accrue,quote,bulk} from './economy.js?v=S04';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch} from './economy.js?v=S06';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=S04';
+import {key,pack,unpack} from './save.js?v=S06';
 let state=initial(Date.now()), blocked=false, lastWrite=0;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -11,18 +11,26 @@ function persist(){
 }
 function reconcile(){state=accrue(state,Date.now())}
 function welcome(seconds,earned){if(seconds<10)return;document.getElementById('away').textContent=Math.floor(seconds/60)+' min '+Math.floor(seconds%60)+' sec away';document.getElementById('earned').textContent='+'+Math.floor(earned).toLocaleString()+' credits';document.getElementById('welcome').hidden=false}
-try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now());welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
+try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now(),old.legacy);welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
 
 const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('en-US');
 let quantity='1';const cards=new Map();
 for(const button of document.querySelectorAll('[data-quantity]'))button.onclick=()=>{quantity=button.dataset.quantity;for(const b of document.querySelectorAll('[data-quantity]'))b.setAttribute('aria-pressed',String(b===button));render()};
 for(const b of businesses){
  const card=document.createElement('section');card.className='business';card.hidden=true;
- card.innerHTML='<div class="heading"><h2></h2><span class="active"></span></div><p class="production"></p><button type="button"></button><p class="hint"></p>';
+ card.innerHTML='<div class="heading"><h2></h2><span class="active"></span></div><p class="production"></p><button type="button"></button><p class="hint"></p><div class="milestone" hidden><p></p><progress max="100" value="0"></progress><small></small></div>';
  card.querySelector('h2').textContent=b.name;
  const button=card.querySelector('button');
  button.addEventListener('click',()=>{if(blocked)return;state=bulk(accrue(state,Date.now()),b.id,quantity);persist();render()});
  el('businesses').append(card);cards.set(b.id,card);
+}
+const researchCards=new Map();
+for(const item of research){
+ const card=document.createElement('section');card.className='business';
+ card.innerHTML='<h3></h3><p></p><button type="button"></button>';
+ card.querySelector('h3').textContent=item.name;card.querySelector('p').textContent='+'+item.bonus+'% income across all businesses';
+ card.querySelector('button').onclick=()=>{if(blocked)return;state=buyResearch(accrue(state,Date.now()),item.id);persist();render()};
+ el('research-cards').append(card);researchCards.set(item.id,card);
 }
 function render(){
  el('credits').textContent=fmt(state.credits);el('income').textContent='+'+fmt(total(state))+' credits/sec';
@@ -31,11 +39,18 @@ function render(){
   const level=state.levels[b.id]||0,card=cards.get(b.id),q=quote(b,level,state.credits,quantity),price=q.price;
   card.hidden=!level&&revealed;if(!level)revealed=true;
   card.querySelector('.active').textContent=level?'● Operating':'Next discovery';
-  card.querySelector('.production').textContent=level?'Level '+level+' · '+fmt(rate(b,level))+' credits/sec':'Starts at '+fmt(b.base)+' credits/sec';
+  card.querySelector('.production').textContent=level?'Level '+level+' · '+fmt(rate(b,level,state))+' credits/sec':'Starts at '+fmt(rate(b,1,state))+' credits/sec';
   const button=card.querySelector('button');button.textContent=(level?'Upgrade ×'+(quantity==='max'?q.count:quantity):'Build')+' · '+fmt(price)+' credits';button.disabled=blocked||(level&&!q.valid)||state.credits<price||!Number.isFinite(price);
-  card.querySelector('.hint').textContent=level?'After upgrade: '+fmt(rate(b,level+(q.count||1)))+' credits/sec':'Adds a new facility to your outpost.';
+  card.querySelector('.hint').textContent=level?'After upgrade: '+fmt(rate(b,level+(q.count||1),state))+' credits/sec':'Adds a new facility to your outpost.';
+  const m=card.querySelector('.milestone'),next=milestones.find(([n])=>n>level);
+  m.hidden=!level;m.querySelector('p').textContent='Production milestone: ×'+multiplier(level);
+  m.querySelector('progress').value=next?100*level/next[0]:100;
+  m.querySelector('progress').setAttribute('aria-label',next?'Progress toward level '+next[0]:'All milestones achieved');
+  m.querySelector('small').textContent=next?'Level '+level+' / '+next[0]+' · Next reward ×'+next[1]:'All milestones achieved';
   const building=el('building-'+b.id);if(building)building.hidden=!level;
  }
+ el('research-factor').textContent='Enterprise income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
+ for(const item of research){const button=researchCards.get(item.id).querySelector('button'),owned=state.research.includes(item.id);button.textContent=owned?'Researched':'Research · '+fmt(item.price)+' credits';button.disabled=blocked||owned||state.credits<item.price}
  el('district').hidden=!state.levels.fuel;
  // Decorative traffic follows ownership; no effect on production or saved state.
  el('traffic-cargo').hidden=!state.levels.cargo;
@@ -49,7 +64,7 @@ function checkpoint(){if(!blocked){reconcile();persist()}}
 let hiddenAt=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();hiddenAt=state.last}else if(!blocked){const before=state.credits,old=hiddenAt??state.last;reconcile();welcome((state.last-old)/1000,state.credits-before);persist();render();hiddenAt=null}});
 window.addEventListener('pagehide',checkpoint);
-window.addEventListener('pageshow',e=>{if(e.persisted&&!blocked){try{const raw=localStorage.getItem(key);if(raw)state=unpack(JSON.parse(raw));reconcile();persist();render()}catch{blocked=true;warn('Save could not be read.')}}});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!blocked){try{const raw=localStorage.getItem(key);if(raw)state=unpack(JSON.parse(raw));state=accrue(state,Date.now(),state.legacy);persist();render()}catch{blocked=true;warn('Save could not be read.')}}});
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null){blocked=true;warn('Another tab changed your save. Reload before continuing.');render()}});
 el('continue').onclick=()=>el('welcome').hidden=true;
 el('settings-toggle').onclick=()=>{el('settings').hidden=!el('settings').hidden;el('settings-toggle').setAttribute('aria-expanded',String(!el('settings').hidden))};
