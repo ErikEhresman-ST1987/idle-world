@@ -40,7 +40,8 @@ export function buyResearch(s,id){const b=research.find(x=>x.id===id);const owne
 export const cost=(b,level)=>level===0?b.unlock:Math.ceil(b.upgrade*1.6**Math.min(level-1,9)*1.25**Math.min(Math.max(level-10,0),15)*1.15**Math.max(level-25,0));
 export const total=s=>businesses.reduce((n,b)=>n+rate(b,s.levels[b.id]||0,s),0);
 export const initial=now=>({credits:10,levels:{mine:1},research:[],last:now});
-export function accrue(s,now,legacy=false){const income=legacy?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0),0):s.previousModernization?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0)*multiplier(s.levels[b.id]||0)*researchFactor(s)*(s.previousEconomy?1:developmentFactor(s)),0):total(s);return {...s,legacy:false,previousEconomy:false,previousModernization:false,credits:s.credits+Math.max(0,now-s.last)/1000*income,last:Math.max(now,s.last)}}
+export const offlineCapSeconds=12*60*60;
+export function accrue(s,now,legacy=false,offline=false){const income=legacy?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0),0):s.previousModernization?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0)*multiplier(s.levels[b.id]||0)*researchFactor(s)*(s.previousEconomy?1:developmentFactor(s)),0):total(s);return {...s,legacy:false,previousEconomy:false,previousModernization:false,credits:s.credits+Math.min(Math.max(0,now-s.last)/1000,offline?offlineCapSeconds:Infinity)*income,last:Math.max(now,s.last)}}
 export function purchase(s,id){
  const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;
  const b=businesses[i],level=s.levels[id]||0,price=cost(b,level);
