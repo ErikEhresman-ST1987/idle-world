@@ -22,8 +22,10 @@ export const businesses=[
 {"id":"aquatic","name":"Aquatic Processing Facility","unlock":18000000000000000,"base":1000000000000,"upgrade":7200000000000000,"world":"ocean"},
 {"id":"oceantrade","name":"Ocean Trade Port","unlock":90000000000000000,"base":5000000000000,"upgrade":36000000000000000,"world":"ocean"}
 ];
+export const SCALE=1000000n;
+export const units=n=>BigInt(n)*SCALE;
 export const worldOf=b=>b.world||'lunar';
-export function worldAvailable(s,w){if(!w.requires)return true;return !!s.levels[w.first]|| (!!s.levels[w.requires]&&s.credits>=businesses.find(b=>b.id===w.first).unlock)}
+export function worldAvailable(s,w){if(!w.requires)return true;return !!s.levels[w.first]|| (!!s.levels[w.requires]&&s.credits>=units(businesses.find(b=>b.id===w.first).unlock))}
 export const milestones=[[10,2],[25,4],[50,8],[100,16]];
 export const multiplier=level=>milestones.reduce((m,[n,x])=>level>=n?x:m,1);
 export const research=[
@@ -39,37 +41,18 @@ export const worldBonus=(s,w)=>5*developmentBonus(Math.min(...businesses.filter(
 export const developmentFactor=s=>1+(businesses.reduce((n,b)=>n+developmentBonus(s.levels?.[b.id]||0),0)+worlds.reduce((n,w)=>n+worldBonus(s,w),0))/100;
 export const generations=[{level:1,name:'Original',factor:1},{level:25,name:'Automated',factor:3},{level:50,name:'Advanced',factor:8},{level:100,name:'Quantum',factor:16}];
 export const generation=level=>generations.reduce((g,x)=>level>=x.level?x:g,generations[0]);
-export const rate=(b,level,s={})=>b.base*level*multiplier(level)*researchFactor(s)*developmentFactor(s)*generation(level).factor;
-export function buyResearch(s,id){const b=research.find(x=>x.id===id);const owned=s.research||[];if(!b||owned.includes(id)||s.credits<b.price)return s;return {...s,credits:s.credits-b.price,research:[...owned,id]}}
-
-export const cost=(b,level)=>level===0?b.unlock:Math.ceil(b.upgrade*1.6**Math.min(level-1,9)*1.25**Math.min(Math.max(level-10,0),15)*1.15**Math.max(level-25,0));
-export const total=s=>businesses.reduce((n,b)=>n+rate(b,s.levels[b.id]||0,s),0);
-export const initial=now=>({credits:10,levels:{mine:1},research:[],last:now});
-export const offlineCapSeconds=12*60*60;
-export function accrue(s,now,legacy=false,offline=false){const income=legacy?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0),0):s.previousModernization?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0)*multiplier(s.levels[b.id]||0)*researchFactor(s)*(s.previousEconomy?1:developmentFactor(s)),0):total(s);return {...s,legacy:false,previousEconomy:false,previousModernization:false,credits:s.credits+Math.min(Math.max(0,now-s.last)/1000,offline?offlineCapSeconds:Infinity)*income,last:Math.max(now,s.last)}}
-export function purchase(s,id){
- const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;
- const b=businesses[i],level=s.levels[id]||0,price=cost(b,level);
- if((!level&&i>0&&!s.levels[businesses[i-1].id])||!Number.isFinite(price)||s.credits<price)return s;
- return {...s,credits:s.credits-price,levels:{...s.levels,[id]:level+1}};
-}
-
-// Quote and execute the same exact rounded per-level prices. Fixed quantities are all-or-nothing.
-export function quote(b,level,credits,quantity){
- if(!level)return {count:1,price:b.unlock};
- let price=0,count=0,limit=quantity==='max'?1500:Number(quantity);
- while(count<limit&&level+count<1500){
-  const next=price+cost(b,level+count);
-  if(!Number.isFinite(next)||(quantity==='max'&&next>credits))break;
-  price=next;count++;
- }
- return {count,price,valid:count>0&&(quantity==='max'||count===limit)};
-}
-export function bulk(s,id,quantity){
- const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;
- const b=businesses[i],level=s.levels[id]||0;
- if(!level)return purchase(s,id);
- const q=quote(b,level,s.credits,quantity);
- if(!q.valid||q.price>s.credits)return s;
- return {...s,credits:s.credits-q.price,levels:{...s.levels,[id]:level+q.count}};
-}
+const factors=s=>[BigInt(Math.round(researchFactor(s)*100)),BigInt(Math.round(developmentFactor(s)*100))];
+const raw=(b,l)=>BigInt(b.base)*BigInt(l)*BigInt(multiplier(l));
+const calc=(b,l,r,d,g)=>raw(b,l)*r*d*BigInt(g)*100n;
+export const rate=(b,l,s={})=>calc(b,l,...factors(s),generation(l).factor);
+const totals=new WeakMap();
+export function total(s){let byResearch=totals.get(s.levels);if(!byResearch){byResearch=new Map();totals.set(s.levels,byResearch)}const k=(s.research||[]).join(',');if(!byResearch.has(k)){const [r,d]=factors(s);byResearch.set(k,businesses.reduce((n,b)=>{const l=s.levels[b.id]||0;return n+calc(b,l,r,d,generation(l).factor)},0n))}return byResearch.get(k)}
+export function buyResearch(s,id){const b=research.find(x=>x.id===id),owned=s.research||[];if(!b||owned.includes(id)||s.credits<units(b.price))return s;return {...s,credits:s.credits-units(b.price),research:[...owned,id]}}
+const prices=new Map();
+export function cost(b,l){if(!l)return units(b.unlock);const k=b.id+':'+l;if(!prices.has(k)){const x=BigInt(Math.min(l-1,9)),y=BigInt(Math.min(Math.max(l-10,0),15)),z=BigInt(Math.max(l-25,0));const n=BigInt(b.upgrade)*8n**x*5n**y*23n**z,d=5n**x*4n**y*20n**z;prices.set(k,((n+d-1n)/d)*SCALE)}return prices.get(k)}
+export const initial=now=>({credits:units(10),carry:0n,levels:{mine:1},research:[],last:now});
+export const offlineCapSeconds=43200;
+export function accrue(s,now,legacy=false,offline=false){const [r,d]=factors(s);const income=legacy?businesses.reduce((n,b)=>n+units(b.base)*BigInt(s.levels[b.id]||0),0n):s.previousModernization?businesses.reduce((n,b)=>n+calc(b,s.levels[b.id]||0,r,s.previousEconomy?100n:d,1),0n):total(s);const ms=BigInt(Math.min(Math.max(0,now-s.last),offline?43200000:Infinity));const earned=income*ms+(s.carry||0n);return {...s,legacy:false,previousEconomy:false,previousModernization:false,credits:s.credits+earned/1000n,carry:earned%1000n,last:Math.max(now,s.last)}}
+export function purchase(s,id){const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;const b=businesses[i],l=s.levels[id]||0,p=cost(b,l);if(l>=1500||(!l&&i>0&&!s.levels[businesses[i-1].id])||s.credits<p)return s;return {...s,credits:s.credits-p,levels:{...s.levels,[id]:l+1}}}
+export function quote(b,l,credits,quantity){if(!l)return {count:1,price:units(b.unlock),valid:true};let price=0n,count=0,limit=quantity==='max'?1500:Number(quantity);while(count<limit&&l+count<1500){const next=price+cost(b,l+count);if(quantity==='max'&&next>credits)break;price=next;count++}return {count,price,valid:count>0&&(quantity==='max'||count===limit)}}
+export function bulk(s,id,quantity){const b=businesses.find(b=>b.id===id);if(!b)return s;const l=s.levels[id]||0;if(!l)return purchase(s,id);const q=quote(b,l,s.credits,quantity);if(!q.valid||q.price>s.credits)return s;return {...s,credits:s.credits-q.price,levels:{...s.levels,[id]:l+q.count}}}
