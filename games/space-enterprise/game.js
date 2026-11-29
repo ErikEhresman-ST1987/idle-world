@@ -1,6 +1,7 @@
-import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=E04c';
+import {fmt} from './format.js?v=E04e';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=E04e';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=E04c';
+import {key,pack,unpack} from './save.js?v=E04e';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -11,11 +12,11 @@ function persist(){
 }
 function reconcile(){state=accrue(state,Date.now())}
 function duration(seconds){const n=Math.floor(seconds);return Math.floor(n/3600)+' hr '+Math.floor(n%3600/60)+' min '+n%60+' sec'}
-function welcome(seconds,earned){if(seconds<10)return;document.getElementById('away').textContent='Time away: '+duration(seconds);document.getElementById('credited').textContent='Credited time: '+duration(Math.min(seconds,offlineCapSeconds));document.getElementById('cap-status').textContent=seconds>=offlineCapSeconds?'Maximum offline earnings reached.':'Offline earnings accumulate for up to 12 hours.';document.getElementById('earned').textContent='+'+Math.floor(earned).toLocaleString()+' credits';document.getElementById('welcome').hidden=false}
+function welcome(seconds,earned){if(seconds<10)return;document.getElementById('away').textContent='Time away: '+duration(seconds);document.getElementById('credited').textContent='Credited time: '+duration(Math.min(seconds,offlineCapSeconds));document.getElementById('cap-status').textContent=seconds>=offlineCapSeconds?'Maximum offline earnings reached.':'Offline earnings accumulate for up to 12 hours.';document.getElementById('earned').textContent='+'+fmt(earned)+' credits';document.getElementById('welcome').hidden=false}
 function resume(){const old=state;state=accrue(old,Date.now(),old.legacy,true);away=false;welcome((state.last-old.last)/1000,state.credits-old.credits);persist()}
 try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now(),old.legacy,true);welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
 
-const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('en-US');
+const el=id=>document.getElementById(id);
 let activeWorld='lunar';
 const worldButtons=new Map();
 for(const w of worlds){const button=document.createElement('button');button.textContent=w.name;button.onclick=()=>{if(worldAvailable(state,w)){activeWorld=w.id;render()}};el('world-nav').append(button);worldButtons.set(w.id,button)}
@@ -41,7 +42,7 @@ function render(){
  el('credits').textContent=fmt(state.credits);el('income').textContent='+'+fmt(total(state))+' credits/sec';
  if(!worldAvailable(state,worlds.find(w=>w.id===activeWorld)))activeWorld='lunar';
  for(const w of worlds){const button=worldButtons.get(w.id);button.disabled=!worldAvailable(state,w);button.setAttribute('aria-pressed',String(w.id===activeWorld))}
- el('world-hint').textContent=worldAvailable(state,worlds[1])?'Travel is free. All worlds keep earning.':'Desert World: build the Interstellar Trade Center and hold 500,000,000 credits.';
+ el('world-hint').textContent=worldAvailable(state,worlds[1])?'Travel is free. All worlds keep earning.':'Desert World: build the Interstellar Trade Center and hold '+fmt(500000000)+' credits.';
  el('world-title').textContent=worlds.find(w=>w.id===activeWorld).name;
  el('scene').hidden=activeWorld!=='lunar';el('desert-scene').hidden=activeWorld!=='desert';
  let revealed=false;
