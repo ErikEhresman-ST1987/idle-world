@@ -66,3 +66,23 @@
 #ocean-vessel{position:absolute;bottom:8px;left:-50px;width:46px;height:13px;background:linear-gradient(#c9dce5,#6b93a9);clip-path:polygon(0 20%,25% 20%,35% 0,70% 0,80% 20%,100% 20%,85% 100%,15% 100%);animation:ocean-cross 24s linear infinite}
 @keyframes ocean-cross{to{left:110%}}
 @media(prefers-reduced-motion:reduce){.ocean *,.ocean *:before,.ocean *:after{animation:none!important}#ocean-vessel{display:none!important}}
+
+/* S07c: frozen industrial outpost */
+.ice{height:245px;background:linear-gradient(#101d39,#577e9e 55%,#c7dfef)}
+.ice-aurora{position:absolute;inset:8px -15% auto;height:65px;background:linear-gradient(100deg,transparent,#69e7bd88,#91a6f688,transparent);border-radius:50%;filter:blur(9px);transform:rotate(-8deg);animation:ice-aurora 12s ease-in-out infinite alternate}
+@keyframes ice-aurora{to{transform:translateX(12%) rotate(5deg);opacity:.45}}
+.ice-mountains{position:absolute;inset:22% 0 20%;background:linear-gradient(155deg,#e4f3fa 15%,#789bb8 55%,#496b8b);clip-path:polygon(0 65%,13% 15%,25% 58%,40% 0,58% 62%,73% 20%,88% 65%,100% 25%,100% 100%,0 100%)}
+.ice-ground{position:absolute;inset:57% 0 0;background:linear-gradient(170deg,#d9eaf5,#7ba8c5);border-top:3px solid #edf8ff}
+.ice-snow{position:absolute;inset:0;background-image:radial-gradient(circle,#fff9 1px,transparent 2px),radial-gradient(circle,#fff7 1px,transparent 2px);background-size:47px 53px,71px 67px;animation:ice-snow 14s linear infinite;pointer-events:none}
+@keyframes ice-snow{to{background-position:47px 106px,71px 134px}}
+.ice .facility{background:linear-gradient(90deg,#405a70,#9bb8cb);border-top:4px solid #e2eff8;border-radius:5px}
+.ice .facility i{position:absolute;inset:9px 10% auto;height:7px;background:repeating-linear-gradient(90deg,#91f1e5 0 6px,#344e66 6px 12px);animation:soft-light 5s infinite alternate}
+.ice-polar{left:7%;bottom:85px;width:23%;height:35px}.ice-polar:before{content:"";position:absolute;bottom:100%;left:35%;width:25px;height:17px;border-bottom:5px solid #e2eff8;border-radius:0 0 50% 50%;animation:survey-scan 5s infinite alternate}
+.ice-cryomine{left:39%;bottom:85px;width:22%;height:40px}.ice-cryomine:before{content:"";position:absolute;bottom:100%;left:25%;width:50%;height:30px;border:4px solid #b8d1e3;border-bottom:0}.ice-cryomine:after{content:"";position:absolute;bottom:100%;left:47%;width:6px;height:22px;background:#d9f2ff;animation:ice-drill 2s infinite alternate}
+@keyframes ice-drill{to{transform:translateY(8px)}}
+.ice-geo{right:7%;bottom:85px;width:23%;height:45px}.ice-geo:before{content:"";position:absolute;bottom:100%;left:35%;width:15px;height:17px;background:#8ba5b9}.ice-geo:after{content:"";position:absolute;bottom:calc(100% + 15px);left:30%;width:23px;height:23px;background:#e8f7ff99;border-radius:50%;filter:blur(4px);animation:ice-steam 4s infinite}
+@keyframes ice-steam{from{transform:translateY(0) scale(.5);opacity:.8}to{transform:translateY(-30px) scale(1.5);opacity:0}}
+.ice-cryotech{left:12%;bottom:19px;width:32%;height:43px}.ice-cryotech i{background:repeating-linear-gradient(90deg,#a3d9ff 0 8px,#415a72 8px 14px);background-size:28px 100%;animation:machine-flow 3s linear infinite}
+.ice-polartrade{right:10%;bottom:19px;width:34%;height:49px}.ice-polartrade:before{content:"";position:absolute;bottom:100%;left:15%;width:70%;height:15px;border:4px solid #c6dfed;border-bottom:0}
+#ice-vessel{top:52px;animation-duration:24s}
+@media(prefers-reduced-motion:reduce){.ice *,.ice *:before,.ice *:after{animation:none!important}}
