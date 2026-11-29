@@ -37,6 +37,10 @@ function render(){
   const building=el('building-'+b.id);if(building)building.hidden=!level;
  }
  el('district').hidden=!state.levels.fuel;
+ // Decorative traffic follows ownership; no effect on production or saved state.
+ el('traffic-cargo').hidden=!state.levels.cargo;
+ el('traffic-spaceport').hidden=!state.levels.spaceport;
+ el('traffic-trade').hidden=!state.levels.trade;
  el('scene').setAttribute('aria-label','Lunar outpost with '+businesses.filter(b=>state.levels[b.id]).map(b=>b.name).join(', '));
 }
 render();
