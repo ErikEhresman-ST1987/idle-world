@@ -17,11 +17,15 @@ add('automation','Autonomous Enterprise','Complete eight Automation technologies
 add('planet','Planetary Science Initiative','Complete twelve Planetary technologies','Credits — amount pending',tech(planet));
 add('quantum','Quantum Enterprise','All 25 original businesses at level 100','+5% enterprise production',level(all,100));
 add('excellence','Commercial Excellence','Claim all 35 other initial contracts','+5% enterprise production',s=>({done:contracts.filter(c=>c.id!=='excellence'&&(s.claims||[]).includes(c.id)).length,max:35}));
+const originalOtherIds=contracts.filter(c=>c.id!=='excellence').map(c=>c.id);
+contracts.find(c=>c.id==='excellence').progress=s=>({done:originalOtherIds.filter(id=>(s.claims||[]).includes(id)).length,max:35});
+const industrialIds=["precision","robotics","starship","orbital","industrialtrade"];
+for(const [n,bonus] of [[1,0],[10,0],[25,5],[50,0],[75,5],[100,10]])contracts.push({id:'industrial'+n,name:'Industrial Production World '+(n===1?'Infrastructure':'Development '+n),client:'Industrial Development Authority',objective:n===1?'Construct all 5 facilities':'Reach level '+n+' at all 5 facilities',reward:bonus?'+'+bonus+'% Industrial production':'Credits',visible:s=>!!s.levels.precision,progress:level(industrialIds,n)});
 export function contractStatus(s,c){if((s.claims||[]).includes(c.id))return 'completed';const p=c.progress(s);return !c.visible(s)?'locked':p.done===p.max?'ready':'available'}
 
-const bases={lunar:75000000n,desert:300000000000n,ocean:90000000000000000n,ice:275000000000000000000n};
+const bases={lunar:75000000n,desert:300000000000n,ocean:90000000000000000n,ice:275000000000000000000n,industrial:600n*10n**24n};
 const special={mine150:10n**21n,frontier:275n*10n**18n,legacy:10n**8n,engineering:10n**22n,planet:3n*10n**25n};
-for(const c of contracts){const m=c.id.match(/^(lunar|desert|ocean|ice)(1|10|25|50|75|100)$/);c.world=m?m[1]:c.id==='mine100'?'lunar':null;c.bonus=Number(c.reward.match(/^\+(\d+)%/)?.[1]||0);c.credits=m?bases[m[1]]*({1:1n,10:5n,50:1000n}[m[2]]||0n):special[c.id]||0n}
+for(const c of contracts){const m=c.id.match(/^(lunar|desert|ocean|ice|industrial)(1|10|25|50|75|100)$/);c.world=m?m[1]:c.id==='mine100'?'lunar':null;c.bonus=Number(c.reward.match(/^\+(\d+)%/)?.[1]||0);c.credits=m?bases[m[1]]*({1:1n,10:5n,50:1000n}[m[2]]||0n):special[c.id]||0n}
 export const logisticsBonus=s=>Math.max(0,...[1,2,3].filter(i=>(s.research||[]).includes('commercial'+i)).map(i=>i*10));
 export const contractReward=(s,c)=>c.credits*1000000n*BigInt(100+logisticsBonus(s))/100n;
 export const commercialBonus=(s,w=null)=>contracts.reduce((n,c)=>n+(c.world===w&&(s.claims||[]).includes(c.id)?c.bonus:0),0);

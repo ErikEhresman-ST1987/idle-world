@@ -1,6 +1,6 @@
-import {commercialBonus} from './contracts.js?v=X02c-2';
+import {commercialBonus} from './contracts.js?v=X03b';
 // S04: data-driven businesses, independent income, sequential discovery.
-export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'}];
+export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'}];
 export const businesses=[
 {id:'mine',name:'Mineral Mine',unlock:0,base:1,upgrade:10},
 {id:'solar',name:'Solar Power Station',unlock:100,base:4,upgrade:40},
@@ -26,7 +26,12 @@ export const businesses=[
 {"id":"cryomine","name":"Cryogenic Resource Mine","unlock":2250000000000000000,"base":125000000000000,"upgrade":900000000000000000,"world":"ice"},
 {"id":"geo","name":"Geothermal Power Station","unlock":11000000000000000000,"base":600000000000000,"upgrade":4400000000000000000,"world":"ice"},
 {"id":"cryotech","name":"Cryogenic Technology Factory","unlock":55000000000000000000,"base":3000000000000000,"upgrade":22000000000000000000,"world":"ice"},
-{"id":"polartrade","name":"Polar Trade Nexus","unlock":275000000000000000000,"base":15000000000000000,"upgrade":110000000000000000000,"world":"ice"}
+{"id":"polartrade","name":"Polar Trade Nexus","unlock":275000000000000000000,"base":15000000000000000,"upgrade":110000000000000000000,"world":"ice"},
+{id:'precision',name:'Precision Components Factory',world:'industrial',unlock:1n*10n**24n,base:75n*10n**15n,upgrade:1n*4n*10n**23n},
+{id:'robotics',name:'Robotics Manufacturing Center',world:'industrial',unlock:5n*10n**24n,base:375n*10n**15n,upgrade:5n*4n*10n**23n},
+{id:'starship',name:'Starship Assembly Complex',world:'industrial',unlock:24n*10n**24n,base:1800n*10n**15n,upgrade:24n*4n*10n**23n},
+{id:'orbital',name:'Orbital Construction Facility',world:'industrial',unlock:120n*10n**24n,base:9000n*10n**15n,upgrade:120n*4n*10n**23n},
+{id:'industrialtrade',name:'Industrial Export Terminal',world:'industrial',unlock:600n*10n**24n,base:45000n*10n**15n,upgrade:600n*4n*10n**23n}
 ];
 export const SCALE=1000000n;
 export const units=n=>BigInt(n)*SCALE;
@@ -45,7 +50,7 @@ const engineeringNames=['Precision Engineering','Standardized Components','Modul
 for(let i=0;i<5;i++)research.push({id:'eng'+(i+1),name:engineeringNames[i],division:'engineering',discount:3*(i+1),price:10n**BigInt(6+4*i),mine:[10,25,50,75,100][i],requires:i?['eng'+i]:[]});
 const autoNames=['Autonomous Industry','Intelligent Manufacturing','Quantum Automation','Unified Enterprise Systems'];
 for(let i=0;i<4;i++)research.push({id:'auto'+(i+1),name:autoNames[i],bonus:[50,75,100,150][i],price:10n**BigInt(12+4*i),facility:['trade','deserttrade','oceantrade','polartrade'][i],requires:i?['auto'+i]:legacyResearch.map(x=>x.id)});
-const planetPrices=[[100000n,1000000000n,10000000000000n],[5000000000n,50000000000000n,500000000000000000n],[1000000000000000n,10000000000000000000n,100000000000000000000000n],[3000000000000000000n,30000000000000000000000n,300000000000000000000000000n]];
+const planetPrices=[[100000n,1000000000n,10000000000000n],[5000000000n,50000000000000n,500000000000000000n],[1000000000000000n,10000000000000000000n,100000000000000000000000n],[3000000000000000000n,30000000000000000000000n,300000000000000000000000000n],[10n**25n,10n**29n,10n**33n]];
 for(let j=0;j<worlds.length;j++)for(let i=0;i<3;i++){const w=worlds[j];research.push({id:w.id+'-research'+(i+1),name:w.name+' '+['Development','Optimization','Mastery'][i],division:'planetary',world:w.id,planet:[25,50,100][i],price:planetPrices[j][i],facility:w.first,minimum:[0,10,25][i],requires:i?[w.id+'-research'+i]:[]})}
 for(let i=0;i<3;i++)research.push({id:'commercial'+(i+1),name:['Commercial Administration','Interstellar Logistics','Advanced Commercial Networks'][i],division:'logistics',commercial:10*(i+1),price:10n**BigInt(8+6*i),facility:['trade','deserttrade','oceantrade'][i],requires:i?['commercial'+i]:[]});
 export function researchRequirement(s,b){const missing=(b.requires||[]).filter(id=>!(s.research||[]).includes(id));if(missing.length)return 'Requires '+missing.map(id=>research.find(x=>x.id===id).name).join(', ');if(b.mine&&(s.levels.mine||0)<b.mine)return 'Requires Mineral Mine level '+b.mine;if(b.facility&&!s.levels[b.facility])return 'Requires '+businesses.find(x=>x.id===b.facility).name;if(b.minimum&&businesses.some(x=>worldOf(x)===b.world&&(s.levels[x.id]||0)<b.minimum))return 'Requires every world business at level '+b.minimum;return ''}

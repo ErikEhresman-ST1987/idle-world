@@ -1,8 +1,8 @@
-import {fmt} from './format.js?v=X02c-2';
-import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X02c-2';
+import {fmt} from './format.js?v=X03b';
+import {units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X03b';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=X02c-2';
-import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=X02c-2';
+import {key,pack,unpack} from './save.js?v=X03b';
+import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=X03b';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
