@@ -11,11 +11,22 @@ export const businesses=[
 {id:'shipyard',name:'Orbital Shipyard',unlock:10000000,base:80000,upgrade:4000000},
 {id:'trade',name:'Interstellar Trade Center',unlock:75000000,base:500000,upgrade:30000000}
 ];
-export const rate=(b,level)=>b.base*level;
+export const milestones=[[10,2],[25,4],[50,8],[100,16]];
+export const multiplier=level=>milestones.reduce((m,[n,x])=>level>=n?x:m,1);
+export const research=[
+{id:'automation',name:'Advanced Automation',bonus:25,price:100000},
+{id:'optimization',name:'Industrial Optimization',bonus:50,price:1000000},
+{id:'quantum',name:'Quantum Processing',bonus:100,price:10000000},
+{id:'logistics',name:'Advanced Logistics',bonus:200,price:100000000}
+];
+export const researchFactor=s=>1+research.reduce((n,b)=>n+((s.research||[]).includes(b.id)?b.bonus:0),0)/100;
+export const rate=(b,level,s={})=>b.base*level*multiplier(level)*researchFactor(s);
+export function buyResearch(s,id){const b=research.find(x=>x.id===id);const owned=s.research||[];if(!b||owned.includes(id)||s.credits<b.price)return s;return {...s,credits:s.credits-b.price,research:[...owned,id]}}
+
 export const cost=(b,level)=>level===0?b.unlock:Math.ceil(b.upgrade*1.6**(level-1));
-export const total=s=>businesses.reduce((n,b)=>n+rate(b,s.levels[b.id]||0),0);
-export const initial=now=>({credits:10,levels:{mine:1},last:now});
-export function accrue(s,now){return {...s,credits:s.credits+Math.max(0,now-s.last)/1000*total(s),last:Math.max(now,s.last)}}
+export const total=s=>businesses.reduce((n,b)=>n+rate(b,s.levels[b.id]||0,s),0);
+export const initial=now=>({credits:10,levels:{mine:1},research:[],last:now});
+export function accrue(s,now,legacy=false){const income=legacy?businesses.reduce((n,b)=>n+b.base*(s.levels[b.id]||0),0):total(s);return {...s,legacy:false,credits:s.credits+Math.max(0,now-s.last)/1000*income,last:Math.max(now,s.last)}}
 export function purchase(s,id){
  const i=businesses.findIndex(b=>b.id===id);if(i<0)return s;
  const b=businesses[i],level=s.levels[id]||0,price=cost(b,level);
