@@ -1,6 +1,6 @@
-import {businesses,rate,cost,total,initial,accrue,purchase} from './economy.js?v=S03';
+import {businesses,rate,cost,total,initial,accrue,quote,bulk} from './economy.js?v=S04';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=S03';
+import {key,pack,unpack} from './save.js?v=S04';
 let state=initial(Date.now()), blocked=false, lastWrite=0;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -14,27 +14,29 @@ function welcome(seconds,earned){if(seconds<10)return;document.getElementById('a
 try{const raw=localStorage.getItem(key);if(raw){const old=unpack(JSON.parse(raw));state=accrue(old,Date.now());welcome((state.last-old.last)/1000,state.credits-old.credits)}persist()}catch(e){blocked=true;warn('Existing save could not be read. It has been preserved. Restore a backup or reset explicitly.')}
 
 const el=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('en-US');
-const cards=new Map();
+let quantity='1';const cards=new Map();
+for(const button of document.querySelectorAll('[data-quantity]'))button.onclick=()=>{quantity=button.dataset.quantity;for(const b of document.querySelectorAll('[data-quantity]'))b.setAttribute('aria-pressed',String(b===button));render()};
 for(const b of businesses){
  const card=document.createElement('section');card.className='business';card.hidden=true;
  card.innerHTML='<div class="heading"><h2></h2><span class="active"></span></div><p class="production"></p><button type="button"></button><p class="hint"></p>';
  card.querySelector('h2').textContent=b.name;
  const button=card.querySelector('button');
- button.addEventListener('click',()=>{if(blocked)return;state=purchase(accrue(state,Date.now()),b.id);persist();render()});
+ button.addEventListener('click',()=>{if(blocked)return;state=bulk(accrue(state,Date.now()),b.id,quantity);persist();render()});
  el('businesses').append(card);cards.set(b.id,card);
 }
 function render(){
  el('credits').textContent=fmt(state.credits);el('income').textContent='+'+fmt(total(state))+' credits/sec';
  let revealed=false;
  for(const b of businesses){
-  const level=state.levels[b.id]||0,card=cards.get(b.id),price=cost(b,level);
+  const level=state.levels[b.id]||0,card=cards.get(b.id),q=quote(b,level,state.credits,quantity),price=q.price;
   card.hidden=!level&&revealed;if(!level)revealed=true;
   card.querySelector('.active').textContent=level?'● Operating':'Next discovery';
   card.querySelector('.production').textContent=level?'Level '+level+' · '+fmt(rate(b,level))+' credits/sec':'Starts at '+fmt(b.base)+' credits/sec';
-  const button=card.querySelector('button');button.textContent=(level?'Upgrade':'Build')+' · '+fmt(price)+' credits';button.disabled=blocked||state.credits<price||!Number.isFinite(price);
-  card.querySelector('.hint').textContent=level?'Next level: '+fmt(rate(b,level+1))+' credits/sec':'Adds a new facility to your outpost.';
+  const button=card.querySelector('button');button.textContent=(level?'Upgrade ×'+(quantity==='max'?q.count:quantity):'Build')+' · '+fmt(price)+' credits';button.disabled=blocked||(level&&!q.valid)||state.credits<price||!Number.isFinite(price);
+  card.querySelector('.hint').textContent=level?'After upgrade: '+fmt(rate(b,level+(q.count||1)))+' credits/sec':'Adds a new facility to your outpost.';
   const building=el('building-'+b.id);if(building)building.hidden=!level;
  }
+ el('district').hidden=!state.levels.fuel;
  el('scene').setAttribute('aria-label','Lunar outpost with '+businesses.filter(b=>state.levels[b.id]).map(b=>b.name).join(', '));
 }
 render();
