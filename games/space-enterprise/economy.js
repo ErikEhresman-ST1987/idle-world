@@ -1,4 +1,4 @@
-import {commercialBonus} from './contracts.js?v=X04b';
+import {commercialBonus} from './contracts.js?v=X05b';
 // S04: data-driven businesses, independent income, sequential discovery.
 export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'}];
 export const businesses=[
@@ -56,6 +56,7 @@ for(let i=0;i<3;i++)research.push({id:'commercial'+(i+1),name:['Commercial Admin
 export const projects=[{id:'habitat',name:'Orbital Habitat',price:300n*10n**24n,benefit:'+10% enterprise production'},{id:'transport',name:'Interplanetary Transport Network',price:1500n*10n**24n,benefit:'5 additional percentage points upgrade discount'},{id:'station',name:'Deep Space Research Station',price:7500n*10n**24n,benefit:'10% research discount and +5% enterprise production'}];
 export const stages=['Planning','Foundation','Primary construction','Systems installation','Commissioning'];
 for(let i=0;i<3;i++)research.push({id:'construction'+(i+1),name:['Advanced Structural Engineering','Interplanetary Infrastructure','Large-Scale Systems Engineering'][i],division:'construction',project:projects[i].id,price:projects[i].price/20n,facility:i?'industrialtrade':'orbital',facilityLevel:i===2?10:1,requires:i?['construction'+i]:[]});
+for(let i=0;i<3;i++)research.push({id:'explore'+(i+1),name:['Survey Instrumentation','Advanced Sensor Systems','Deep Space Navigation'][i],division:'exploration',vessel:['Survey Vessel','Research Vessel','Deep Space Explorer'][i],price:[200n*10n**12n,10n**18n,4n*10n**21n][i],facility:['deserttrade','oceantrade','polartrade'][i],requires:i?['explore'+i]:[]});
 export const projectStage=(s,id)=>s.projects?.[id]||0;
 export const projectBonus=s=>(projectStage(s,'habitat')===5?10:0)+(projectStage(s,'station')===5?5:0);
 export const researchPrice=(s,b)=>units(b.price)*BigInt(projectStage(s,'station')===5?90:100)/100n;
