@@ -87,3 +87,6 @@ X06b deployed in 221f0d8e24b41d0866b28c58e705de0f8e22e5d1; user device verificat
 
 ## X07d corrections
 X06 accepted. X07a 2970 historical economic comparisons passed; X07b 107 interaction assertions passed; X07c identified unnecessary hidden facility calculations. X07d limits facility and research rendering to visible sections, validates occupation strengths and employment timestamps, varies fallback candidates with recalculated prices. 111 targeted assertions passed; JavaScript syntax checked. Existing economic engine unchanged except cache-version references. Device verification pending.
+
+### X07d device verification
+2026-11-29: User reported all 15 device checks passed, including progress preservation, six navigation sections, graphics, upgrades, research, contracts, projects, exploration, personnel, income, refresh and responsiveness. X07 verification complete within tested scope; formal acceptance pending. Passing assertions across X07a/b/d total 3203; initial malformed-save findings addressed in X07d. Actual Safari CPU, battery and memory metrics remain unmeasured. S08 remains subject to approval.
