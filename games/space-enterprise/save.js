@@ -1,10 +1,11 @@
-import {contracts,contractStatus} from './contracts.js?v=X05b';
-import {emptyExploration,validateExploration} from './exploration.js?v=X05b';
+import {validatePersonnel} from './personnel.js?v=X06b';
+import {contracts,contractStatus} from './contracts.js?v=X06b';
+import {emptyExploration,validateExploration} from './exploration.js?v=X06b';
 // Versioned local save; imported backups restore their snapshot, not duplicate historical earnings.
 export const key='idle-world:space-enterprise:save';
-export function pack(s){return {schemaVersion:13,gameId:'space-enterprise',savedAt:s.last,state:{credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])],claims:[...(s.claims||[])],projects:{...s.projects},exploration:s.exploration||emptyExploration()}}}
+export function pack(s){return {schemaVersion:14,gameId:'space-enterprise',savedAt:s.last,state:{credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])],claims:[...(s.claims||[])],projects:{...s.projects},personnel:s.personnel||{},exploration:s.exploration||emptyExploration()}}}
 export function unpack(x){
- if(!x||![1,2,3,4,5,6,7,8,9,10,11,12,13].includes(x.schemaVersion)||x.gameId!=='space-enterprise'||!Number.isSafeInteger(x.savedAt)||x.savedAt<0||!x.state)throw Error('Invalid save');
+ if(!x||![1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(x.schemaVersion)||x.gameId!=='space-enterprise'||!Number.isSafeInteger(x.savedAt)||x.savedAt<0||!x.state)throw Error('Invalid save');
  const modern=x.schemaVersion>=7;
  const c=x.state.credits;
  if(modern?typeof c!=='string'||!/^\d{1,400}$/.test(c):!Number.isFinite(c)||c<0)throw Error('Invalid credits');
@@ -17,5 +18,5 @@ export function unpack(x){
  const claims=x.schemaVersion>=10?x.state.claims:[];if(!Array.isArray(claims)||new Set(claims).size!==claims.length||claims.some(id=>!contracts.some(c=>c.id===id&&(x.schemaVersion>=11||c.world!=='industrial'))))throw Error('Invalid claims');for(const id of claims){const c=contracts.find(c=>c.id===id);if(contractStatus({levels,research,claims:claims.filter(x=>x!==id)},c)!=='ready')throw Error('Invalid claim objective')}
  const projects=x.schemaVersion>=12?x.state.projects:{};if(!projects||typeof projects!=='object'||Array.isArray(projects)||Object.entries(projects).some(([id,n])=>!['habitat','transport','station'].includes(id)||!Number.isInteger(n)||n<0||n>5||(n>0&&!research.includes('construction'+(['habitat','transport','station'].indexOf(id)+1)))))throw Error('Invalid projects');
  const exploration=x.schemaVersion>=13?validateExploration(x.state.exploration,research):emptyExploration();
- return {exploration,projects,credits,carry:modern?BigInt(x.state.carry):0n,levels:{...levels},research:[...research],claims:[...claims],last:x.savedAt,legacy:x.schemaVersion===1,previousEconomy:x.schemaVersion<4,previousModernization:x.schemaVersion<5};
+ return {personnel:x.schemaVersion>=14?validatePersonnel(x.state.personnel):{},exploration,projects,credits,carry:modern?BigInt(x.state.carry):0n,levels:{...levels},research:[...research],claims:[...claims],last:x.savedAt,legacy:x.schemaVersion===1,previousEconomy:x.schemaVersion<4,previousModernization:x.schemaVersion<5};
 }

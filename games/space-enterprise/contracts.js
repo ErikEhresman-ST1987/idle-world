@@ -1,3 +1,4 @@
+import {benefit} from './personnel.js?v=X06b';
 // X02b: contract registry and exact rewards.
 const worlds=[['lunar','Lunar Colony',['mine','solar','refinery','water','cargo','fuel','manufacturing','spaceport','shipyard','trade']],['desert','Desert World',['survey','crystal','thermal','materials','deserttrade']],['ocean','Ocean World',['oceansurvey','marine','tidal','aquatic','oceantrade']],['ice','Ice World',['polar','cryomine','geo','cryotech','polartrade']]];
 export const contracts=[];
@@ -27,6 +28,6 @@ const bases={lunar:75000000n,desert:300000000000n,ocean:90000000000000000n,ice:2
 const special={mine150:10n**21n,frontier:275n*10n**18n,legacy:10n**8n,engineering:10n**22n,planet:3n*10n**25n};
 for(const c of contracts){const m=c.id.match(/^(lunar|desert|ocean|ice|industrial)(1|10|25|50|75|100)$/);c.world=m?m[1]:c.id==='mine100'?'lunar':null;c.bonus=Number(c.reward.match(/^\+(\d+)%/)?.[1]||0);c.credits=m?bases[m[1]]*({1:1n,10:5n,50:1000n}[m[2]]||0n):special[c.id]||0n}
 export const logisticsBonus=s=>Math.max(0,...[1,2,3].filter(i=>(s.research||[]).includes('commercial'+i)).map(i=>i*10));
-export const contractReward=(s,c)=>c.credits*1000000n*BigInt(100+logisticsBonus(s))/100n;
+export const contractReward=(s,c)=>c.credits*1000000n*BigInt(100+logisticsBonus(s))*BigInt(100+benefit(s,c.world,'commercial'))/10000n;
 export const commercialBonus=(s,w=null)=>contracts.reduce((n,c)=>n+(c.world===w&&(s.claims||[]).includes(c.id)?c.bonus:0),0);
 export function claimContract(s,id){const c=contracts.find(c=>c.id===id);if(!c||contractStatus(s,c)!=='ready')return s;return {...s,credits:s.credits+contractReward(s,c),claims:[...(s.claims||[]),id]}}
