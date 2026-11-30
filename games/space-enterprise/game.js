@@ -1,10 +1,10 @@
-import {firstNames,lastNames,occupations,groups,employee,generateCandidates,recruit} from './personnel.js?v=X06b';
-import {fmt} from './format.js?v=X06b';
-import {projects,stages,projectStage,projectPrice,projectRequirement,buildProject,projectBonus,researchPrice,units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X06b';
+import {firstNames,lastNames,occupations,groups,employee,generateCandidates,recruit} from './personnel.js?v=X07d';
+import {fmt} from './format.js?v=X07d';
+import {projects,stages,projectStage,projectPrice,projectRequirement,buildProject,projectBonus,researchPrice,units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X07d';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=X06b';
-import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=X06b';
-import {vessels,destinations,emptyExploration,vesselPurchase,expeditionReward,dispatch,collect} from './exploration.js?v=X06b';
+import {key,pack,unpack} from './save.js?v=X07d';
+import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=X07d';
+import {vessels,destinations,emptyExploration,vesselPurchase,expeditionReward,dispatch,collect} from './exploration.js?v=X07d';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -83,11 +83,14 @@ function render(){
  el('world-hint').textContent=locked?locked.name+': build the '+businesses.find(b=>b.id===locked.requires).name+' and hold '+fmt(units(businesses.find(b=>b.id===locked.first).unlock))+' credits.':'Travel is free. All worlds keep earning.';
  el('world-title').textContent=activeView==='personnel'?'Personnel Center':activeView==='explore'?'Exploration Center':activeView==='projects'?'Enterprise Megaprojects':activeView==='contracts'?'Commercial Contracts':activeView==='research'?'Research Center':worlds.find(w=>w.id===activeWorld).name;
  for(const w of worlds){const scene=el(w.id==='lunar'?'scene':w.id+'-scene');scene.hidden=activeWorld!==w.id;scene.setAttribute('aria-label',w.name+' outpost with '+businesses.filter(b=>worldOf(b)===w.id&&state.levels[b.id]).map(b=>b.name).join(', '))}
+ if(activeView==='worlds'){
  let revealed=false;
  for(const b of businesses){
-  const level=state.levels[b.id]||0,card=cards.get(b.id),q=quote(b,level,state.credits,quantity,state),price=q.price;
+  const level=state.levels[b.id]||0,card=cards.get(b.id);
   const visibleWorld=worldOf(b)===activeWorld;
   card.hidden=!visibleWorld||(!level&&revealed);if(visibleWorld&&!level)revealed=true;
+  if(card.hidden)continue;
+  const q=quote(b,level,state.credits,quantity,state),price=q.price;
   card.querySelector('.active').textContent=level?'● Operating':'Next discovery';
   card.querySelector('.production').textContent=level?'Level '+level+' · '+fmt(rate(b,level,state))+' credits/sec':'Starts at '+fmt(rate(b,1,state))+' credits/sec';
   const gen=generation(level),nextGen=generations.find(x=>x.level>level);
@@ -104,10 +107,13 @@ function render(){
   m.querySelector('small').textContent=(next?'Level '+level+' / '+next[0]+' · Next reward ×'+next[1]:'All milestones achieved')+' · Development +'+developmentBonus(level)+'%'+(devNext?' · Next +'+devNext[1]+'% at '+devNext[0]:'');
   const building=el('building-'+b.id);if(building){building.hidden=!level;building.dataset.generation=gen.name.toLowerCase();}
  }
+ }
  el('development-factor').textContent='Enterprise development: +'+Math.round((developmentFactor(state)-1)*100)+'%';
  el('world-development').textContent=worlds.map(w=>w.name+' collective bonus: +'+worldBonus(state,w)+'%').join(' · ');
+ if(activeView==='research'){
  el('research-factor').textContent=activeDivision==='exploration'?'Unlock exploration vessels.':activeDivision==='construction'?'Unlock permanent infrastructure projects.':activeDivision==='logistics'?'Financial reward bonus: +'+logisticsBonus(state)+'%':activeDivision==='engineering'?'Current upgrade discount: '+engineeringDiscount(state)+'%':activeDivision==='planetary'?worlds.map(w=>w.name+': +'+planetaryBonus(state,w.id)+'%').join(' · '):'Research income bonus: +'+Math.round((researchFactor(state)-1)*100)+'%';
- for(const item of research){const card=researchCards.get(item.id),button=card.querySelector('button'),owned=state.research.includes(item.id),req=researchRequirement(state,item);card.hidden=(item.division||'automation')!==activeDivision;button.textContent=owned?'Researched':'Research · '+fmt(researchPrice(state,item))+' credits';button.disabled=blocked||owned||!!req||state.credits<researchPrice(state,item);card.querySelector('.hint').textContent=owned?(item.project?'Project unlocked.':'Permanent benefit active.'):req|| (state.credits<researchPrice(state,item)?'Insufficient credits.':'Available to research.')}
+ for(const item of research){const card=researchCards.get(item.id),button=card.querySelector('button'),owned=state.research.includes(item.id),req=researchRequirement(state,item);card.hidden=(item.division||'automation')!==activeDivision;if(card.hidden)continue;button.textContent=owned?'Researched':'Research · '+fmt(researchPrice(state,item))+' credits';button.disabled=blocked||owned||!!req||state.credits<researchPrice(state,item);card.querySelector('.hint').textContent=owned?(item.project?'Project unlocked.':'Permanent benefit active.'):req|| (state.credits<researchPrice(state,item)?'Insufficient credits.':'Available to research.')}
+ }
  if(activeView==='contracts')renderContracts();if(activeView==='projects')renderProjects();if(activeView==='explore')renderExplore();if(activeView==='personnel')renderPersonnel();
  el('district').hidden=activeWorld!=='lunar'||!state.levels.fuel;
  // Decorative traffic follows ownership; no effect on production or saved state.
