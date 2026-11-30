@@ -93,3 +93,6 @@ X06 accepted. X07a 2970 historical economic comparisons passed; X07b 107 interac
 
 ## S08a PWA integration
 X07 accepted. Adapted Module Library offline-app-shell, manifest template and versioned-offline-build (library main 5ac8d7a93cc54e0edf354bb0e72cd34e31097dd8). Static versioned query assets, scoped cache, explicit update checks and manual refresh, no storage namespace/schema changes. SVG icon initially; Safari icon appearance pending. Older caches retained for transitioning clients. 28 static checks passed. Device and repeated release verification pending.
+
+### S08b acceptance and S08c-1
+User reported 14/15 device checks passed; icon appearance pending and deferred by approval. Installation, standalone, offline play, persistence, reconnection and backup export passed. S08c-1 is a version-only release for installed PWA update verification; S08c-2 follows after device confirmation.

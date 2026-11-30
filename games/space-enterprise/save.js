@@ -1,6 +1,6 @@
-import {validatePersonnel} from './personnel.js?v=S08a';
-import {contracts,contractStatus} from './contracts.js?v=S08a';
-import {emptyExploration,validateExploration} from './exploration.js?v=S08a';
+import {validatePersonnel} from './personnel.js?v=S08c-1';
+import {contracts,contractStatus} from './contracts.js?v=S08c-1';
+import {emptyExploration,validateExploration} from './exploration.js?v=S08c-1';
 // Versioned local save; imported backups restore their snapshot, not duplicate historical earnings.
 export const key='idle-world:space-enterprise:save';
 export function pack(s){return {schemaVersion:14,gameId:'space-enterprise',savedAt:s.last,state:{credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])],claims:[...(s.claims||[])],projects:{...s.projects},personnel:s.personnel||{},exploration:s.exploration||emptyExploration()}}}

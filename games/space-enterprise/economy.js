@@ -1,5 +1,5 @@
-import {benefit,productionBenefit,discounted,personnelKey} from './personnel.js?v=S08a';
-import {commercialBonus} from './contracts.js?v=S08a';
+import {benefit,productionBenefit,discounted,personnelKey} from './personnel.js?v=S08c-1';
+import {commercialBonus} from './contracts.js?v=S08c-1';
 // S04: data-driven businesses, independent income, sequential discovery.
 export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'}];
 export const businesses=[
