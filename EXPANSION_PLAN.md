@@ -90,3 +90,6 @@ X06 accepted. X07a 2970 historical economic comparisons passed; X07b 107 interac
 
 ### X07d device verification
 2026-11-29: User reported all 15 device checks passed, including progress preservation, six navigation sections, graphics, upgrades, research, contracts, projects, exploration, personnel, income, refresh and responsiveness. X07 verification complete within tested scope; formal acceptance pending. Passing assertions across X07a/b/d total 3203; initial malformed-save findings addressed in X07d. Actual Safari CPU, battery and memory metrics remain unmeasured. S08 remains subject to approval.
+
+## S08a PWA integration
+X07 accepted. Adapted Module Library offline-app-shell, manifest template and versioned-offline-build (library main 5ac8d7a93cc54e0edf354bb0e72cd34e31097dd8). Static versioned query assets, scoped cache, explicit update checks and manual refresh, no storage namespace/schema changes. SVG icon initially; Safari icon appearance pending. Older caches retained for transitioning clients. 28 static checks passed. Device and repeated release verification pending.

@@ -1,4 +1,4 @@
-import {benefit} from './personnel.js?v=X07d';
+import {benefit} from './personnel.js?v=S08a';
 // X02b: contract registry and exact rewards.
 const worlds=[['lunar','Lunar Colony',['mine','solar','refinery','water','cargo','fuel','manufacturing','spaceport','shipyard','trade']],['desert','Desert World',['survey','crystal','thermal','materials','deserttrade']],['ocean','Ocean World',['oceansurvey','marine','tidal','aquatic','oceantrade']],['ice','Ice World',['polar','cryomine','geo','cryotech','polartrade']]];
 export const contracts=[];

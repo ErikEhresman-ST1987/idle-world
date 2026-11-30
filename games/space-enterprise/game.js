@@ -1,10 +1,11 @@
-import {firstNames,lastNames,occupations,groups,employee,generateCandidates,recruit} from './personnel.js?v=X07d';
-import {fmt} from './format.js?v=X07d';
-import {projects,stages,projectStage,projectPrice,projectRequirement,buildProject,projectBonus,researchPrice,units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X07d';
+import {setupOffline} from './offline-registration.js?v=S08a';
+import {firstNames,lastNames,occupations,groups,employee,generateCandidates,recruit} from './personnel.js?v=S08a';
+import {fmt} from './format.js?v=S08a';
+import {projects,stages,projectStage,projectPrice,projectRequirement,buildProject,projectBonus,researchPrice,units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=S08a';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=X07d';
-import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=X07d';
-import {vessels,destinations,emptyExploration,vesselPurchase,expeditionReward,dispatch,collect} from './exploration.js?v=X07d';
+import {key,pack,unpack} from './save.js?v=S08a';
+import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=S08a';
+import {vessels,destinations,emptyExploration,vesselPurchase,expeditionReward,dispatch,collect} from './exploration.js?v=S08a';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
 function warn(message){status().textContent=message}
@@ -138,3 +139,5 @@ el('export').onclick=()=>{if(!blocked)checkpoint();const url=URL.createObjectURL
 el('import').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>1000000)throw Error('File too large');const next=unpack(JSON.parse(await file.text()));if(!confirm('Replace current progress with this backup?'))return;next.last=Date.now();localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;activeWorld='lunar';blocked=false;selectFilter('available');selectDivision('automation');selectView('worlds');persist();render();el('welcome').hidden=true}catch(err){alert('Restore failed. Current progress was not replaced.')}finally{e.target.value=''}};
 el('reset').onclick=()=>{if(!confirm('Reset Space Enterprise? All current progress will be lost.'))return;const next=initial(Date.now());try{localStorage.setItem(key,JSON.stringify(pack(next)));state=next;away=document.hidden;activeWorld='lunar';blocked=false;selectFilter('available');selectDivision('automation');selectView('worlds');persist();render();el('welcome').hidden=true}catch{warn('Reset failed: storage unavailable.')}};
 
+
+setupOffline(()=>!blocked&&checkpoint()!==false);
