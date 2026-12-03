@@ -1,3 +1,5 @@
+> Shared guidance is now canonical in the [Module Library native SVG/CSS guide](https://github.com/ErikEhresman-ST1987/module-library/blob/main/graphics/native-svg-css.md). The original text below is retained as historical Idle World evidence, not competing universal instructions.
+
 # Native SVG/CSS Game Graphics — Production Guide v1.0
 
 Status: user-accepted production approach in Space Enterprise X03c-1, 2026-11-29. Audience: AI development agents working on lightweight browser games. This is a reusable implementation guide, not a new graphics editor or a human drawing tutorial.
