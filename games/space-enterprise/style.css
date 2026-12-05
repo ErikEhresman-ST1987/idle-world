@@ -134,3 +134,6 @@
 #view-nav{grid-template-columns:repeat(5,minmax(0,1fr))}#view-nav button{padding-inline:3px;font-size:.85rem}.explore-art svg{display:block;width:100%;height:auto}.exploration-card .routes button{width:100%}.exploration-card progress{width:100%}.underway .explore-ship{animation:explore-flight 5s ease-in-out infinite}@keyframes explore-flight{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-4px)}}@media(prefers-reduced-motion:reduce){.underway .explore-ship{animation:none}}
 
 #view-nav{grid-template-columns:repeat(3,minmax(0,1fr));flex-wrap:wrap}#view-nav button{flex:1 1 30%;min-width:0}#personnel-worlds{display:flex;flex-wrap:wrap;gap:6px}#personnel-worlds button{flex:1 1 30%}.personnel-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center}.personnel-card svg{width:76px;height:auto}.personnel-card button{width:100%}
+
+/* G01: tested environmental layers; facility styling unchanged. */
+.environment{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.wave-animate{animation:research-wave 4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes research-wave{from{transform:translateX(-7px);opacity:.65}to{transform:translateX(7px);opacity:1}}@media(prefers-reduced-motion:reduce){.environment .wave-animate{animation:none!important}}

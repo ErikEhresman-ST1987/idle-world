@@ -1,5 +1,5 @@
 // Adapted from Module Library versioned-offline-build; explicit user refresh.
-const build='S08c-1',base=new URL('./',import.meta.url),status=()=>document.getElementById('offline-status');
+const build='G01',base=new URL('./',import.meta.url),status=()=>document.getElementById('offline-status');
 const show=s=>{if(status())status().textContent=s};
 let reg,checking=false;
 function workerBuild(worker){return new Promise(resolve=>{if(!worker)return resolve(null);const c=new MessageChannel(),t=setTimeout(()=>resolve(null),2500);c.port1.onmessage=e=>{clearTimeout(t);resolve(e.data?.build||null)};try{worker.postMessage({type:'BUILD_VERSION'},[c.port2])}catch{clearTimeout(t);resolve(null)}})}
