@@ -1,7 +1,7 @@
-import {benefit,productionBenefit,discounted,personnelKey} from './personnel.js?v=G01';
-import {commercialBonus} from './contracts.js?v=G01';
+import {benefit,productionBenefit,discounted,personnelKey} from './personnel.js?v=X08e';
+import {commercialBonus} from './contracts.js?v=X08e';
 // S04: data-driven businesses, independent income, sequential discovery.
-export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'}];
+export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'},...[{"id":"biological","name":"Biological World","first":"biofarm","requires":"industrialtrade"},{"id":"volcanic","name":"Volcanic World","first":"volcgeo","requires":"biotrade"},{"id":"atmospheric","name":"Atmospheric World","first":"atmosharvest","requires":"volctrade"},{"id":"crystalline","name":"Crystalline World","first":"crystalmine","requires":"atmostrade"},{"id":"galactic","name":"Galactic Commercial Hub","first":"galfreight","requires":"crystaltrade"}]];
 export const businesses=[
 {id:'mine',name:'Mineral Mine',unlock:0,base:1,upgrade:10},
 {id:'solar',name:'Solar Power Station',unlock:100,base:4,upgrade:40},
@@ -32,7 +32,32 @@ export const businesses=[
 {id:'robotics',name:'Robotics Manufacturing Center',world:'industrial',unlock:5n*10n**24n,base:375n*10n**15n,upgrade:5n*4n*10n**23n},
 {id:'starship',name:'Starship Assembly Complex',world:'industrial',unlock:24n*10n**24n,base:1800n*10n**15n,upgrade:24n*4n*10n**23n},
 {id:'orbital',name:'Orbital Construction Facility',world:'industrial',unlock:120n*10n**24n,base:9000n*10n**15n,upgrade:120n*4n*10n**23n},
-{id:'industrialtrade',name:'Industrial Export Terminal',world:'industrial',unlock:600n*10n**24n,base:45000n*10n**15n,upgrade:600n*4n*10n**23n}
+{id:'industrialtrade',name:'Industrial Export Terminal',world:'industrial',unlock:600n*10n**24n,base:45000n*10n**15n,upgrade:600n*4n*10n**23n},
+{id:'biofarm',name:"Biofarm",world:'biological',unlock:3000000000000000000000000000n,base:2250000000000000000000n,upgrade:1200000000000000000000000000n},
+{id:'botanical',name:"Botanical Research Center",world:'biological',unlock:15000000000000000000000000000n,base:11250000000000000000000n,upgrade:6000000000000000000000000000n},
+{id:'pharma',name:"Pharmaceutical Plant",world:'biological',unlock:72000000000000000000000000000n,base:54000000000000000000000n,upgrade:28800000000000000000000000000n},
+{id:'biomaterials',name:"Biomaterials Factory",world:'biological',unlock:360000000000000000000000000000n,base:270000000000000000000000n,upgrade:144000000000000000000000000000n},
+{id:'biotrade',name:"Biological Trade Center",world:'biological',unlock:1800000000000000000000000000000n,base:1350000000000000000000000n,upgrade:720000000000000000000000000000n},
+{id:'volcgeo',name:"Geothermal Station",world:'volcanic',unlock:9000000000000000000000000000000n,base:6750000000000000000000000n,upgrade:3600000000000000000000000000000n},
+{id:'magma',name:"Magma Extraction Plant",world:'volcanic',unlock:45000000000000000000000000000000n,base:33750000000000000000000000n,upgrade:18000000000000000000000000000000n},
+{id:'thermalref',name:"Thermal Refinery",world:'volcanic',unlock:216000000000000000000000000000000n,base:162000000000000000000000000n,upgrade:86400000000000000000000000000000n},
+{id:'alloy',name:"Advanced Alloy Foundry",world:'volcanic',unlock:1080000000000000000000000000000000n,base:810000000000000000000000000n,upgrade:432000000000000000000000000000000n},
+{id:'volctrade',name:"Volcanic Trade Center",world:'volcanic',unlock:5400000000000000000000000000000000n,base:4050000000000000000000000000n,upgrade:2160000000000000000000000000000000n},
+{id:'atmosharvest',name:"Atmospheric Harvester",world:'atmospheric',unlock:27000000000000000000000000000000000n,base:20250000000000000000000000000n,upgrade:10800000000000000000000000000000000n},
+{id:'gasref',name:"Gas Refinery",world:'atmospheric',unlock:135000000000000000000000000000000000n,base:101250000000000000000000000000n,upgrade:54000000000000000000000000000000000n},
+{id:'exoticfuel',name:"Exotic Fuel Plant",world:'atmospheric',unlock:648000000000000000000000000000000000n,base:486000000000000000000000000000n,upgrade:259200000000000000000000000000000000n},
+{id:'floatship',name:"Floating Shipyard",world:'atmospheric',unlock:3240000000000000000000000000000000000n,base:2430000000000000000000000000000n,upgrade:1296000000000000000000000000000000000n},
+{id:'atmostrade',name:"Atmospheric Trade Center",world:'atmospheric',unlock:16200000000000000000000000000000000000n,base:12150000000000000000000000000000n,upgrade:6480000000000000000000000000000000000n},
+{id:'crystalmine',name:"Crystal Mine",world:'crystalline',unlock:81000000000000000000000000000000000000n,base:60750000000000000000000000000000n,upgrade:32400000000000000000000000000000000000n},
+{id:'crystalref',name:"Crystal Refinery",world:'crystalline',unlock:405000000000000000000000000000000000000n,base:303750000000000000000000000000000n,upgrade:162000000000000000000000000000000000000n},
+{id:'photonics',name:"Photonics Factory",world:'crystalline',unlock:1944000000000000000000000000000000000000n,base:1458000000000000000000000000000000n,upgrade:777600000000000000000000000000000000000n},
+{id:'quantumcompute',name:"Quantum Computing Center",world:'crystalline',unlock:9720000000000000000000000000000000000000n,base:7290000000000000000000000000000000n,upgrade:3888000000000000000000000000000000000000n},
+{id:'crystaltrade',name:"Crystalline Trade Center",world:'crystalline',unlock:48600000000000000000000000000000000000000n,base:36450000000000000000000000000000000n,upgrade:19440000000000000000000000000000000000000n},
+{id:'galfreight',name:"Interstellar Freight Terminal",world:'galactic',unlock:243000000000000000000000000000000000000000n,base:182250000000000000000000000000000000n,upgrade:97200000000000000000000000000000000000000n},
+{id:'galcomms',name:"Galactic Communications Center",world:'galactic',unlock:1215000000000000000000000000000000000000000n,base:911250000000000000000000000000000000n,upgrade:486000000000000000000000000000000000000000n},
+{id:'galfinance',name:"Galactic Financial Center",world:'galactic',unlock:5832000000000000000000000000000000000000000n,base:4374000000000000000000000000000000000n,upgrade:2332800000000000000000000000000000000000000n},
+{id:'galhq',name:"Enterprise Headquarters",world:'galactic',unlock:29160000000000000000000000000000000000000000n,base:21870000000000000000000000000000000000n,upgrade:11664000000000000000000000000000000000000000n},
+{id:'galexchange',name:"Galactic Exchange",world:'galactic',unlock:145800000000000000000000000000000000000000000n,base:109350000000000000000000000000000000000n,upgrade:58320000000000000000000000000000000000000000n}
 ];
 export const SCALE=1000000n;
 export const units=n=>BigInt(n)*SCALE;
@@ -51,7 +76,7 @@ const engineeringNames=['Precision Engineering','Standardized Components','Modul
 for(let i=0;i<5;i++)research.push({id:'eng'+(i+1),name:engineeringNames[i],division:'engineering',discount:3*(i+1),price:10n**BigInt(6+4*i),mine:[10,25,50,75,100][i],requires:i?['eng'+i]:[]});
 const autoNames=['Autonomous Industry','Intelligent Manufacturing','Quantum Automation','Unified Enterprise Systems'];
 for(let i=0;i<4;i++)research.push({id:'auto'+(i+1),name:autoNames[i],bonus:[50,75,100,150][i],price:10n**BigInt(12+4*i),facility:['trade','deserttrade','oceantrade','polartrade'][i],requires:i?['auto'+i]:legacyResearch.map(x=>x.id)});
-const planetPrices=[[100000n,1000000000n,10000000000000n],[5000000000n,50000000000000n,500000000000000000n],[1000000000000000n,10000000000000000000n,100000000000000000000000n],[3000000000000000000n,30000000000000000000000n,300000000000000000000000000n],[10n**25n,10n**29n,10n**33n]];
+const planetPrices=[[100000n,1000000000n,10000000000000n],[5000000000n,50000000000000n,500000000000000000n],[1000000000000000n,10000000000000000000n,100000000000000000000000n],[3000000000000000000n,30000000000000000000000n,300000000000000000000000000n],[10n**25n,10n**29n,10n**33n],[30000000000000000000000000000n,300000000000000000000000000000n,3000000000000000000000000000000n],[90000000000000000000000000000000n,900000000000000000000000000000000n,9000000000000000000000000000000000n],[270000000000000000000000000000000000n,2700000000000000000000000000000000000n,27000000000000000000000000000000000000n],[810000000000000000000000000000000000000n,8100000000000000000000000000000000000000n,81000000000000000000000000000000000000000n],[2430000000000000000000000000000000000000000n,24300000000000000000000000000000000000000000n,243000000000000000000000000000000000000000000n]];
 for(let j=0;j<worlds.length;j++)for(let i=0;i<3;i++){const w=worlds[j];research.push({id:w.id+'-research'+(i+1),name:w.name+' '+['Development','Optimization','Mastery'][i],division:'planetary',world:w.id,planet:[25,50,100][i],price:planetPrices[j][i],facility:w.first,minimum:[0,10,25][i],requires:i?[w.id+'-research'+i]:[]})}
 for(let i=0;i<3;i++)research.push({id:'commercial'+(i+1),name:['Commercial Administration','Interstellar Logistics','Advanced Commercial Networks'][i],division:'logistics',commercial:10*(i+1),price:10n**BigInt(8+6*i),facility:['trade','deserttrade','oceantrade'][i],requires:i?['commercial'+i]:[]});
 export const projects=[{id:'habitat',name:'Orbital Habitat',price:300n*10n**24n,benefit:'+10% enterprise production'},{id:'transport',name:'Interplanetary Transport Network',price:1500n*10n**24n,benefit:'5 additional percentage points upgrade discount'},{id:'station',name:'Deep Space Research Station',price:7500n*10n**24n,benefit:'10% research discount and +5% enterprise production'}];

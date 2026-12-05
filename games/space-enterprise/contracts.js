@@ -1,4 +1,4 @@
-import {benefit} from './personnel.js?v=G01';
+import {benefit} from './personnel.js?v=X08e';
 // X02b: contract registry and exact rewards.
 const worlds=[['lunar','Lunar Colony',['mine','solar','refinery','water','cargo','fuel','manufacturing','spaceport','shipyard','trade']],['desert','Desert World',['survey','crystal','thermal','materials','deserttrade']],['ocean','Ocean World',['oceansurvey','marine','tidal','aquatic','oceantrade']],['ice','Ice World',['polar','cryomine','geo','cryotech','polartrade']]];
 export const contracts=[];
@@ -31,3 +31,5 @@ export const logisticsBonus=s=>Math.max(0,...[1,2,3].filter(i=>(s.research||[]).
 export const contractReward=(s,c)=>c.credits*1000000n*BigInt(100+logisticsBonus(s))*BigInt(100+benefit(s,c.world,'commercial'))/10000n;
 export const commercialBonus=(s,w=null)=>contracts.reduce((n,c)=>n+(c.world===w&&(s.claims||[]).includes(c.id)?c.bonus:0),0);
 export function claimContract(s,id){const c=contracts.find(c=>c.id===id);if(!c||contractStatus(s,c)!=='ready')return s;return {...s,credits:s.credits+contractReward(s,c),claims:[...(s.claims||[]),id]}}
+
+for(const [w,name,ids,base] of [["biological","Biological World",["biofarm","botanical","pharma","biomaterials","biotrade"],1800000000000000000000000000000n],["volcanic","Volcanic World",["volcgeo","magma","thermalref","alloy","volctrade"],5400000000000000000000000000000000n],["atmospheric","Atmospheric World",["atmosharvest","gasref","exoticfuel","floatship","atmostrade"],16200000000000000000000000000000000000n],["crystalline","Crystalline World",["crystalmine","crystalref","photonics","quantumcompute","crystaltrade"],48600000000000000000000000000000000000000n],["galactic","Galactic Commercial Hub",["galfreight","galcomms","galfinance","galhq","galexchange"],145800000000000000000000000000000000000000000n]])for(const [n,bonus] of [[1,0],[10,0],[25,5],[50,0],[75,5],[100,10]])contracts.push({id:w+n,world:w,bonus,credits:base*({1:1n,10:5n,50:1000n}[n]||0n),name:name+' '+(n===1?'Infrastructure':'Development '+n),client:name+' Development Authority',objective:n===1?'Construct all 5 facilities':'Reach level '+n+' at all 5 facilities',reward:bonus?'+'+bonus+'% '+name+' production':'Credits',visible:s=>!!s.levels[ids[0]],progress:level(ids,n)});

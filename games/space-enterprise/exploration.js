@@ -1,5 +1,5 @@
-import {explorationBenefit} from './personnel.js?v=G01';
-// G01: exact credit rewards, timestamp-based expeditions.
+import {explorationBenefit} from './personnel.js?v=X08e';
+// X08e: exact credit rewards, timestamp-based expeditions.
 export const vessels=[{id:'survey',name:'Survey Vessel',price:10n**15n,tech:'explore1'},{id:'research',name:'Research Vessel',price:5n*10n**18n,tech:'explore2'},{id:'deep',name:'Deep Space Explorer',price:20n*10n**21n,tech:'explore3'}];
 export const destinations=[
 {id:'moon',name:'Nearby Moon',vessel:'survey',seconds:300,pct:3,floor:5n*10n**12n,discovery:'Uncharted lunar formations'},
