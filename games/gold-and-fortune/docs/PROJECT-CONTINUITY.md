@@ -11,3 +11,6 @@ Operator open G01 online; test travel, all three sites, reward once, sell, reloa
 
 ## Operator playtest — 2026-12-08
 Screenshot confirms deployed creek scene, $25 cash, 23 gold grains, recovery message of 18 grains. Operator reports all three timed operations work and gold recovered; river, landscape, trees, panning action and overall look/feel accepted. Operator has firsthand gold-panning experience. Defect: prospector knees appear bent backwards. Preserve accepted scenery and action; propose localized lower-body geometry correction G01a. Sales, persistence, backup, offline and Space Enterprise regression not explicitly confirmed. No code changes in this checkpoint.
+
+## G01a — approved and implemented
+Replaced lower-body polygon with separate near/far crouched legs and boots; forward knees toward pan, ankles behind knees. Upper body, motion CSS, terrain, economy and state schema unchanged. Advanced HTML, module URLs, worker cache and launcher to G01a; simple update button now reports installing worker rather than immediately reloading in that case. Actual render and deployment pending; operator verify anatomy and unchanged action. Existing G01 saves retained. Next proposed G02 commerce/employment after visual acceptance.
