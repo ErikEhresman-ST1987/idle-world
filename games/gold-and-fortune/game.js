@@ -1,5 +1,5 @@
-import {KEY,sites,price,fresh,validate,load,save,travel,begin,settle,sell} from './state.js?v=G01';
-import {scene} from './scenes.js?v=G01';
+import {KEY,sites,price,fresh,validate,load,save,travel,begin,settle,sell} from './state.js?v=G01a';
+import {scene} from './scenes.js?v=G01a';
 const $=id=>document.getElementById(id);let state,blocked=false,shownLocation;
 function fail(e){blocked=true;$('error').hidden=false;$('error').textContent='Save unavailable: '+e.message+'. Existing data has been preserved. Restore a valid backup to continue.';render()}
 try{state=load(localStorage)}catch(e){state=fresh();fail(e)}
@@ -12,4 +12,4 @@ $('backup').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(st
 $('restore').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error('Backup too large');const next=validate(JSON.parse(await file.text()));if(!confirm('Replace your current Gold & Fortune progress?'))return;save(localStorage,next);lastRaw=JSON.stringify(next);state=next;blocked=false;$('error').hidden=true;render();tick()}catch(err){alert('Restore failed: '+err.message)}finally{e.target.value=''}};
 render();tick();setInterval(tick,100);document.addEventListener('visibilitychange',tick);
 if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='Offline shell ready.').catch(()=> $('offline').textContent='Offline setup failed; try online again.')}
-$('update').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();location.reload()}catch(e){$('offline').textContent='Update unavailable; retry online.'}};
+$('update').onclick=async()=>{try{const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();if(r.installing){$('offline').textContent='Installing update; reopen after installation.';return}}location.reload()}catch(e){$('offline').textContent='Update unavailable; retry online.'}};
