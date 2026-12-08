@@ -14,3 +14,6 @@ Screenshot confirms deployed creek scene, $25 cash, 23 gold grains, recovery mes
 
 ## G01a — approved and implemented
 Replaced lower-body polygon with separate near/far crouched legs and boots; forward knees toward pan, ankles behind knees. Upper body, motion CSS, terrain, economy and state schema unchanged. Advanced HTML, module URLs, worker cache and launcher to G01a; simple update button now reports installing worker rather than immediately reloading in that case. Actual render and deployment pending; operator verify anatomy and unchanged action. Existing G01 saves retained. Next proposed G02 commerce/employment after visual acceptance.
+
+## G01a operator acceptance
+All five checklist items passed; operator confirms corrected legs, retained panning action, preserved cash and additional gold recovery. Accept G01a as prospecting baseline. Offline and backup/restore not separately confirmed. Next proposed G02: frontier commerce and employment, general store equipment upgrades, repeatable paid jobs and initial NPC dialogue; detailed mechanics pending approval. No gameplay changes in this checkpoint.
