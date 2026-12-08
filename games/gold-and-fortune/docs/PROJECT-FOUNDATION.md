@@ -1,5 +1,5 @@
 # Gold & Fortune — Project Foundation
-Draft for approval, 2026-12-08. Goal: [Goal Box](GOAL-BOX.md).
+Approved, 2026-12-08. Goal: [Goal Box](GOAL-BOX.md).
 ## Direction and environment
 Existing idle-world repository, default branch main, static browser HTML/CSS/JS; existing root launcher lists Space Enterprise, which has its own manifest and entry page. New game under games/gold-and-fortune/. No new dependency initially. Mobile Safari iPhone/iPad, portrait-first, responsive. Offline selected because personal play and independent passive accrual benefit; verify actual offline behavior. Do not assume existing installed Space Enterprise PWA is a shared launcher PWA.
 ## Ownership
@@ -9,6 +9,6 @@ Independent key gold-and-fortune.save, schema version separate from release/cach
 ## Graphics
 Use [Module Library graphics routing](https://github.com/ErikEhresman-ST1987/module-library/blob/main/graphics/START-HERE.md): R06 hybrid environments, NG-A structured reference-informed assets, R01–04 materials/effects, R05 advanced continuous motion; optional pixel/raster. Adapt fitting source, inspect actual renders, verify target size, reduced motion, touch, clipping and performance. No separate graphics engine.
 ## Acceptance
-First meaningful slice should permit travel town↔creek, choose prospecting site, complete short action, sell gold and reload with progress intact. Verify repeat actions, interruption, duplicate reward prevention, mobile touch, offline as promised and existing Space Enterprise regression. Add launcher link only after target exists. Foundation approval required before implementation.
+First meaningful slice should permit travel town↔creek, choose prospecting site, complete short action, sell gold and reload with progress intact. Verify repeat actions, interruption, duplicate reward prevention, mobile touch, offline as promised and existing Space Enterprise regression. Add launcher link only after target exists. Foundation approved 2026-12-08. Space Enterprise worker source confirms separate scope and cache prefix; retain unchanged.
 ## Shared authority
 [Principles v3.2](https://github.com/ErikEhresman-ST1987/module-library/blob/main/principles/app-development-principles.md), [Lifecycle](https://github.com/ErikEhresman-ST1987/module-library/blob/main/planning/ai-project-planning-instructions.md), [Library entry](https://github.com/ErikEhresman-ST1987/module-library/blob/main/START-HERE.md).
