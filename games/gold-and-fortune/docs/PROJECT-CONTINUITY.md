@@ -44,3 +44,6 @@ Changed far-arm IK bend sign from -1 to +1 to select downward elbow branch in al
 
 ## G02d operator acceptance
 Operator reports all looks good and approves G02d. Employment graphics and corrected independent arm articulation accepted. Recommend extracting reusable rig methodology into Module Library before G03; document fixed-length IK, anatomical bend branch, depth ordering, grip synchronization and device acceptance. Backup/offline not separately verified. No gameplay changes in acceptance checkpoint.
+
+## Graphics consolidation — completed
+Approved shared knowledge harvested into module-library existing articulated-motion, modular-characters, modular-environments protocols, component catalog, graphics routing and problem-first MODULE-INDEX. Source pose/grip/chain excerpt preserved; 392 sampled limb-length checks passed. Library index checkpoint 8dceed7fe9576f88330ccb2eb2efefc408149b30. No new standalone runtime or browser verification; no production changes. Next G03 wilderness exploration design.
