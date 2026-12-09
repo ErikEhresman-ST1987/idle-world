@@ -1,2 +1,21 @@
 *{box-sizing:border-box}body{margin:0;background:#30271d;color:#f7e9cc;font:16px system-ui,sans-serif}main{max-width:560px;margin:auto;padding:16px 16px 36px}header{display:flex;justify-content:space-between;align-items:center}a{color:#f0ce8c}h1{margin:18px 0 0;font-family:Georgia,serif;font-size:2.3rem}h2{font-family:Georgia,serif;margin:18px 0 8px}.subtitle{color:#cbb99a;margin:4px 0 16px}.balance{display:grid;grid-template-columns:1fr 1fr;background:#453827;border:1px solid #8e7551;border-radius:12px;padding:12px;gap:12px}.balance strong{display:block;font-size:1.65rem;color:#f5d68d}#scene{border:1px solid #8e7551;border-radius:12px;overflow:hidden;background:#657c6d}#scene svg{display:block;width:100%;height:auto}button,.import{font:inherit;display:block;width:100%;min-height:48px;text-align:left;background:#54432e;color:#fff0cf;border:1px solid #a48a5c;border-radius:9px;padding:12px;margin:8px 0;cursor:pointer}button strong,button span{display:block}button span{font-size:.85rem;color:#e0c9a5;margin-top:3px}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f5d68d}#message{min-height:48px;line-height:1.4}progress{width:100%;accent-color:#e7b95c}details{margin-top:20px;border-top:1px solid #8e7551;padding-top:14px}summary{cursor:pointer;min-height:44px}.import input{display:block;width:100%;margin-top:8px}#error{color:#ffb5a5} .water{animation:flow 2s linear infinite}.working .arm{transform-box:view-box;transform-origin:326px 154px;animation:pan .65s ease-in-out infinite alternate}.working .forearm{transform-box:view-box;transform-origin:310px 170px;animation:elbow .65s ease-in-out infinite alternate}@keyframes flow{to{stroke-dashoffset:-40}}@keyframes pan{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}@keyframes elbow{from{transform:rotate(4deg)}to{transform:rotate(-10deg)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}[hidden]{display:none!important}
 [data-room]{cursor:pointer}[data-room]:focus-visible{outline:3px solid #f5d68d}.working .jobarm{transform-box:view-box;transform-origin:12px 12px;animation:jobmove .7s ease-in-out infinite alternate}@keyframes jobmove{from{transform:rotate(-18deg)}to{transform:rotate(20deg)}}
+.working .employment .task-arms,.working .employment .worker-leg,.working .employment .worker-shin,.working .employment .worker-body,.working .employment .freight-wheel{transform-box:view-box;transform-origin:0 0}
+.working .employment .task-arms{transform-box:fill-box;transform-origin:0% 40%}
+.working .wood .task-arms{animation:axe-work 1.3s ease-in-out infinite}
+.working .fence .task-arms{animation:hammer-work .75s ease-in-out infinite}
+.working .unload .task-arms{animation:lift-work 1.6s ease-in-out infinite}
+.working .deliver .task-arms{animation:lift-work 3s ease-in-out infinite}
+.working .deliver .worker-leg{transform-box:fill-box;transform-origin:50% 0%;animation:stride .8s ease-in-out infinite alternate}
+.working .deliver .worker-leg.far{animation-delay:-.8s}
+.working .deliver .worker-shin{transform-box:fill-box;transform-origin:50% 0%;animation:knee-flex .8s ease-in-out infinite alternate}
+.working .deliver .far .worker-shin{animation-delay:-.8s}
+.working .deliver .freight-wheel{transform-box:fill-box;transform-origin:center;animation:wheel-turn 3s linear infinite}
+.working .deliver .freight-wagon{animation:wagon-roll 3s ease-in-out infinite}
+@keyframes axe-work{0%,100%{transform:rotate(-65deg)}45%,65%{transform:rotate(18deg)}}
+@keyframes hammer-work{0%,100%{transform:rotate(-35deg)}50%{transform:rotate(20deg)}}
+@keyframes lift-work{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-22deg)}}
+@keyframes stride{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes knee-flex{from{transform:rotate(0deg)}to{transform:rotate(20deg)}}
+@keyframes wheel-turn{to{transform:rotate(360deg)}}
+@keyframes wagon-roll{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
