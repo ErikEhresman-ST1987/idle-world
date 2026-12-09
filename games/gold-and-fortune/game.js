@@ -1,5 +1,5 @@
-import {KEY,sites,price,fresh,validate,load,save,travel,begin,settle,sell,equipment,jobs,stats,buy,work,destinations} from './state.js?v=G03a-1';
-import {scene} from './scenes.js?v=G03a-1';
+import {KEY,sites,price,fresh,validate,load,save,travel,begin,settle,sell,equipment,jobs,stats,buy,work,destinations,exploration,explore} from './state.js?v=G03b';
+import {scene} from './scenes.js?v=G03b';
 const $=id=>document.getElementById(id);let state,blocked=false,shownLocation,room='street';
 function fail(e){blocked=true;$('error').hidden=false;$('error').textContent='Save unavailable: '+e.message+'. Existing data has been preserved. Restore a valid backup to continue.';render()}
 try{state=load(localStorage)}catch(e){state=fresh();fail(e)}
@@ -11,13 +11,13 @@ function render(){if(!state)return;$('cash').textContent='$'+(state.cash/100).to
 const view=state.location!=='town'?state.location:state.pending?.kind==='job'?'job-'+state.pending.site:room==='street'?'town':room;
 $('location').textContent=({creek:'Willow Creek',town:'Fortune Creek',store:'General Store',office:'Employment Office',buyer:'Gold Buyer'})[view]||destinations.find(d=>d.id===view)?.name||'Working in Fortune Creek';
 if(shownLocation!==view){$('scene').innerHTML=scene(view);shownLocation=view;for(const hit of $('scene').querySelectorAll('[data-room]')){hit.onclick=()=>enter(hit.dataset.room);hit.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter(hit.dataset.room)}}}}
-$('scene').classList.toggle('working',!!state.pending);$('message').textContent=state.last;$('stats').textContent='Pans completed: '+state.pans+' · Jobs completed: '+state.jobsDone+' · Upgrades: '+(state.owned.map(id=>equipment.find(e=>e.id===id).name).join(', ')||'None');$('progress').hidden=!state.pending;const a=$('actions');a.replaceChildren();
+$('scene').classList.toggle('working',!!state.pending);$('message').textContent=state.last;$('stats').textContent='Pans completed: '+state.pans+' · Jobs completed: '+state.jobsDone+' · Explorations: '+state.explorations+' · Unique discoveries: '+state.discovered.length+' · Upgrades: '+(state.owned.map(id=>equipment.find(e=>e.id===id).name).join(', ')||'None');$('progress').hidden=!state.pending;const a=$('actions');a.replaceChildren();
 const add=(title,detail,fn,disabled=false)=>{const b=button(title,detail,fn);b.disabled=b.disabled||disabled;a.append(b)};
 const routes=()=>{for(const d of destinations)if(d.id!==state.location)add('Travel to '+d.name,d.description,()=>{room='street';commit(travel(state,d.id))})};
 const back=()=>add('Return to town street','Visit other businesses',()=>enter('street'));
 const talk=(name,line)=>add('Talk to '+name,'Local information',()=>commit({...state,last:name+': '+line}));
 if(state.location==='creek'){for(const t of sites){const v=stats(state,t);add(t.name,v.ms/1000+' seconds · '+t.description,()=>commit(begin(state,t.id)))}routes()}
-else if(state.location!=='town'){add('Survey the surroundings','Exploration activities arrive in G03b',()=>{},true);routes()}
+else if(state.location!=='town'){for(const a of exploration)add(a.name,a.ms/1000+' seconds · Wilderness discoveries',()=>commit(explore(state,a.id)));routes()}
 else if(state.pending?.kind==='job'){add('Job in progress','Payment on completion',()=>{})}
 else if(room==='store'){talk('Martha Bell','A good pan helps, but patience matters too. Try the river bend.');for(const e of equipment)add(e.name,(state.owned.includes(e.id)?'Owned':'$'+(e.cost/100).toFixed(2))+' · '+e.description,()=>commit(buy(state,e.id)),state.owned.includes(e.id)||state.cash<e.cost);back()}
 else if(room==='office'){talk('Amos Reed','There is always work here. Folks say Eagle Pass hides old claims.');for(const j of jobs)add(j.name,j.ms/1000+' seconds · $'+(j.pay/100).toFixed(2),()=>commit(work(state,j.id)));back()}
