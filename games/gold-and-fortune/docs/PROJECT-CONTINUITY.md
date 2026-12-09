@@ -56,3 +56,6 @@ Operator screenshots show all three new locations accessible, same cash $147.55 
 
 ## G03a-1 approved and implemented
 Pine Valley tent rebuilt with ridge, entrance, panels, guy ropes, anchors and contact shadow; tree crown bounds excluded from campsite interval. Eagle Pass tree crown bounds excluded from mine interval, added approach, contact shadow and rock facets. Twelve scene checks passed: ten unaffected scenes byte-identical and two changed SVG outputs generated. State and economy untouched. Release G03a-1; device rendering, actual ground contact and approach alignment pending operator verification. Footprint exclusions are conservative horizontal bands, not general collision detection.
+
+## G03a-1 operator acceptance
+Operator reports 'That's absolutely perfect' with screenshots of corrected Eagle Pass and Pine Valley; balances unchanged at $147.55 and 268 grains. Accept regional visual foundation. Reserved footprint and ground-contact lesson consolidated into Module Library modular-environments protocol. No game code changes. Full regression, reload and offline not separately confirmed. Next G03b discovery engine and content pools detailed implementation design.
