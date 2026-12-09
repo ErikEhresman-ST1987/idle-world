@@ -4,19 +4,757 @@ export const price=65;
 export const destinations=[{id:'town',name:'Fortune Creek',description:'Commerce and employment'},{id:'creek',name:'Willow Creek',description:'Gold prospecting'},{id:'pine',name:'Pine Valley',description:'Woodland trails and old camps'},{id:'eagle',name:'Eagle Pass',description:'Mountain trails and old workings'},{id:'dry',name:'Dry Gulch',description:'Abandoned frontier settlement'}];
 export const equipment=[{id:'pan',name:'Improved gold pan',cost:3500,description:'+10 percentage points recovery chance'},{id:'shovel',name:'Prospecting shovel',cost:5000,description:'+50% maximum recovery'},{id:'screen',name:'Classifier screen',cost:8500,description:'20% shorter panning'},{id:'sluice',name:'Sluice box',cost:15000,description:'Double maximum recovery'},{id:'kit',name:'Advanced prospecting kit',cost:27500,description:'+10 points chance, +50% maximum, 20% shorter'}];
 export const jobs=[{id:'unload',name:'Unload supplies',ms:15000,pay:250},{id:'wood',name:'Chop firewood',ms:20000,pay:400},{id:'fence',name:'Repair fencing',ms:30000,pay:650},{id:'deliver',name:'Deliver supplies',ms:45000,pay:1000}];
-export function fresh(){return {schemaVersion:3,gameId:'gold-and-fortune',cash:2500,gold:0,location:'town',pending:null,last:'Welcome to Fortune Creek.',pans:0,owned:[],jobsDone:0}}
+export const discoveries=[
+  {
+    "id": "pine-resource-0",
+    "region": "pine",
+    "category": "resource",
+    "name": "Creek flecks",
+    "unique": false,
+    "gold": 2,
+    "cash": 0
+  },
+  {
+    "id": "pine-resource-1",
+    "region": "pine",
+    "category": "resource",
+    "name": "Quartz fragments",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-resource-2",
+    "region": "pine",
+    "category": "resource",
+    "name": "Loose gold dust",
+    "unique": false,
+    "gold": 3,
+    "cash": 0
+  },
+  {
+    "id": "pine-resource-3",
+    "region": "pine",
+    "category": "resource",
+    "name": "Fallen cedar",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-resource-4",
+    "region": "pine",
+    "category": "resource",
+    "name": "Wild berries",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-resource-5",
+    "region": "pine",
+    "category": "resource",
+    "name": "Pine resin",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-object-0",
+    "region": "pine",
+    "category": "object",
+    "name": "Pocketknife",
+    "unique": false,
+    "gold": 0,
+    "cash": 25
+  },
+  {
+    "id": "pine-object-1",
+    "region": "pine",
+    "category": "object",
+    "name": "Canvas bundle",
+    "unique": false,
+    "gold": 0,
+    "cash": 40
+  },
+  {
+    "id": "pine-object-2",
+    "region": "pine",
+    "category": "object",
+    "name": "Tin cup",
+    "unique": false,
+    "gold": 0,
+    "cash": 15
+  },
+  {
+    "id": "pine-object-3",
+    "region": "pine",
+    "category": "object",
+    "name": "Old lantern",
+    "unique": false,
+    "gold": 0,
+    "cash": 60
+  },
+  {
+    "id": "pine-object-4",
+    "region": "pine",
+    "category": "object",
+    "name": "Abandoned shovel",
+    "unique": false,
+    "gold": 0,
+    "cash": 35
+  },
+  {
+    "id": "pine-environment-0",
+    "region": "pine",
+    "category": "environment",
+    "name": "Deer tracks",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-environment-1",
+    "region": "pine",
+    "category": "environment",
+    "name": "Woodpecker calls",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-environment-2",
+    "region": "pine",
+    "category": "environment",
+    "name": "Bear tracks",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-environment-3",
+    "region": "pine",
+    "category": "environment",
+    "name": "Windfallen tree",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-environment-4",
+    "region": "pine",
+    "category": "environment",
+    "name": "Forest spring",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-traveler-0",
+    "region": "pine",
+    "category": "traveler",
+    "name": "Timber cutter",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-traveler-1",
+    "region": "pine",
+    "category": "traveler",
+    "name": "Surveyor",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-traveler-2",
+    "region": "pine",
+    "category": "traveler",
+    "name": "Camp cook",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-traveler-3",
+    "region": "pine",
+    "category": "traveler",
+    "name": "Trapper",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-clue-0",
+    "region": "pine",
+    "category": "clue",
+    "name": "Marked pine",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-clue-1",
+    "region": "pine",
+    "category": "clue",
+    "name": "Timber map",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-clue-2",
+    "region": "pine",
+    "category": "clue",
+    "name": "Campfire rumor",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-clue-3",
+    "region": "pine",
+    "category": "clue",
+    "name": "Survey stake",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-permanent-0",
+    "region": "pine",
+    "category": "permanent",
+    "name": "Hidden spring",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-permanent-1",
+    "region": "pine",
+    "category": "permanent",
+    "name": "Forgotten logging camp",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "pine-permanent-2",
+    "region": "pine",
+    "category": "permanent",
+    "name": "Upper creek gravel bar",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-resource-0",
+    "region": "eagle",
+    "category": "resource",
+    "name": "Gold-bearing gravel",
+    "unique": false,
+    "gold": 2,
+    "cash": 0
+  },
+  {
+    "id": "eagle-resource-1",
+    "region": "eagle",
+    "category": "resource",
+    "name": "Quartz fragments",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-resource-2",
+    "region": "eagle",
+    "category": "resource",
+    "name": "Gold flakes",
+    "unique": false,
+    "gold": 3,
+    "cash": 0
+  },
+  {
+    "id": "eagle-resource-3",
+    "region": "eagle",
+    "category": "resource",
+    "name": "Copper stone",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-resource-4",
+    "region": "eagle",
+    "category": "resource",
+    "name": "Iron rock",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-resource-5",
+    "region": "eagle",
+    "category": "resource",
+    "name": "Silver-colored ore",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-object-0",
+    "region": "eagle",
+    "category": "object",
+    "name": "Bent pickaxe",
+    "unique": false,
+    "gold": 0,
+    "cash": 25
+  },
+  {
+    "id": "eagle-object-1",
+    "region": "eagle",
+    "category": "object",
+    "name": "Lost compass",
+    "unique": false,
+    "gold": 0,
+    "cash": 40
+  },
+  {
+    "id": "eagle-object-2",
+    "region": "eagle",
+    "category": "object",
+    "name": "Ore sack",
+    "unique": false,
+    "gold": 0,
+    "cash": 15
+  },
+  {
+    "id": "eagle-object-3",
+    "region": "eagle",
+    "category": "object",
+    "name": "Mining lantern",
+    "unique": false,
+    "gold": 0,
+    "cash": 60
+  },
+  {
+    "id": "eagle-object-4",
+    "region": "eagle",
+    "category": "object",
+    "name": "Rope coil",
+    "unique": false,
+    "gold": 0,
+    "cash": 35
+  },
+  {
+    "id": "eagle-environment-0",
+    "region": "eagle",
+    "category": "environment",
+    "name": "Mountain goats",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-environment-1",
+    "region": "eagle",
+    "category": "environment",
+    "name": "Falling pebbles",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-environment-2",
+    "region": "eagle",
+    "category": "environment",
+    "name": "Cold wind",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-environment-3",
+    "region": "eagle",
+    "category": "environment",
+    "name": "Eagle overhead",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-environment-4",
+    "region": "eagle",
+    "category": "environment",
+    "name": "Snowmelt stream",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-traveler-0",
+    "region": "eagle",
+    "category": "traveler",
+    "name": "Retired miner",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-traveler-1",
+    "region": "eagle",
+    "category": "traveler",
+    "name": "Mule driver",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-traveler-2",
+    "region": "eagle",
+    "category": "traveler",
+    "name": "Claim surveyor",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-traveler-3",
+    "region": "eagle",
+    "category": "traveler",
+    "name": "Mountain guide",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-clue-0",
+    "region": "eagle",
+    "category": "clue",
+    "name": "Claim notice",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-clue-1",
+    "region": "eagle",
+    "category": "clue",
+    "name": "Ledger fragment",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-clue-2",
+    "region": "eagle",
+    "category": "clue",
+    "name": "Trail cairn",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-clue-3",
+    "region": "eagle",
+    "category": "clue",
+    "name": "Prospector rumor",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-permanent-0",
+    "region": "eagle",
+    "category": "permanent",
+    "name": "Forgotten adit",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-permanent-1",
+    "region": "eagle",
+    "category": "permanent",
+    "name": "High saddle claim",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "eagle-permanent-2",
+    "region": "eagle",
+    "category": "permanent",
+    "name": "Hidden mountain stream",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-resource-0",
+    "region": "dry",
+    "category": "resource",
+    "name": "Gold dust",
+    "unique": false,
+    "gold": 2,
+    "cash": 0
+  },
+  {
+    "id": "dry-resource-1",
+    "region": "dry",
+    "category": "resource",
+    "name": "Copper fragments",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-resource-2",
+    "region": "dry",
+    "category": "resource",
+    "name": "Gold-bearing wash gravel",
+    "unique": false,
+    "gold": 3,
+    "cash": 0
+  },
+  {
+    "id": "dry-resource-3",
+    "region": "dry",
+    "category": "resource",
+    "name": "Scrap iron",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-resource-4",
+    "region": "dry",
+    "category": "resource",
+    "name": "Salt crust",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-resource-5",
+    "region": "dry",
+    "category": "resource",
+    "name": "Quartz chips",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-object-0",
+    "region": "dry",
+    "category": "object",
+    "name": "Assay weights",
+    "unique": false,
+    "gold": 0,
+    "cash": 25
+  },
+  {
+    "id": "dry-object-1",
+    "region": "dry",
+    "category": "object",
+    "name": "Canteen",
+    "unique": false,
+    "gold": 0,
+    "cash": 40
+  },
+  {
+    "id": "dry-object-2",
+    "region": "dry",
+    "category": "object",
+    "name": "Wagon tool",
+    "unique": false,
+    "gold": 0,
+    "cash": 15
+  },
+  {
+    "id": "dry-object-3",
+    "region": "dry",
+    "category": "object",
+    "name": "Tin strongbox",
+    "unique": false,
+    "gold": 0,
+    "cash": 60
+  },
+  {
+    "id": "dry-object-4",
+    "region": "dry",
+    "category": "object",
+    "name": "Abandoned sieve",
+    "unique": false,
+    "gold": 0,
+    "cash": 35
+  },
+  {
+    "id": "dry-environment-0",
+    "region": "dry",
+    "category": "environment",
+    "name": "Dust devil",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-environment-1",
+    "region": "dry",
+    "category": "environment",
+    "name": "Lizard tracks",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-environment-2",
+    "region": "dry",
+    "category": "environment",
+    "name": "Raven",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-environment-3",
+    "region": "dry",
+    "category": "environment",
+    "name": "Collapsed porch",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-environment-4",
+    "region": "dry",
+    "category": "environment",
+    "name": "Dry thunder",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-traveler-0",
+    "region": "dry",
+    "category": "traveler",
+    "name": "Teamster",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-traveler-1",
+    "region": "dry",
+    "category": "traveler",
+    "name": "Merchant",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-traveler-2",
+    "region": "dry",
+    "category": "traveler",
+    "name": "Former resident",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-traveler-3",
+    "region": "dry",
+    "category": "traveler",
+    "name": "Water hauler",
+    "unique": false,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-clue-0",
+    "region": "dry",
+    "category": "clue",
+    "name": "Assay receipt",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-clue-1",
+    "region": "dry",
+    "category": "clue",
+    "name": "Street map",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-clue-2",
+    "region": "dry",
+    "category": "clue",
+    "name": "Boundary note",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-clue-3",
+    "region": "dry",
+    "category": "clue",
+    "name": "Stagecoach rumor",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-permanent-0",
+    "region": "dry",
+    "category": "permanent",
+    "name": "Buried cellar",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-permanent-1",
+    "region": "dry",
+    "category": "permanent",
+    "name": "Dry wash claim",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  },
+  {
+    "id": "dry-permanent-2",
+    "region": "dry",
+    "category": "permanent",
+    "name": "Old stagecoach stop",
+    "unique": true,
+    "gold": 0,
+    "cash": 0
+  }
+];
+export const exploration=[{"id":"survey","name":"Survey the surroundings","ms":5000,"weights":[22,8,45,15,8,2]},{"id":"trail","name":"Explore a trail","ms":15000,"weights":[25,12,25,20,14,4]},{"id":"search","name":"Search the area","ms":20000,"weights":[30,25,15,8,17,5]},{"id":"extended","name":"Extended exploration","ms":60000,"weights":[30,22,10,12,16,10]}];
+const categories=["resource","object","environment","traveler","clue","permanent"];
+const wild=id=>['pine','eagle','dry'].includes(id);
+export function explore(s,id,now=Date.now(),random=Math.random){const a=exploration.find(x=>x.id===id);if(!a||!wild(s.location)||s.pending)return s;const pool=discoveries.filter(d=>d.region===s.location&&(!d.unique||!s.discovered.includes(d.id)));const groups=categories.map((c,i)=>({items:pool.filter(d=>d.category===c),weight:a.weights[i]})).filter(g=>g.items.length);let roll=random()*groups.reduce((n,g)=>n+g.weight,0);const group=groups.find(g=>(roll-=g.weight)<0)||groups.at(-1);const d=group.items[Math.min(group.items.length-1,Math.floor(random()*group.items.length))];return {...s,pending:{kind:'explore',site:id,start:now,end:now+a.ms,discovery:d.id},last:a.name+'…'}}
+export function fresh(){return {schemaVersion:4,discovered:[],explorations:0,gameId:'gold-and-fortune',cash:2500,gold:0,location:'town',pending:null,last:'Welcome to Fortune Creek.',pans:0,owned:[],jobsDone:0}}
 const integer=(v,max=1000000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
 export function stats(s,t){const has=id=>s.owned.includes(id);return {...t,chance:Math.min(.98,t.chance+.1*Number(has('pan'))+.1*Number(has('kit'))),max:Math.floor(t.max*(has('shovel')?1.5:1)*(has('sluice')?2:1)*(has('kit')?1.5:1)),ms:Math.round(t.ms*(has('screen')?.8:1)*(has('kit')?.8:1))}}
-export function validate(s){if(!s||![1,2,3].includes(s.schemaVersion)||s.gameId!=='gold-and-fortune'||!integer(s.cash)||!integer(s.gold)||!integer(s.pans)||!destinations.some(d=>d.id===s.location)||typeof s.last!=='string'||s.last.length>300)throw Error('Invalid or unsupported save');
+export function validate(s){if(!s||![1,2,3,4].includes(s.schemaVersion)||s.gameId!=='gold-and-fortune'||!integer(s.cash)||!integer(s.gold)||!integer(s.pans)||!destinations.some(d=>d.id===s.location)||typeof s.last!=='string'||s.last.length>300)throw Error('Invalid or unsupported save');
 if(s.schemaVersion===1){if(s.pending!==null){const p=s.pending,t=sites.find(x=>x.id===p?.site);if(!t||s.location!=='creek'||!integer(p.start,8640000000000000)||!integer(p.end,8640000000000000)||p.end-p.start!==t.ms||!integer(p.reward,t.max))throw Error('Invalid legacy activity')}s={...s,schemaVersion:2,owned:[],jobsDone:0,pending:s.pending?{...s.pending,kind:'pan'}:null}}
 if(!Array.isArray(s.owned)||new Set(s.owned).size!==s.owned.length||s.owned.some(id=>!equipment.some(e=>e.id===id))||!integer(s.jobsDone))throw Error('Invalid equipment or jobs');
-if(s.pending!==null){const p=s.pending,t=p?.kind==='pan'?sites.find(x=>x.id===p.site):p?.kind==='job'?jobs.find(x=>x.id===p.site):null;if(!t||!integer(p.start,8640000000000000)||!integer(p.end,8640000000000000))throw Error('Invalid activity');if(p.kind==='pan'){const v=stats(s,t);if(s.location!=='creek'||p.end-p.start!==v.ms||!integer(p.reward,v.max))throw Error('Invalid pan')}else if(s.location!=='town'||p.end-p.start!==t.ms||p.reward!==t.pay)throw Error('Invalid job')}
-return s.schemaVersion===3?s:{...s,schemaVersion:3}}
+if(s.schemaVersion!==4)s={...s,schemaVersion:4,discovered:[],explorations:0};
+if(!Array.isArray(s.discovered)||new Set(s.discovered).size!==s.discovered.length||s.discovered.some(id=>!discoveries.some(d=>d.id===id&&d.unique))||!integer(s.explorations))throw Error('Invalid discoveries');
+if(s.pending?.kind==='explore'){const p=s.pending,a=exploration.find(x=>x.id===p.site),d=discoveries.find(x=>x.id===p.discovery);if(!a||!d||d.region!==s.location||!wild(s.location)||!integer(p.start,8640000000000000)||!integer(p.end,8640000000000000)||p.end-p.start!==a.ms||(d.unique&&s.discovered.includes(d.id)))throw Error('Invalid exploration')}
+else if(s.pending!==null){const p=s.pending,t=p?.kind==='pan'?sites.find(x=>x.id===p.site):p?.kind==='job'?jobs.find(x=>x.id===p.site):null;if(!t||!integer(p.start,8640000000000000)||!integer(p.end,8640000000000000))throw Error('Invalid activity');if(p.kind==='pan'){const v=stats(s,t);if(s.location!=='creek'||p.end-p.start!==v.ms||!integer(p.reward,v.max))throw Error('Invalid pan')}else if(s.location!=='town'||p.end-p.start!==t.ms||p.reward!==t.pay)throw Error('Invalid job')}
+return s}
 export function load(storage){const raw=storage.getItem(KEY);return raw===null?fresh():validate(JSON.parse(raw))}
 export function save(storage,s){s=validate(s);storage.setItem(KEY,JSON.stringify(s));return s}
 export function travel(s,location){if(s.pending||!destinations.some(d=>d.id===location))return s;return {...s,location}}
 export function begin(s,id,now=Date.now(),random=Math.random){const t=sites.find(x=>x.id===id);if(!t||s.location!=='creek'||s.pending)return s;const v=stats(s,t),reward=random()<v.chance?1+Math.floor(random()*v.max):0;return {...s,pending:{kind:'pan',site:id,start:now,end:now+v.ms,reward},last:'Panning at '+t.name+'…'}}
 export function work(s,id,now=Date.now()){const t=jobs.find(x=>x.id===id);if(!t||s.location!=='town'||s.pending)return s;return {...s,pending:{kind:'job',site:id,start:now,end:now+t.ms,reward:t.pay},last:t.name+'…'}}
 export function buy(s,id){const e=equipment.find(x=>x.id===id);if(!e||s.location!=='town'||s.pending||s.owned.includes(id)||s.cash<e.cost)return s;return {...s,cash:s.cash-e.cost,owned:[...s.owned,id],last:'Purchased '+e.name+'.'}}
-export function settle(s,now=Date.now()){if(!s.pending||now<s.pending.end)return s;const n=s.pending.reward;if(s.pending.kind==='job')return {...s,pending:null,cash:s.cash+n,jobsDone:s.jobsDone+1,last:'Job completed. Earned $'+(n/100).toFixed(2)+'.'};return {...s,pending:null,gold:s.gold+n,pans:s.pans+1,last:n?'Recovered '+n+' grain'+(n===1?'':'s')+' of gold.':'No gold this time. Try another spot.'}}
+export function settle(s,now=Date.now()){if(!s.pending||now<s.pending.end)return s;if(s.pending.kind==='explore'){const d=discoveries.find(x=>x.id===s.pending.discovery);let last='Discovered: '+d.name+'.';if(d.gold)last+=' Recovered '+d.gold+' grains of gold.';if(d.cash)last+=' Salvage value $'+(d.cash/100).toFixed(2)+'.';if(d.unique)last+=' Location or clue recorded.';return {...s,pending:null,explorations:s.explorations+1,discovered:d.unique?[...s.discovered,d.id]:s.discovered,cash:s.cash+d.cash,gold:s.gold+d.gold,last};}const n=s.pending.reward;if(s.pending.kind==='job')return {...s,pending:null,cash:s.cash+n,jobsDone:s.jobsDone+1,last:'Job completed. Earned $'+(n/100).toFixed(2)+'.'};return {...s,pending:null,gold:s.gold+n,pans:s.pans+1,last:n?'Recovered '+n+' grain'+(n===1?'':'s')+' of gold.':'No gold this time. Try another spot.'}}
 export function sell(s){if(s.location!=='town'||s.pending||!s.gold)return s;return {...s,cash:s.cash+s.gold*price,gold:0,last:'Sold gold for $'+(s.gold*price/100).toFixed(2)+'.'}}
