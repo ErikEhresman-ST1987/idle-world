@@ -35,3 +35,6 @@ Operator reports overall employment graphics substantially improved. Phone scree
 
 ## G02c — approved and implemented
 Independent two-bone arm chains with separate shoulder anchors, elbow bend directions, fixed segment lengths and sampled grip targets; far arm behind torso, near arm foreground. 49 poses per job, SVG animation synchronizes tools and hand targets. Fence far hand stationary; delivery retains G02b leg/wagon motion. Nine scene generation checks passed, all sampled grip targets reachable, five non-job outputs byte-identical. No state or economy changes. Browser rendering and perceived contact, proportions and motion pending operator verification; interpolation between samples approximate. Release G02c advanced.
+
+## G02c operator feedback
+G02c device screenshot and operator feedback confirm substantial improvement and natural right arm; left/far arm appears upside down in delivery pose. Current IK uses opposite elbow bend signs for near/far arms; likely cause, pending correction and visual verification. Propose G02d targeted far-arm anatomical bend constraints per activity, preserving near arm and all accepted graphics/gameplay. Await approval; other job poses not independently accepted.
