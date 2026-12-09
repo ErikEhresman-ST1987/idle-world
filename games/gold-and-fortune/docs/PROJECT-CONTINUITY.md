@@ -59,3 +59,6 @@ Pine Valley tent rebuilt with ridge, entrance, panels, guy ropes, anchors and co
 
 ## G03a-1 operator acceptance
 Operator reports 'That's absolutely perfect' with screenshots of corrected Eagle Pass and Pine Valley; balances unchanged at $147.55 and 268 grains. Accept regional visual foundation. Reserved footprint and ground-contact lesson consolidated into Module Library modular-environments protocol. No game code changes. Full regression, reload and offline not separately confirmed. Next G03b discovery engine and content pools detailed implementation design.
+
+## G03b implementation
+Resolved syntax failure caused by replacement-string dollar interpolation using callback replacements. Added 81 regional definitions, four timed activities, weighted category selection, persisted preselected outcome, unique clue/permanent IDs, schema 4 migration and modest automatic gold/salvage cash rewards. 6005 assertions passed (1200 simulated activities, pending roundtrip, travel guard, early settlement guard, idempotent settlement, validation, pool count/IDs, schema 2/3 migration, town guard). UI syntax passed. No scene changes; journal, decisions and exploration-specific animation deferred. Device/offline and economic playtesting pending. Release G03b.
