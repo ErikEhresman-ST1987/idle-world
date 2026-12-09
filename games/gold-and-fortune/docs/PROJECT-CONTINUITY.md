@@ -32,3 +32,6 @@ Four employment scenes rebuilt with layered terrain, trees, road gradients, shad
 
 ## G02b operator feedback
 Operator reports overall employment graphics substantially improved. Phone screenshots of unloading and chopping show near/far arms visually fused; shared grouped arm animation is insufficient. Preserve environment, clothing and props; propose G02c independent shoulder/elbow/wrist chains, depth ordering and grip constraints, with activity-specific poses. No gameplay changes. Other animation details and persistence not explicitly verified; phone balances differ from earlier iPad screenshots, cause not established. Await approval.
+
+## G02c — approved and implemented
+Independent two-bone arm chains with separate shoulder anchors, elbow bend directions, fixed segment lengths and sampled grip targets; far arm behind torso, near arm foreground. 49 poses per job, SVG animation synchronizes tools and hand targets. Fence far hand stationary; delivery retains G02b leg/wagon motion. Nine scene generation checks passed, all sampled grip targets reachable, five non-job outputs byte-identical. No state or economy changes. Browser rendering and perceived contact, proportions and motion pending operator verification; interpolation between samples approximate. Release G02c advanced.
