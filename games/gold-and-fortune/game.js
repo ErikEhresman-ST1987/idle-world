@@ -1,5 +1,5 @@
-import {KEY,sites,price,fresh,validate,load,save,travel,begin,settle,sell,equipment,jobs,stats,buy,work,destinations} from './state.js?v=G03a';
-import {scene} from './scenes.js?v=G03a';
+import {KEY,sites,price,fresh,validate,load,save,travel,begin,settle,sell,equipment,jobs,stats,buy,work,destinations} from './state.js?v=G03a-1';
+import {scene} from './scenes.js?v=G03a-1';
 const $=id=>document.getElementById(id);let state,blocked=false,shownLocation,room='street';
 function fail(e){blocked=true;$('error').hidden=false;$('error').textContent='Save unavailable: '+e.message+'. Existing data has been preserved. Restore a valid backup to continue.';render()}
 try{state=load(localStorage)}catch(e){state=fresh();fail(e)}
