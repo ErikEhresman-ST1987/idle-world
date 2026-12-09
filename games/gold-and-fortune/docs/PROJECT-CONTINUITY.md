@@ -41,3 +41,6 @@ G02c device screenshot and operator feedback confirm substantial improvement and
 
 ## G02d — approved and implemented
 Changed far-arm IK bend sign from -1 to +1 to select downward elbow branch in all four employment scenes. Nine scene comparisons passed: five non-job outputs identical, four job outputs identical after excluding only far-arm upper/forearm paths. Near arm, grip targets, hands, tools, timing and state unchanged. All scene generation and reachability checks passed. Release advanced G02d. Actual anatomical appearance and occlusion require operator visual acceptance; no browser rendering performed.
+
+## G02d operator acceptance
+Operator reports all looks good and approves G02d. Employment graphics and corrected independent arm articulation accepted. Recommend extracting reusable rig methodology into Module Library before G03; document fixed-length IK, anatomical bend branch, depth ordering, grip synchronization and device acceptance. Backup/offline not separately verified. No gameplay changes in acceptance checkpoint.
