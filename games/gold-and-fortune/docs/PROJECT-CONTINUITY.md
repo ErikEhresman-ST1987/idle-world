@@ -38,3 +38,6 @@ Independent two-bone arm chains with separate shoulder anchors, elbow bend direc
 
 ## G02c operator feedback
 G02c device screenshot and operator feedback confirm substantial improvement and natural right arm; left/far arm appears upside down in delivery pose. Current IK uses opposite elbow bend signs for near/far arms; likely cause, pending correction and visual verification. Propose G02d targeted far-arm anatomical bend constraints per activity, preserving near arm and all accepted graphics/gameplay. Await approval; other job poses not independently accepted.
+
+## G02d — approved and implemented
+Changed far-arm IK bend sign from -1 to +1 to select downward elbow branch in all four employment scenes. Nine scene comparisons passed: five non-job outputs identical, four job outputs identical after excluding only far-arm upper/forearm paths. Near arm, grip targets, hands, tools, timing and state unchanged. All scene generation and reachability checks passed. Release advanced G02d. Actual anatomical appearance and occlusion require operator visual acceptance; no browser rendering performed.
