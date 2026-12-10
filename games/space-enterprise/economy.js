@@ -100,7 +100,8 @@ export const developmentFactor=s=>1+(businesses.reduce((n,b)=>n+developmentBonus
 export const generations=[{level:1,name:'Original',factor:1},{level:25,name:'Automated',factor:3},{level:50,name:'Advanced',factor:8},{level:100,name:'Quantum',factor:16}];
 export const generation=level=>generations.reduce((g,x)=>level>=x.level?x:g,generations[0]);
 const factors=s=>[BigInt(Math.round(researchFactor(s)*100)),BigInt(Math.round(developmentFactor(s)*100))];
-const raw=(b,l)=>BigInt(b.base)*BigInt(l)*BigInt(multiplier(l));
+export const recoveryFactor=b=>({ocean:3,ice:6,industrial:300,biological:30,volcanic:30,atmospheric:30,crystalline:30,galactic:30})[worldOf(b)]||1;
+const raw=(b,l)=>BigInt(b.base)*BigInt(recoveryFactor(b))*BigInt(l)*BigInt(multiplier(l));
 const calc=(b,l,r,d,g)=>raw(b,l)*r*d*BigInt(g)*100n;
 const commercialRate=(s,b)=>BigInt(100+commercialBonus(s))*BigInt(100+commercialBonus(s,worldOf(b)));
 export const rate=(b,l,s={})=>BigInt(100+productionBenefit(s,b))*BigInt(100+projectBonus(s))*calc(b,l,...factors(s),generation(l).factor)*BigInt(100+planetaryBonus(s,worldOf(b)))*commercialRate(s,b)/10000000000n;
