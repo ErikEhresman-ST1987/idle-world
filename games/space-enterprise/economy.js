@@ -1,6 +1,6 @@
 import {emptyLegacy,legacyDiscount,legacyProduction,legacyOffline,legacyLevel} from './legacy.js?v=ER02';
-import {benefit,productionBenefit,discounted,personnelKey} from './personnel.js?v=X08e';
-import {commercialBonus} from './contracts.js?v=X08e';
+import {benefit,productionBenefit,discounted,personnelKey} from './personnel.js?v=ER02';
+import {commercialBonus} from './contracts.js?v=ER02';
 // S04: data-driven businesses, independent income, sequential discovery.
 export const worlds=[{id:'lunar',name:'Lunar Colony',first:'mine'},{id:'desert',name:'Desert World',first:'survey',requires:'trade'},{id:'ocean',name:'Ocean World',first:'oceansurvey',requires:'deserttrade'},{id:'ice',name:'Ice World',first:'polar',requires:'oceantrade'},{id:'industrial',name:'Industrial Production World',first:'precision',requires:'polartrade'},...[{"id":"biological","name":"Biological World","first":"biofarm","requires":"industrialtrade"},{"id":"volcanic","name":"Volcanic World","first":"volcgeo","requires":"biotrade"},{"id":"atmospheric","name":"Atmospheric World","first":"atmosharvest","requires":"volctrade"},{"id":"crystalline","name":"Crystalline World","first":"crystalmine","requires":"atmostrade"},{"id":"galactic","name":"Galactic Commercial Hub","first":"galfreight","requires":"crystaltrade"}]];
 export const businesses=[
