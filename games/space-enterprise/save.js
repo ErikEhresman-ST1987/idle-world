@@ -1,7 +1,7 @@
 import {emptyLegacy,validateLegacy} from './legacy.js?v=ER02';
-import {validatePersonnel} from './personnel.js?v=X08e';
-import {contracts,contractStatus} from './contracts.js?v=X08e';
-import {emptyExploration,validateExploration} from './exploration.js?v=X08e';
+import {validatePersonnel} from './personnel.js?v=ER02';
+import {contracts,contractStatus} from './contracts.js?v=ER02';
+import {emptyExploration,validateExploration} from './exploration.js?v=ER02';
 // Versioned local save; imported backups restore their snapshot, not duplicate historical earnings.
 export const key='idle-world:space-enterprise:save';
 export function pack(s){return {schemaVersion:16,gameId:'space-enterprise',savedAt:s.last,state:{enterpriseLegacy:s.enterpriseLegacy||emptyLegacy(),credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])],claims:[...(s.claims||[])],projects:{...s.projects},personnel:s.personnel||{},exploration:s.exploration||emptyExploration()}}}
