@@ -1,11 +1,12 @@
+import {emptyLegacy,validateLegacy} from './legacy.js?v=ER02';
 import {validatePersonnel} from './personnel.js?v=X08e';
 import {contracts,contractStatus} from './contracts.js?v=X08e';
 import {emptyExploration,validateExploration} from './exploration.js?v=X08e';
 // Versioned local save; imported backups restore their snapshot, not duplicate historical earnings.
 export const key='idle-world:space-enterprise:save';
-export function pack(s){return {schemaVersion:15,gameId:'space-enterprise',savedAt:s.last,state:{credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])],claims:[...(s.claims||[])],projects:{...s.projects},personnel:s.personnel||{},exploration:s.exploration||emptyExploration()}}}
+export function pack(s){return {schemaVersion:16,gameId:'space-enterprise',savedAt:s.last,state:{enterpriseLegacy:s.enterpriseLegacy||emptyLegacy(),credits:s.credits.toString(),carry:(s.carry||0n).toString(),levels:{...s.levels},research:[...(s.research||[])],claims:[...(s.claims||[])],projects:{...s.projects},personnel:s.personnel||{},exploration:s.exploration||emptyExploration()}}}
 export function unpack(x){
- if(!x||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].includes(x.schemaVersion)||x.gameId!=='space-enterprise'||!Number.isSafeInteger(x.savedAt)||x.savedAt<0||!x.state)throw Error('Invalid save');
+ if(!x||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(x.schemaVersion)||x.gameId!=='space-enterprise'||!Number.isSafeInteger(x.savedAt)||x.savedAt<0||!x.state)throw Error('Invalid save');
  const modern=x.schemaVersion>=7;
  const c=x.state.credits;
  if(modern?typeof c!=='string'||!/^\d{1,400}$/.test(c):!Number.isFinite(c)||c<0)throw Error('Invalid credits');
@@ -19,5 +20,5 @@ export function unpack(x){
  const projects=x.schemaVersion>=12?x.state.projects:{};if(!projects||typeof projects!=='object'||Array.isArray(projects)||Object.entries(projects).some(([id,n])=>!['habitat','transport','station'].includes(id)||!Number.isInteger(n)||n<0||n>5||(n>0&&!research.includes('construction'+(['habitat','transport','station'].indexOf(id)+1)))))throw Error('Invalid projects');
  if(x.schemaVersion===14&&Object.keys(x.state.personnel||{}).some(w=>["biological","volcanic","atmospheric","crystalline","galactic"].includes(w)))throw Error('Invalid legacy personnel');
  const exploration=x.schemaVersion>=13?validateExploration(x.state.exploration,research):emptyExploration();
- return {personnel:x.schemaVersion>=14?validatePersonnel(x.state.personnel,x.savedAt):{},exploration,projects,credits,carry:modern?BigInt(x.state.carry):0n,levels:{...levels},research:[...research],claims:[...claims],last:x.savedAt,legacy:x.schemaVersion===1,previousEconomy:x.schemaVersion<4,previousModernization:x.schemaVersion<5};
+ return {enterpriseLegacy:x.schemaVersion>=16?validateLegacy(x.state.enterpriseLegacy):emptyLegacy(),personnel:x.schemaVersion>=14?validatePersonnel(x.state.personnel,x.savedAt):{},exploration,projects,credits,carry:modern?BigInt(x.state.carry):0n,levels:{...levels},research:[...research],claims:[...claims],last:x.savedAt,legacy:x.schemaVersion===1,previousEconomy:x.schemaVersion<4,previousModernization:x.schemaVersion<5};
 }
