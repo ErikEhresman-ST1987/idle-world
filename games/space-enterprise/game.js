@@ -1,11 +1,11 @@
-import {setupOffline} from './offline-registration.js?v=X08e';
-import {firstNames,lastNames,occupations,groups,employee,generateCandidates,recruit} from './personnel.js?v=X08e';
-import {fmt} from './format.js?v=X08e';
-import {projects,stages,projectStage,projectPrice,projectRequirement,buildProject,projectBonus,researchPrice,units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=X08e';
+import {setupOffline} from './offline-registration.js?v=ER02';
+import {firstNames,lastNames,occupations,groups,employee,generateCandidates,recruit} from './personnel.js?v=ER02';
+import {fmt} from './format.js?v=ER02';
+import {projects,stages,projectStage,projectPrice,projectRequirement,buildProject,projectBonus,researchPrice,units,businesses,rate,cost,total,initial,accrue,quote,bulk,milestones,multiplier,research,researchFactor,researchRequirement,engineeringDiscount,planetaryBonus,buyResearch,worlds,worldOf,worldAvailable,developmentFactor,developmentBonus,developmentMilestones,worldBonus,generation,generations,offlineCapSeconds} from './economy.js?v=ER02';
 // Build cards once so income ticks do not replace focused controls.
-import {key,pack,unpack} from './save.js?v=X08e';
-import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=X08e';
-import {vessels,destinations,emptyExploration,vesselPurchase,expeditionReward,dispatch,collect} from './exploration.js?v=X08e';
+import {key,pack,unpack} from './save.js?v=ER02';
+import {contracts,contractStatus,contractReward,claimContract,logisticsBonus,commercialBonus} from './contracts.js?v=ER02';
+import {vessels,destinations,emptyExploration,vesselPurchase,expeditionReward,dispatch,collect} from './exploration.js?v=ER02';
 import {tracks,legacyLevel,legacyPrice,legacyReward,eligible,buyLegacy,reorganize,legacyOffline,emptyLegacy} from './legacy.js?v=ER02';
 let state=initial(Date.now()), blocked=false, lastWrite=0, away=document.hidden;
 const status=()=>document.getElementById('save-status');
