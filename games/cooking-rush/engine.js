@@ -1,0 +1,5 @@
+import {rules as r} from './data.js';
+export function start(){return {time:0,orderAt:0,patty:null,bun:false,burger:false,drink:false,served:0,lost:0,waste:0,done:false,paused:false};}
+export function status(s){return s.patty===null?'empty':s.time-s.patty<r.cook?'cooking':s.time-s.patty<r.cook+r.burn?'ready':'burned';}
+export function tick(s,dt){if(s.done||s.paused||!Number.isFinite(dt)||dt<=0)return;s.time=Math.min(r.duration,s.time+dt);while(s.orderAt+r.patience<=s.time&&s.orderAt+r.patience<r.duration){s.lost++;s.orderAt+=r.patience;}if(s.time>=r.duration)s.done=true;}
+export function act(s,a){if(s.done||s.paused)return false;const p=status(s);switch(a){case 'cook':if(p!=='empty')return false;s.patty=s.time;return true;case 'bun':if(s.bun||s.burger)return false;s.bun=true;return true;case 'collect':if(p==='burned'){s.waste++;s.patty=null;return true;}if(p!=='ready'||!s.bun||s.burger)return false;s.patty=null;s.bun=false;s.burger=true;return true;case 'drink':if(s.drink)return false;s.drink=true;return true;case 'serve':if(!s.burger||!s.drink)return false;s.burger=false;s.drink=false;s.served++;s.orderAt=s.time;return true;default:return false;}}
