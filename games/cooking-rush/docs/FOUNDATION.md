@@ -1,5 +1,5 @@
 # Cooking Rush — Foundation v0.1
-Status: Proposed; awaiting explicit Foundation approval before implementation.
+Status: Approved 2026-12-11.
 Authority: GOAL_BOX.md (approved 2026-12-11).
 ## Environment
 idle-world/main; existing launcher links games/<id>/. Native HTML/CSS/ES modules/SVG, no runtime dependencies or server. Mobile Safari iPhone/iPad primary; responsive portrait and landscape. Offline after first successful online load, scoped service worker; no separate installation requirement.
@@ -13,4 +13,4 @@ Use Module Library graphics/START-HERE.md, native-svg-css.md and relevant compon
 ## Acceptance and recovery
 First meaningful slice: a linked playable practice shift with burger, drink, one order, cooking readiness/burn, assembly, serve, timer, pause and result/retry. Temporary simple native graphics explicitly not production acceptance. Verify timing boundaries, invalid actions, pause/background, correct/wrong service, restart, sibling links, mobile layout and offline reopen. Git commit checkpoint; rollback only game-specific changes and launcher addition. Production diner graphics and full menu follow later.
 ## Approval
-Pending. Proposed practice slice combines foundation and minimal playable loop to avoid empty scaffolding; no changes to existing game behavior authorized.
+Approved by Erik 2026-12-11. Practice slice combines foundation and minimal playable loop to avoid empty scaffolding; no changes to existing game behavior authorized.
