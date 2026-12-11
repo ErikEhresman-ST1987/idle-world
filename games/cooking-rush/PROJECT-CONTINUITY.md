@@ -1,0 +1,8 @@
+# Cooking Rush — Project Continuity
+## Current checkpoint
+2026-12-11: Goal Box v0.1 approved and committed (0b323e23059cfe8af6d8ae794841cd83e1d2e44c). Existing root launcher inspected: Space Enterprise and Gold & Fortune links use games/<id>/. No Cooking Rush entry or launcher change yet.
+Module Library README, START-HERE, MODULE-INDEX, development principles, lifecycle, Foundation template, graphics and verification routing, local JSON and offline shell contracts reviewed. Actual module source and detailed graphics recipes remain to be retrieved before use.
+## Next meaningful slice
+CR01: Foundation approval, then linked playable burger/drink practice shift as specified in docs/FOUNDATION.md. Protect sibling games and storage. Stop for verification and operator play before expanding.
+## Evidence
+Goal Box read-back verified. Foundation proposed, not approved. Implementation, deployment, device and offline checks pending.
