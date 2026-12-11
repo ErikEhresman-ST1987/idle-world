@@ -1,0 +1,1 @@
+export const rules=Object.freeze({duration:180,cook:8,burn:6,patience:40,price:8});
