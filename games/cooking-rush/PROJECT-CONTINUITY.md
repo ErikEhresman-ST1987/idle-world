@@ -6,3 +6,6 @@ Module Library README, START-HERE, MODULE-INDEX, development principles, lifecyc
 CR01: Foundation approval, then linked playable burger/drink practice shift as specified in docs/FOUNDATION.md. Protect sibling games and storage. Stop for verification and operator play before expanding.
 ## Evidence
 Goal Box read-back verified. Foundation proposed, not approved. Implementation, deployment, device and offline checks pending.
+
+## CR01 implementation checkpoint
+Foundation approved. Eight runtime files committed; launcher linked at 8082239f51a3c60eec7f4d23eae9c5ea771598fb. Local JSON module source reviewed; adapted storage mechanics to block overwriting invalid saves. Offline shell source path returned 404; implemented scoped equivalent from documented contract, not copied proven source. Native SVG guide reviewed; temporary art only. Runtime tests, deployment, offline and device play pending. Next: verify practice shift before CR02.
