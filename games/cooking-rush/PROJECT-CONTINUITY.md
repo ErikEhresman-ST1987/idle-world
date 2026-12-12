@@ -12,3 +12,6 @@ Foundation approved. Eight runtime files committed; launcher linked at 8082239f5
 
 ## CR02 checkpoint
 CR01 production tablet screenshots confirm 13 served, 0 lost, 2 discarded, $104, completed shift and best-score display. Pause/replay/offline not confirmed. CR02 approved and committed: direct griddle interaction, layered SVG food, CSS equipment, steam and pour effects, wider responsive layout; engine/data/storage unchanged. Native composition and reference-informed protocols reviewed; no new external reference photos inspected. Mobile compact dispenser hides pouring effect. Render inspection, runtime, deployment and operator acceptance pending. Next: verify CR02 before further mechanics.
+
+## CR02 acceptance
+2026-12-11: Operator confirms everything working, buttons work well, graphics vastly improved. iPhone portrait screenshot confirms production graphical kitchen, ready patty, bun and drink, 3 served and $24. CR02 accepted; no independent performance or offline verification. Next proposed CR03: expand cooking engine and menu; await scope approval.
