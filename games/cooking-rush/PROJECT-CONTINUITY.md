@@ -33,3 +33,6 @@ Operator requested larger egg, bacon and pancake buttons with pictures. Reused e
 
 ## CR03b3 touch repair
 Operator reports five taps on egg without collection before burning. Suspected repeated DOM text replacement during 200ms render cycle interfering with touch. Stable text updates, pointer-transparent button descendants, touch-action manipulation and destination plate hints committed; bundle syntax passed. Actual mobile cause and repair pending verification. Cooking timing unchanged.
+
+## CR03b4 lunch controls
+Operator requested same treatment as breakfast. Enlarged bun, cheese, cola and shake flavor controls to 82px minimum, reused native SVG food graphics, green flavor selection, separate clear row. Retained CR03b3 touch fixes. Bundle syntax passed; deployment and device verification pending. No engine or storage changes.
