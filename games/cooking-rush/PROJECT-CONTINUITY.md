@@ -30,3 +30,6 @@ Breakfast and specialty drinks approved and committed; breakfast meal and pancak
 
 ## CR03b2 illustrated breakfast controls
 Operator requested larger egg, bacon and pancake buttons with pictures. Reused existing SVG assets; equal-width three-column picker, minimum 82px height, green selected state, pointer-transparent icons. Versioned bundle syntax checked and committed. Device layout and deployment pending; no engine or storage changes.
+
+## CR03b3 touch repair
+Operator reports five taps on egg without collection before burning. Suspected repeated DOM text replacement during 200ms render cycle interfering with touch. Stable text updates, pointer-transparent button descendants, touch-action manipulation and destination plate hints committed; bundle syntax passed. Actual mobile cause and repair pending verification. Cooking timing unchanged.
