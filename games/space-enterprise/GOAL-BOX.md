@@ -10,8 +10,8 @@ Existing browser/PWA delivery, phone and tablet focus, lightweight graphics and 
 ## Protected character and boundaries
 Avoid individual worker or shipment micromanagement, repetitive maintenance, mandatory prestige, absence punishment and unnecessary complexity. Keep controls accessible without obscuring scenery. Preserve legacy saves and recoverable code; no forced data deletion. No monetization.
 ## Open questions
-First playable scope (Lunar Colony recommended), save namespace and compatibility, exact simulation/operating costs, offline policy, district capacities, progression, events and later-world specialization. Research/personnel/legacy features are candidates, not automatically carried forward. Test enjoyment and pacing in actual play.
+Exact simulation/operating costs, district capacities, progression, events and later-world specialization. Research/personnel/legacy features are candidates, not automatically carried forward. Test enjoyment and pacing in actual play.
 ## Mature experience test
 Would the player return because managing and developing the colony is interesting even when no immediate upgrade is affordable? Are choices consequential, visually evident and understandable on a phone?
 ## Approval
-Individual direction decisions above approved in conversation by 2026-12-12. Consolidated Goal Box recorded at user request; final foundation and first build scope require approval. See [continuity](PROJECT-CONTINUITY.md).
+Individual direction decisions above approved in conversation by 2026-12-12. Consolidated Goal Box recorded at user request; Foundation v1.0 and initial Lunar three-district scope approved 2026-12-12; see Foundation for accepted save and offline contracts. See [continuity](PROJECT-CONTINUITY.md).
