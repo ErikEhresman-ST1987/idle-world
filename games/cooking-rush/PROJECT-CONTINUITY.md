@@ -18,3 +18,6 @@ CR01 production tablet screenshots confirm 13 served, 0 lost, 2 discarded, $104,
 
 ## CR03a checkpoint
 Approved and implemented lunch service: four griddle slots, two fryer slots, three selectable plates and three order tickets. Four deterministic rotating recipes, 12s arrival attempts, 40s patience, exact plate matching, prices $8–12; full queue skips arrivals. Nine isolated engine checks passed (capacity, parallel readiness, hamburger service, burn, discard, wrong recipe rejection, cheese meal, pause, end). Browser and deployment not yet verified. Storage schema unchanged; best score remains shared with practice build. Await operator acceptance before CR03b.
+
+## CR03a1 startup repair
+Operator screenshot confirms CR03a deployed but Start button unresponsive. Suspected mixed cached module versions; actual browser exception unknown. Created version-specific self-contained bundle, syntax checked, startup readiness gate and visible error reporting, updated scoped cache and launcher. Browser retest pending. No save reset or gameplay changes.
