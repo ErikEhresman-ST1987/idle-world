@@ -5,6 +5,7 @@ for(const station of ['griddle','fryer','extra'])for(let i=0;i<(station==='extra
 for(let i=0;i<rules.orders;i++)$('orders').insertAdjacentHTML('beforeend','<button class="ticket" data-action="serve" data-index="'+i+'"><span class="ticket-name"></span><span class="art"></span><progress max="'+rules.patience+'"></progress><span class="ticket-hint"></span></button>');
 for(let i=0;i<rules.plates;i++)$('plates').insertAdjacentHTML('beforeend','<button class="plate-choice" data-action="select" data-index="'+i+'"><span>Plate '+(i+1)+'</span><span class="art plate"></span><span class="plate-label"></span></button>');
 for(const [id,k,label] of [['bunButton','bun','Bun'],['cheeseButton','cheese','Cheese'],['drinkButton','drink','Cola']])$(id).innerHTML=food(k)+'<span>'+label+'</span>';
+for(const button of document.querySelectorAll('[data-action="kind"]')){const label=button.textContent;button.innerHTML=food(button.dataset.kind)+'<span>'+label+'</span>';}
 const controls=[...document.querySelectorAll('[data-action]')];function advance(){const now=performance.now();if(s)tick(s,(now-last)/1000);last=now;}
 function art(el,key,kinds){if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML=kinds.map(food).join('');}}
 function render(){if(!s)return;const remain=Math.ceil(rules.duration-s.time),p=s.plates[s.selected];$('clock').textContent=Math.floor(remain/60)+':'+String(remain%60).padStart(2,'0');$('score').textContent='Served '+s.served+' · $'+s.revenue;$('pause').textContent=s.paused?'Resume':'Pause';$('game').classList.toggle('paused',s.paused);
