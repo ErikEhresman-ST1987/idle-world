@@ -9,3 +9,6 @@ Goal Box read-back verified. Foundation proposed, not approved. Implementation, 
 
 ## CR01 implementation checkpoint
 Foundation approved. Eight runtime files committed; launcher linked at 8082239f51a3c60eec7f4d23eae9c5ea771598fb. Local JSON module source reviewed; adapted storage mechanics to block overwriting invalid saves. Offline shell source path returned 404; implemented scoped equivalent from documented contract, not copied proven source. Native SVG guide reviewed; temporary art only. Runtime tests, deployment, offline and device play pending. Next: verify practice shift before CR02.
+
+## CR02 checkpoint
+CR01 production tablet screenshots confirm 13 served, 0 lost, 2 discarded, $104, completed shift and best-score display. Pause/replay/offline not confirmed. CR02 approved and committed: direct griddle interaction, layered SVG food, CSS equipment, steam and pour effects, wider responsive layout; engine/data/storage unchanged. Native composition and reference-informed protocols reviewed; no new external reference photos inspected. Mobile compact dispenser hides pouring effect. Render inspection, runtime, deployment and operator acceptance pending. Next: verify CR02 before further mechanics.
