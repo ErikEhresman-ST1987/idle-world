@@ -24,3 +24,6 @@ Operator screenshot confirms CR03a deployed but Start button unresponsive. Suspe
 
 ## CR03a player acceptance
 Operator completed original CR03a on iPhone: 9 served, 5 lost, 8 discarded, $89. Reports all worked and gameplay fun; initially expected automatic serving but learned selected plate and green order matching, which worked well. Retain manual serving; clarify onboarding. Screenshot shows CR03a, not CR03a1; repair remains unverified. Proposed CR03b breakfast service awaits approval.
+
+## CR03b / CR03b1
+Breakfast and specialty drinks approved and committed; breakfast meal and pancake flip engine checks passed. Operator reported unresponsive breakfast controls and coffee. Identified invalid progress calculation subtracting cooking object instead of timestamp; corrected in source and versioned bundle. Coffee engine checks passed on two plates; added selected plate feedback and larger controls. Browser retest, deployment, lunch regression and offline verification pending. Exact cause of coffee symptom not independently confirmed.
