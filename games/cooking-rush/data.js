@@ -1,3 +1,6 @@
 export const rules=Object.freeze({duration:180,burn:6,patience:40,griddle:4,fryer:2,plates:3,orders:3,arrival:12});
 export const cookTimes={patty:8,fries:6};
 export const menu=[{name:'Hamburger + cola',burger:'burger',fries:false,drink:true,price:8},{name:'Cheeseburger + fries',burger:'cheeseburger',fries:true,drink:false,price:10},{name:'Cheeseburger combo',burger:'cheeseburger',fries:true,drink:true,price:12},{name:'Hamburger + fries',burger:'burger',fries:true,drink:false,price:9}];
+export const breakfast=[{name:'Eggs + bacon + toast',items:['egg','bacon','toast'],price:10},{name:'Pancake + coffee',items:['pancake','coffee'],price:9},{name:'Eggs + toast + coffee',items:['egg','toast','coffee'],price:10},{name:'Pancake + bacon',items:['pancake','bacon'],price:11}];
+menu.push({name:'Burger + vanilla shake',burger:'burger',fries:false,drink:false,shake:'vanilla',price:12},{name:'Cheeseburger + chocolate shake',burger:'cheeseburger',fries:false,drink:false,shake:'chocolate',price:13});
+Object.assign(cookTimes,{egg:5,bacon:7,pancake:4,toast:5,vanilla:4,chocolate:4});
