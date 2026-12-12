@@ -1,1 +1,3 @@
-export const rules=Object.freeze({duration:180,cook:8,burn:6,patience:40,price:8});
+export const rules=Object.freeze({duration:180,burn:6,patience:40,griddle:4,fryer:2,plates:3,orders:3,arrival:12});
+export const cookTimes={patty:8,fries:6};
+export const menu=[{name:'Hamburger + cola',burger:'burger',fries:false,drink:true,price:8},{name:'Cheeseburger + fries',burger:'cheeseburger',fries:true,drink:false,price:10},{name:'Cheeseburger combo',burger:'cheeseburger',fries:true,drink:true,price:12},{name:'Hamburger + fries',burger:'burger',fries:true,drink:false,price:9}];
