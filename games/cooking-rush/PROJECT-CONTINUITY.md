@@ -15,3 +15,6 @@ CR01 production tablet screenshots confirm 13 served, 0 lost, 2 discarded, $104,
 
 ## CR02 acceptance
 2026-12-11: Operator confirms everything working, buttons work well, graphics vastly improved. iPhone portrait screenshot confirms production graphical kitchen, ready patty, bun and drink, 3 served and $24. CR02 accepted; no independent performance or offline verification. Next proposed CR03: expand cooking engine and menu; await scope approval.
+
+## CR03a checkpoint
+Approved and implemented lunch service: four griddle slots, two fryer slots, three selectable plates and three order tickets. Four deterministic rotating recipes, 12s arrival attempts, 40s patience, exact plate matching, prices $8–12; full queue skips arrivals. Nine isolated engine checks passed (capacity, parallel readiness, hamburger service, burn, discard, wrong recipe rejection, cheese meal, pause, end). Browser and deployment not yet verified. Storage schema unchanged; best score remains shared with practice build. Await operator acceptance before CR03b.
