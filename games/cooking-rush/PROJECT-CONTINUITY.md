@@ -36,3 +36,6 @@ Operator reports five taps on egg without collection before burning. Suspected r
 
 ## CR03b4 lunch controls
 Operator requested same treatment as breakfast. Enlarged bun, cheese, cola and shake flavor controls to 82px minimum, reused native SVG food graphics, green flavor selection, separate clear row. Retained CR03b3 touch fixes. Bundle syntax passed; deployment and device verification pending. No engine or storage changes.
+
+## CR03b5 persistent orders
+Operator screenshot shows lower lunch controls visible but orders above viewport. Wrapped timer and order tickets in sticky service bar, compacted tickets and added short-height rules. Retained CR03b4 script unchanged; updated stylesheet, shell cache and launcher. Device scroll and deployment verification pending.
