@@ -1,5 +1,8 @@
 # Idle World — Foundation v1.0
 
+> **Space Enterprise direction change — 2026-12-12:** The original idle-game-specific plans and constraints below are historical for Space Enterprise, not governing the Colonial Tycoon redesign. See [current Goal Box](games/space-enterprise/GOAL-BOX.md), [Foundation](games/space-enterprise/PROJECT-FOUNDATION.md), and [Continuity](games/space-enterprise/PROJECT-CONTINUITY.md). Shared hub and other-game requirements remain applicable. Historical evidence is preserved.
+
+
 ## Architecture
 Repository: idle-world. Product: Idle World. First game: Space Enterprise.
 Root index.html is the cover page and game selector. Each game lives under games/<game-id>/ with its own index.html, styles, definitions and game-specific logic. Shared modules under shared/ are introduced only when a demonstrated need exists. Keep dependencies explicit and use relative paths compatible with GitHub Pages.

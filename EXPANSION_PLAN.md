@@ -1,5 +1,8 @@
 # Space Enterprise — Phase II: Enterprise Expansion
 
+> **Space Enterprise direction change — 2026-12-12:** The original idle-game-specific plans and constraints below are historical for Space Enterprise, not governing the Colonial Tycoon redesign. See [current Goal Box](games/space-enterprise/GOAL-BOX.md), [Foundation](games/space-enterprise/PROJECT-FOUNDATION.md), and [Continuity](games/space-enterprise/PROJECT-CONTINUITY.md). Shared hub and other-game requirements remain applicable. Historical evidence is preserved.
+
+
 ## Decision record
 User accepted Ice World as working (broad device confirmation, not explicit individual 21-test checklist). User approved all six expansion concepts. Detailed designs, costs, rewards, unlocks and interfaces remain subject to incremental approval. No gameplay changes in this documentation increment.
 

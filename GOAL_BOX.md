@@ -1,5 +1,8 @@
 # Idle World — Goal Box v1.0
 
+> **Space Enterprise direction change — 2026-12-12:** The original idle-game-specific plans and constraints below are historical for Space Enterprise, not governing the Colonial Tycoon redesign. See [current Goal Box](games/space-enterprise/GOAL-BOX.md), [Foundation](games/space-enterprise/PROJECT-FOUNDATION.md), and [Continuity](games/space-enterprise/PROJECT-CONTINUITY.md). Shared hub and other-game requirements remain applicable. Historical evidence is preserved.
+
+
 ## Primary goal
 Create a collection of relaxing, casual, one-handed idle games for personal enjoyment, accessible from a single cover page.
 
