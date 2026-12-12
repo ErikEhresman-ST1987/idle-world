@@ -21,3 +21,6 @@ Approved and implemented lunch service: four griddle slots, two fryer slots, thr
 
 ## CR03a1 startup repair
 Operator screenshot confirms CR03a deployed but Start button unresponsive. Suspected mixed cached module versions; actual browser exception unknown. Created version-specific self-contained bundle, syntax checked, startup readiness gate and visible error reporting, updated scoped cache and launcher. Browser retest pending. No save reset or gameplay changes.
+
+## CR03a player acceptance
+Operator completed original CR03a on iPhone: 9 served, 5 lost, 8 discarded, $89. Reports all worked and gameplay fun; initially expected automatic serving but learned selected plate and green order matching, which worked well. Retain manual serving; clarify onboarding. Screenshot shows CR03a, not CR03a1; repair remains unverified. Proposed CR03b breakfast service awaits approval.
