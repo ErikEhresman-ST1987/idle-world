@@ -22,3 +22,5 @@ Foundation v1.0 and three-district Lunar first playable scope approved 2026-12-1
 
 ## Audit checkpoint — 2026-12-13
 Reopened Goal Box, Foundation and entry page. ER02 remains current source; approved T01 colonial tycoon implementation is next, not verified as implemented. Root launcher still uses historical S07a query label despite ER02 entry marker; do not mistake query label for actual runtime release. Space now third on launcher; existing teaser retained. No runtime changes in documentation audit.
+## T01 implementation checkpoint — 2026-12-13
+First playable Lunar runtime authored on main; isolated schema1 save, three districts, construction, expansion, flow economy, SVG scenes, backup and versioned PWA. Provisional rates. Technical acceptance, partition invariance, recovery behavior, device graphics and deployment remain unverified. Original ER02 recoverable from parent commit; legacy storage untouched by new runtime. Next: verify and correct before acceptance.
