@@ -45,3 +45,6 @@ CR03b5 accepted in playtest: 15 served, 0 lost, 0 discarded, $149 revenue. CR04 
 
 ## CR04a completion facelift
 CR04 live iPad playtest confirmed by operator: 15 served, zero lost/discarded, $149 revenue, $38 costs, $111 profit and balance; opening dashboard praised. Approved receipt facelift implemented: performance rating, medal/stars, service counters, itemized earnings, reduced-motion-aware profit animation, record recognition and cheapest unowned upgrade goal. Bundle syntax and rating edge cases passed. No economy, engine or save schema changes. Live CR04a deployment and device testing pending; purchase/persistence acceptance still pending.
+
+## CR04b lunch usability
+Operator accepted CR04a completion screen and breakfast; lunch discard window and access to cheese/ingredients problematic. Screenshot confirmed $143 cumulative funds ($111+$32). Lunch-only hold doubled 6 to 12 seconds, heat upgrade adds existing 4 seconds. Ready progress shows remaining hold. Compact lunch layout moves prep immediately below griddle/fryer, shake mixer below prep, four-column ingredient row, minimum 58px targets, sticky prep on wider screens. Breakfast rules and CSS unchanged. Bundle syntax and lunch/breakfast hold boundary tests passed. Deployment and device layout pending.
