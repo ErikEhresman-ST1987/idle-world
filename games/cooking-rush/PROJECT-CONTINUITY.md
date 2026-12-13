@@ -39,3 +39,6 @@ Operator requested same treatment as breakfast. Enlarged bun, cheese, cola and s
 
 ## CR03b5 persistent orders
 Operator screenshot shows lower lunch controls visible but orders above viewport. Wrapped timer and order tickets in sticky service bar, compacted tickets and added short-height rules. Retained CR03b4 script unchanged; updated stylesheet, shell cache and launcher. Device scroll and deployment verification pending.
+
+## CR04 business progression
+CR03b5 accepted in playtest: 15 served, 0 lost, 0 discarded, $149 revenue. CR04 approved with dashboard facelift. Implemented schema-2 local progress, 25% rounded-up operating costs plus $2 per discard capped at revenue, one-time upgrades ($250 griddle, $350 heat, $300 fryer, $400 dining room), illustrated dashboard and shift report. Previous best retained, historical revenue unavailable. Fixed syntax corruption caused by replacement-string dollar tokens using callback replacement. Bundle syntax, purchase balance, duplicate purchase rejection, upgraded egg/fryer timing, patience/burn parameters and $111 profit checked. Browser, persistence and deployment verification pending. Pizzeria deferred to CR05.
