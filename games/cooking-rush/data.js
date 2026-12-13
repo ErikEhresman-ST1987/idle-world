@@ -4,3 +4,7 @@ export const menu=[{name:'Hamburger + cola',burger:'burger',fries:false,drink:tr
 export const breakfast=[{name:'Eggs + bacon + toast',items:['egg','bacon','toast'],price:10},{name:'Pancake + coffee',items:['pancake','coffee'],price:9},{name:'Eggs + toast + coffee',items:['egg','toast','coffee'],price:10},{name:'Pancake + bacon',items:['pancake','bacon'],price:11}];
 menu.push({name:'Burger + vanilla shake',burger:'burger',fries:false,drink:false,shake:'vanilla',price:12},{name:'Cheeseburger + chocolate shake',burger:'cheeseburger',fries:false,drink:false,shake:'chocolate',price:13});
 Object.assign(cookTimes,{egg:5,bacon:7,pancake:4,toast:5,vanilla:4,chocolate:4});
+export const upgrades=[['grill','Improved griddle',250,'15% shorter cooking'],['heat','Temperature controls',350,'4 extra seconds before burning'],['fry','High-efficiency fryer',300,'20% shorter frying'],['room','Dining room improvements',400,'10 extra seconds of patience']];
+export function cookingTime(s,k){return cookTimes[k]*(['egg','bacon','pancake','patty'].includes(k)&&s.upgrades.grill ? .85 : k==='fries'&&s.upgrades.fry ? .8 : 1);}
+export function shiftProfit(s){const costs=Math.min(s.revenue,Math.ceil(s.revenue/4)+s.waste*2);return {costs,profit:s.revenue-costs};}
+export function purchase(p,id){const u=upgrades.find(x=>x[0]===id);if(!u||p.upgrades[id]||p.cash<u[2])return null;return {...p,cash:p.cash-u[2],upgrades:{...p.upgrades,[id]:true}};}
