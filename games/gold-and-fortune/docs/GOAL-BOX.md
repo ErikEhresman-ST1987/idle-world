@@ -1,4 +1,9 @@
 # Gold & Fortune — Goal Box
+
+Current approved direction: 1852 fictional California frontier, open-ended prospecting adventure. Decisions, exploration and purposeful expeditions drive play; wealth and property support adventure. Simulated time, bounded timed activities, provisions and energy; no mandatory idle waits or prestige. Four victory paths as defined in [current design](../prospecting-trail-design.md). Mobile-first offline local ownership; preserve sibling games. Mature experience test: meaningful activity for five minutes or an hour. PT04 testing underway; see [continuity](../PROJECT-CONTINUITY.md).
+
+## Historical original goal (superseded where conflicting)
+# Gold & Fortune — Goal Box
 Approved direction 2026-12-08; starting values and content are provisional playtest choices.
 ## Intended experience and purpose
 A private single-player semi-idle American frontier adventure and enterprise game, circa 1880, companion to Space Enterprise. Begin as a modest prospector; build wealth through personal decisions, discovery, work, commerce and ownership. Personal adventure remains worthwhile even at mature enterprise scale.
