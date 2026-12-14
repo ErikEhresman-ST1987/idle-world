@@ -1,4 +1,7 @@
 # Gold & Fortune — Project Foundation
+
+## Current foundation override — PT04
+The 1852 prospecting pivot supersedes original no-energy and passive-production assumptions. Simulated hours drive travel and partnership income; provisions/energy constrain wilderness activity. State definitions remain in state.js, no separate content module required. Finite deposits and expedition maps extend existing validated local saves. See [current continuity](../PROJECT-CONTINUITY.md) for actual implementation and verification status. Group changes only where technically useful; preserve historical foundation below.
 Approved, 2026-12-08. Goal: [Goal Box](GOAL-BOX.md).
 ## Direction and environment
 Existing idle-world repository, default branch main, static browser HTML/CSS/JS; existing root launcher lists Space Enterprise, which has its own manifest and entry page. New game under games/gold-and-fortune/. No new dependency initially. Mobile Safari iPhone/iPad, portrait-first, responsive. Offline selected because personal play and independent passive accrual benefit; verify actual offline behavior. Do not assume existing installed Space Enterprise PWA is a shared launcher PWA.
