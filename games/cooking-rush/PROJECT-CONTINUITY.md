@@ -65,3 +65,6 @@ CR05a accepted by operator. CR06 approved and implemented: $1500 restaurant, thr
 
 ## CR06a — tips and performance bonus
 CR06 accepted by operator. Approved $2 tip at >=75% patience, $1 at >=50%, otherwise zero; $15 for existing three-star rating. Tips and bonus exempt from expenses; separate receipt lines and tip toast. Boundary, profit, syntax and serving path checks passed. Live playtest pending.
+
+## CR07 — Mexican Cantina
+CR06a tips confirmed by operator; three-star bonus live confirmation pending. Approved $2500 cantina implemented with four recipes, four grill slots, two warmers, rice/beans, three plates, four-portion stock, folded/grilled quesadillas, shared tips and bonuses. 180s shift, 60s patience, 16s hold; upgrades $650/$700/$800. Isolated recipe, stock, tip, purchase and syntax tests passed. Browser deployment and device regression pending.
