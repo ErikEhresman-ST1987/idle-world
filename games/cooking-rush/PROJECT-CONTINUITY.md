@@ -71,3 +71,6 @@ CR06a tips confirmed by operator; three-star bonus live confirmation pending. Ap
 
 ## CR07a — Wok usability
 Operator reported unclear disabled ingredients. Added optional order assignment to empty selected wok, recipe progress, exact next ingredient highlights, countdown and differentiated ingredient/plate SVGs. Existing sequence/timing/economy unchanged. Assignment and sequence guard tests and bundle syntax passed; live device test pending.
+
+## CR07b — Wok clarity and balance
+Operator reported one meal per shift. Approved distinct SVG ingredients, stations and plates, auto free-wok assignment, tap ready wok to collect, prominent next ingredient. Wok timing 2s steps, 75s patience, 24s hold, 4s sides, 15s arrivals; upgrades 1s/85s/28s. Isolated timing, assignment, rice, collection, serving and syntax tests passed. Cantina arrival interval retained at 12s. Live playtest pending.
