@@ -104,3 +104,5 @@ CR09d operator visual acceptance: 2026-12-15, iPad screenshot confirms pizzeria 
 
 ## CR09e — Dim Sum environment
 Approved after pizzeria acceptance. Added native SVG courtyard lattice window, lanterns, jade signage, ceramic tea ware and bamboo shelf, wood counters, differentiated station housings and recessed serving areas. Existing runtime, food art and IDs retained. Source checks passed; deployment, rendered appearance and regression pending.
+
+CR09e operator visual acceptance: 2026-12-15, iPad screenshot shows updated Dim Sum environment, four orders served and $67 revenue; operator: 'Looks great!' Full independent regression pending. Next CR09f Mexican Cantina.
