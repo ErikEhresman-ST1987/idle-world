@@ -120,3 +120,8 @@ CR10a approved: restore three-component meal assembly, chicken/beef cooked direc
 CR10a operator playtest accepted. CR10b approved visual-only tortilla distinction: golden small vs pale large SVG, brown/blue labels on ingredient controls and recipe tickets, matching plate accents. SVG checks passed; gameplay core unchanged. Deployment and device verification pending.
 
 CR10b accepted by operator: Mexican balance and visuals excellent. CR11 plan approved: a pizzeria frequency balance, b restaurant exterior illustrations, c optional difficulty. CR11a changes only pizza arrival interval from 12 to 10.5 seconds (+14.3% frequency). Simulation passed: 18 possible arrivals vs 15, unchanged patience and bake. Device playtest pending before CR11b.
+
+CR11a operator playtest accepted: pizzeria Normal order speed perfect. All four restaurants' existing balance is now the Normal baseline.
+
+## CR11b — Restaurant selection screen
+Approved 2026-12-15. Shared funds, four consistent restaurant cards with native SVG storefronts, retained meal art and existing shift controls, equipment sections collapsed by default and visible only for owned restaurants, responsive two-column/one-column layout, action rows ready for optional difficulty selectors. Gameplay bundle, save schema, order timing, profits and purchase logic untouched. Static verification: all original IDs retained exactly once, five game/result sections byte-equivalent under DOM parsing, four valid exterior SVGs, service worker syntax valid. Browser/device verification pending (local Chromium executable unavailable). Next CR11c: optional difficulty after CR11b operator acceptance.
