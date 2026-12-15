@@ -6,5 +6,6 @@ menu.push({name:'Burger + vanilla shake',burger:'burger',fries:false,drink:false
 Object.assign(cookTimes,{egg:5,bacon:7,pancake:4,toast:5,vanilla:4,chocolate:4});
 export const upgrades=[['grill','Improved griddle',250,'15% shorter cooking'],['heat','Temperature controls',350,'4 extra seconds before burning'],['fry','High-efficiency fryer',300,'20% shorter frying'],['room','Dining room improvements',400,'10 extra seconds of patience']];
 export function cookingTime(s,k){return cookTimes[k]*(['egg','bacon','pancake','patty'].includes(k)&&s.upgrades.grill ? .85 : k==='fries'&&s.upgrades.fry ? .8 : 1);}
-export function shiftProfit(s){const costs=Math.min(s.revenue,Math.ceil(s.revenue/4)+s.waste*2);return {costs,profit:s.revenue-costs};}
+function receiptRating(s){return s.served>0&&s.lost===0&&s.waste===0?['Perfect Service!',3]:s.served>=10&&s.lost<=2?['Excellent Service!',3]:s.served>=5?['Good Service!',2]:['Shift Complete',1];}
+export function shiftProfit(s){const costs=Math.min(s.revenue,Math.ceil(s.revenue/4)+s.waste*2),tips=s.tips||0,bonus=receiptRating(s)[1]===3?15:0;return {costs,tips,bonus,profit:s.revenue-costs+tips+bonus};}
 export function purchase(p,id){const u=upgrades.find(x=>x[0]===id);if(!u||p.upgrades[id]||p.cash<u[2])return null;return {...p,cash:p.cash-u[2],upgrades:{...p.upgrades,[id]:true}};}
