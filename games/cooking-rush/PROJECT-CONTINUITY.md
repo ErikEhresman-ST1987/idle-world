@@ -89,3 +89,5 @@ Operator approved overhaul after CR08a screenshots: food good, interfaces not re
 
 ## CR09b — Breakfast diner environment
 CR09a approved. Breakfast-only illustrated wall/window, shelf, signage, chrome griddle/toaster, coffee machine and red-trim counter. Existing JS bundle and action bindings retained. CSS scoped to breakfast. Source checks only; live rendering, device and gameplay regression pending. Next operator visual acceptance before lunch.
+
+CR09b operator visual acceptance: 2026-12-15, iPad screenshot shows updated breakfast environment and two orders served; operator: 'Excellent job! This was good'. Next CR09c lunch environment. Full regression not independently verified.
