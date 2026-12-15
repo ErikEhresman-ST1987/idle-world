@@ -83,3 +83,6 @@ Replaces unsuccessful sequential wok gameplay. Four dedicated stations, batches 
 
 ## CR08a — Green tea and graphics
 CR08 accepted by operator. Added fifth station, 5s brew, three cups, six stock, +$3, tea on every third generated order. Basket supports three foods plus tea. Existing food timing and combinations retained. Detailed bamboo, metal equipment, jade teapot SVG and cooking motion. Five-station, tea sale, four-item basket and syntax tests passed; live verification pending.
+
+## CR09a — Restaurant environment architecture
+Operator approved overhaul after CR08a screenshots: food good, interfaces not restaurant environments. Module Library graphics protocols reviewed. Architecture and protected gameplay, sequence and verification recorded in docs/CR09-RESTAURANT-ENVIRONMENTS.md. No runtime changes. Next CR09b breakfast environment, operator visual acceptance before expansion.
