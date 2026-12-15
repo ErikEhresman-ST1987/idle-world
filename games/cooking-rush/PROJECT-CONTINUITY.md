@@ -114,3 +114,5 @@ CR09f operator visual acceptance 2026-12-15; food art requested. CR09g approved:
 
 ## CR10 simplified Cantina
 Operator approved simplification after tortilla collection issue (cause unverified). Four dedicated meal stations, collect to plate, optional limeade $3, no ingredient stock. Existing ownership, upgrades, prices, shift and tips retained. Core smoke test passed. Future restaurants: speed and multitasking, no complex sequencing or inventory. Browser/deployment pending.
+
+CR10a approved: restore three-component meal assembly, chicken/beef cooked directly to selected plate, unlimited bases/grouped toppings, separate quesadilla grill, limeade retained. Core tests for all four recipes passed; browser and deployment pending.
