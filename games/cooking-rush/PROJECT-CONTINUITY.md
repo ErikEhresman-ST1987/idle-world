@@ -59,3 +59,6 @@ CR04c accepted by operator 2026-12-14. CR05 approved and implemented: $750 purch
 
 ## CR05a
 CR05 live confirmed on iPad; recipe visibility lacking. Added ingredient lists derived from recipe masks on tickets and plates, SVG topping icons, larger controls and distinct oven states. No engine/economy changes. Syntax passed; live device testing pending.
+
+## CR06 — Chinese Wok Kitchen
+CR05a accepted by operator. CR06 approved and implemented: $1500 restaurant, three woks, four sequential recipes, rice/noodle stock, three plates, shared funds, independent upgrades $450/$500/$600. 180s shift, 12s arrivals, 55s patience, 3s ingredient steps, 14s hold, 6s side prep. Invalid recipe prefixes disabled. Four recipe paths and purchase checks passed isolated tests; browser, deployment, persistence and full regression pending. Next operator playtest.
