@@ -56,3 +56,6 @@ Dedicated vanilla/chocolate mixer slots retain two-slot capacity and original ti
 
 ## CR05 — Italian Pizzeria
 CR04c accepted by operator 2026-12-14. CR05 approved and implemented: $750 purchase, shared schema2 balance with optional validated pizzeria fields, separate oven/heat/room upgrades, four pizzas, three prep plates and ovens, 180s shifts, 12s arrivals, 45s patience, 10s bake and 12s hold. Sauce and mozzarella required on all pizzas; toppings exact, slice before serve. Native SVG pizzas, brick oven CSS, shared receipt and dashboard. Beverage station deferred; no drinks in pizza orders. All four recipe paths and purchase guards passed isolated tests; browser, deployment, offline, full diner regression and balancing pending. Next operator playtest before expansion.
+
+## CR05a
+CR05 live confirmed on iPad; recipe visibility lacking. Added ingredient lists derived from recipe masks on tickets and plates, SVG topping icons, larger controls and distinct oven states. No engine/economy changes. Syntax passed; live device testing pending.
