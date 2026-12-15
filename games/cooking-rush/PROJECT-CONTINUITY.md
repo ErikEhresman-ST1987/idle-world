@@ -109,3 +109,5 @@ CR09e operator visual acceptance: 2026-12-15, iPad screenshot shows updated Dim 
 
 ## CR09f — Mexican Cantina environment
 Approved after Dim Sum acceptance. Added native SVG arched courtyard window, flowering pots, Talavera-inspired tile pattern, cantina signage, clay pots, peppers and utensils; rustic counters, grill, warmers, ceramic ingredient wells. Existing runtime and IDs retained. Source checks passed; deployment, rendered appearance and regression pending. Final CR09 visual acceptance pending.
+
+CR09f operator visual acceptance 2026-12-15; food art requested. CR09g approved: distinct native SVG ingredient shapes, tacos, burrito, quesadilla stages and layered nachos. Runtime art and render cache key only changed. Deployment, syntax/runtime and visual regression not independently verified.
