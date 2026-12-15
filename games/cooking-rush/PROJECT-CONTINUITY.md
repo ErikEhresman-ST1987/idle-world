@@ -68,3 +68,6 @@ CR06 accepted by operator. Approved $2 tip at >=75% patience, $1 at >=50%, other
 
 ## CR07 — Mexican Cantina
 CR06a tips confirmed by operator; three-star bonus live confirmation pending. Approved $2500 cantina implemented with four recipes, four grill slots, two warmers, rice/beans, three plates, four-portion stock, folded/grilled quesadillas, shared tips and bonuses. 180s shift, 60s patience, 16s hold; upgrades $650/$700/$800. Isolated recipe, stock, tip, purchase and syntax tests passed. Browser deployment and device regression pending.
+
+## CR07a — Wok usability
+Operator reported unclear disabled ingredients. Added optional order assignment to empty selected wok, recipe progress, exact next ingredient highlights, countdown and differentiated ingredient/plate SVGs. Existing sequence/timing/economy unchanged. Assignment and sequence guard tests and bundle syntax passed; live device test pending.
