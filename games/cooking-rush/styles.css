@@ -137,3 +137,6 @@ body.lunch-active main>header,body.lunch-active #saveStatus{display:none}body.lu
 
 /* CR10 simplified meal stations */
 #mexGame #mexGrill{grid-template-columns:repeat(2,minmax(0,1fr))}#mexGame #mexGrill button{min-height:125px;font-size:1rem}#mexGame #mexGrill .pz-art{height:68px}#mexGame #mexPlates button{min-height:115px}#mexGame #mexActions button{min-height:80px}#mexGame #mexActions button:first-child{background:#d9e8b8;color:#34563d}#mexGame .pz-detail{font-size:.9rem}#mexGame .pz-label{font-weight:700}#mexGame .pz-art svg{min-width:0}#mexGame #mexGrill button[data-state=ready]{color:#23482d}
+
+/* CR10a balanced assembly */
+#mexGame #mexGrill{grid-template-columns:repeat(3,minmax(0,1fr))}#mexGame #mexIngredients{grid-template-columns:repeat(3,minmax(0,1fr))}#mexGame #mexIngredients button{min-height:90px}#mexGame #mexGrill button{min-height:105px}#mexGame #mexGrill .pz-art{height:50px}#mexGame .pz-detail{overflow-wrap:anywhere}
