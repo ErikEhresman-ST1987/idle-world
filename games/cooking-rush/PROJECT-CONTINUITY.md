@@ -99,3 +99,5 @@ CR09c operator visual acceptance: 2026-12-15, iPad screenshot confirms lunch env
 
 ## CR09d — Italian Pizzeria environment
 Approved after lunch acceptance. Added native SVG Italian streetscape, sign, olive oil/herb/utensil shelf, wood prep surfaces, ingredient wells and arched brick oven styling with baking glow. Existing runtime and IDs retained. Source checks passed; deployment, rendering, device and regression tests pending.
+
+CR09d operator visual acceptance: 2026-12-15, iPad screenshot confirms pizzeria environment rendered; operator: 'Also much better. The pizzeria is looking great now.' Full gameplay regression not independently verified. Next CR09e Dim Sum Kitchen.
