@@ -143,3 +143,32 @@ body.lunch-active main>header,body.lunch-active #saveStatus{display:none}body.lu
 
 /* CR10b tortilla recognition */
 #mexGame .mex-base-tag,#mexGame [data-mex=add][data-tortilla=large] .pz-label,#mexGame [data-mex=add][data-tortilla=standard] .pz-label{display:inline-block;padding:3px 5px;border-radius:4px;font-weight:800;line-height:1.2;color:#fff;font-size:.86rem;text-transform:uppercase}#mexGame .mex-base-tag.large,#mexGame [data-mex=add][data-tortilla=large] .pz-label{background:#286b83}#mexGame .mex-base-tag.standard,#mexGame [data-mex=add][data-tortilla=standard] .pz-label{background:#92602e}#mexGame [data-mex=add][data-tortilla=large]{border:2px solid #286b83}#mexGame [data-mex=add][data-tortilla=standard]{border:2px solid #92602e}#mexGame [data-mex=plate][data-tortilla=large]{box-shadow:inset 0 -5px #286b83}#mexGame [data-mex=plate][data-tortilla=standard]{box-shadow:inset 0 -5px #92602e}
+
+/* CR11b — restaurant dashboard only */
+#intro .dashboard-funds{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#e9e0cd;border:1px solid #b5a28a;border-radius:12px;padding:12px 16px;margin-bottom:18px}
+#intro .dashboard-funds h2{font-size:1rem}
+#intro .dashboard-funds p{margin:4px 0 0;color:#62564a;font-size:.86rem}
+#intro #balance{font-size:clamp(1.5rem,5vw,2.1rem);color:#326747;white-space:nowrap}
+#intro .restaurants-title{font-size:1.3rem;margin:0 0 10px}
+#intro .restaurant-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#intro .restaurant-card{background:#fff9ed;border:1px solid #b5a28a;border-radius:12px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:10px}
+#intro .restaurant-exterior{width:100%;aspect-ratio:320/115;border-radius:8px;overflow:hidden;background:#b9d9d8}
+#intro .restaurant-exterior svg{width:100%;height:100%;display:block}
+#intro .restaurant-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}
+#intro .restaurant-heading h2{font-size:1.15rem}
+#intro .ownership{margin:0;color:#62564a;font-size:.82rem;font-weight:600}
+#intro .restaurant-shifts{display:grid;gap:8px}
+#intro .restaurant-shift{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:8px;background:#eee4d2;border-radius:8px}
+#intro .restaurant-food{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-width:0}
+#intro .restaurant-food svg{display:block;width:100%;max-height:68px}
+#intro #breakfastArt svg,#intro #lunchArt svg{width:50%;max-height:36px}
+#intro .shift-info h3{font-size:1rem;margin:0}
+#intro .shift-info p{font-size:.85rem;margin:3px 0 6px;color:#62564a}
+#intro .shift-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#intro .shift-actions button{margin:0;flex:1 1 120px;padding:8px;min-width:0}
+#intro .restaurant-upgrades{border-top:1px solid #d4c5b1;padding-top:4px}
+#intro .restaurant-upgrades summary,#intro .dashboard-help summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 4px;font-weight:650;color:#74302c}
+#intro .restaurant-upgrades .upgrade-grid{margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+#intro #businessNotice:empty,#intro #startupStatus:empty{display:none}
+#intro .dashboard-help{margin-top:10px}
+@media(max-width:650px){#intro .restaurant-grid{grid-template-columns:1fr}#intro .restaurant-card{padding:10px}#intro .restaurant-shift{grid-template-columns:76px minmax(0,1fr)}}
