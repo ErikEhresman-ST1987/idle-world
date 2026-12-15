@@ -94,3 +94,20 @@ body.lunch-active main>header,body.lunch-active #saveStatus{display:none}body.lu
 #pizzaGame .pizza-oven p{background:#68442e;color:#fff2d9;border:1px solid #c2976b}
 @media(min-width:650px){#pizzaGame .pizza-kitchen{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#pizzaGame #pizzaOvens .pz-oven{min-height:205px}#pizzaGame .pizza-oven{align-self:stretch}}
 @media(max-width:649px){#pizzaGame .pizza-wall svg{height:68px}#pizzaGame #pizzaOvens .pz-oven{min-height:130px;border-width:5px}#pizzaGame #pizzaOvens{gap:5px;padding:8px 3px}}
+
+/* CR09e: Dim Sum restaurant environment */
+#wokGame .dim-kitchen{background:linear-gradient(115deg,#b99a70,#79543b);border:3px solid #694632;padding:8px;gap:8px;box-shadow:0 5px 0 #533a2a;overflow:hidden}
+#wokGame .dim-wall{grid-column:1/-1;margin:-8px -8px 0;overflow:hidden}#wokGame .dim-wall svg{display:block;width:100%;height:clamp(70px,11vw,125px)}
+#wokGame .dim-kitchen article{min-width:0;background:repeating-linear-gradient(2deg,#e8cda3 0 22px,#d9b98a 23px,#e8cda3 25px 44px);border:2px solid #a47b50;border-bottom:12px solid #315d4c;border-radius:7px;box-shadow:inset 0 2px 0 #fff7}
+#wokGame .dim-kitchen h2{background:#315d4c;color:#fff0ce;padding:5px 8px;border-radius:4px}
+#wokGame .dim-kitchen #wokPans{background:linear-gradient(#cbd6cc,#82978b);border:2px solid #617a6c;padding:6px;border-radius:8px;box-shadow:inset 0 2px 0 #f4f5df}
+#wokGame .dim-kitchen #wokPans button{background:linear-gradient(#e9eee1,#b8c9bb);border:2px solid #728d7b;box-shadow:inset 0 2px 0 #fff8,0 2px 0 #64786b}
+#wokGame .dim-kitchen #wokPans button[data-i="0"],#wokGame .dim-kitchen #wokPans button[data-i="1"]{background:linear-gradient(#f5e3bd,#d5b27a);border-color:#a4804f}
+#wokGame .dim-kitchen #wokPans button[data-i="4"]{background:linear-gradient(#dbe9d8,#a6c4ad);border-color:#477d65}
+#wokGame .dim-kitchen #wokPans button[data-state=cooking]{background:#f3d1a0;border-color:#b98544}#wokGame .dim-kitchen #wokPans button[data-state=ready]{background:#c3e3bd;border-color:#43834e}#wokGame .dim-kitchen #wokPans button[data-state=burned]{background:#d6b4a1;border-color:#a56b50}
+#wokGame .dim-kitchen #wokIngredients{background:#9c744d;padding:6px;border-radius:8px;box-shadow:inset 0 2px 5px #60432e88}
+#wokGame .dim-kitchen #wokIngredients button{background:linear-gradient(#f8e9cb,#dec095);border:2px solid #b39160;box-shadow:inset 0 2px 0 #fff8,0 2px 0 #775439}
+#wokGame .dim-kitchen #wokPlates{background:#b68e60;padding:6px;border-radius:8px;box-shadow:inset 0 2px 5px #60432e66}
+#wokGame .dim-kitchen #wokPlates button{background:#f7e9cc;border:2px solid #b59a70}#wokGame .dim-kitchen #wokPlates button.selected{background:#e2efd9;border-color:#37774e}
+@media(min-width:850px){#wokGame .dim-kitchen{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#wokGame .dim-kitchen #wokPans button{min-height:165px}#wokGame .dim-kitchen #wokIngredients button{min-height:130px}#wokGame .dim-kitchen #wokPlates button{min-height:105px}}
+@media(max-width:649px){#wokGame .dim-wall svg{height:68px}#wokGame .dim-kitchen #wokPans,#wokGame .dim-kitchen #wokIngredients{grid-template-columns:repeat(2,minmax(0,1fr))}}
