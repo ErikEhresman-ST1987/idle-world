@@ -73,3 +73,24 @@ body.lunch-active main>header,body.lunch-active #saveStatus{display:none}body.lu
 #game[data-mode=lunch] #drinkButton{background:linear-gradient(90deg,#a23c32,#c65a49 12%,#f9eed9 13% 87%,#c65a49 88%,#a23c32);border-color:#873d32}
 @media(min-width:650px){#game[data-mode=lunch] .lunch-stations{grid-column:1;grid-row:2}#game[data-mode=lunch] .kitchen>.prep:not(.lunch-only){grid-column:2;grid-row:2/4;align-self:stretch}#game[data-mode=lunch] .kitchen>.lunch-only{grid-column:1;grid-row:3}#game[data-mode=lunch] .slot{min-height:110px}#game[data-mode=lunch] #extra .slot{min-height:115px}#game[data-mode=lunch] .ingredients .ingredient,#game[data-mode=lunch] .ingredients .clear{min-height:76px}#game[data-mode=lunch] .plate-choice{min-height:110px}}
 @media(max-width:649px){#game[data-mode=lunch] .lunch-wall svg{height:62px}#game[data-mode=lunch] .kitchen{gap:5px}#game[data-mode=lunch] .plate-choice{min-height:68px}}
+
+/* CR09d: rustic pizzeria, isolated to pizza service */
+#pizzaGame .pizza-kitchen{background:linear-gradient(115deg,#c9a77b,#8b6041);border:3px solid #79543a;padding:8px;gap:8px;box-shadow:0 5px 0 #65452e;overflow:hidden}
+#pizzaGame .pizza-wall{grid-column:1/-1;margin:-8px -8px 0;overflow:hidden}#pizzaGame .pizza-wall svg{display:block;width:100%;height:clamp(70px,11vw,125px)}
+#pizzaGame .pizza-prep{min-width:0;background:repeating-linear-gradient(2deg,#e8cda3 0 19px,#d9b98a 20px,#e8cda3 22px 38px);border:2px solid #a47b50;border-bottom:12px solid #805337;box-shadow:inset 0 2px 0 #fff7}
+#pizzaGame .pizza-prep h2{color:#4b5539;background:#f6e5c5;padding:5px 8px;border-radius:5px}
+#pizzaGame .plate-choice{background:#f4e9d2;border:3px solid transparent;box-shadow:inset 0 0 0 1px #b8a27d}#pizzaGame .plate-choice.selected{background:#e3ecd5;border-color:#47794c}
+#pizzaGame #pizzaToppings{background:#a37a52;padding:6px;border-radius:8px;box-shadow:inset 0 2px 5px #61432f66}
+#pizzaGame #pizzaToppings button{background:linear-gradient(#f7e9cd,#ddbd8d);border:2px solid #b29268;box-shadow:inset 0 2px 0 #fff8,0 2px 0 #76543a;border-radius:7px}
+#pizzaGame #pizzaToppings button .pz-art{background:radial-gradient(ellipse,#fff5df 0 55%,#bda784 58% 64%,transparent 67%);width:85%;border-radius:8px}
+#pizzaGame .pizza-oven{min-width:0;background:repeating-linear-gradient(0deg,transparent 0 23px,#d4ae8b 24px 27px),repeating-linear-gradient(90deg,#a45e43 0 53px,#c58d69 54px 57px,#a45e43 58px 110px);border:2px solid #805039;border-bottom:12px solid #70432e;box-shadow:inset 0 2px 0 #e3b58b}
+#pizzaGame .pizza-oven h2{background:#69432e;border:1px solid #d3a675;color:#fff0d3}
+#pizzaGame #pizzaOvens{gap:7px;padding:12px 3px 8px;background:linear-gradient(#b97b55,#8c4e35);border:2px solid #d2a37a;border-radius:8px}
+#pizzaGame #pizzaOvens .pz-oven{position:relative;border:7px solid #d3a47c;border-radius:48% 48% 7px 7px / 32% 32% 7px 7px;background:radial-gradient(ellipse at 50% 95%,#65412c,#34251e 60%,#241b17);box-shadow:0 0 0 2px #794a33,inset 0 7px 12px #1d1411;color:#fff0d9;padding:8px 3px;overflow:hidden}
+#pizzaGame #pizzaOvens .pz-oven:after{content:'';position:absolute;bottom:4px;left:8%;right:8%;height:4px;background:#a88764;pointer-events:none}
+#pizzaGame #pizzaOvens .pz-oven[data-state=baking]{background:radial-gradient(ellipse at 50% 95%,#e5a34b,#a3542b 40%,#3a261b 80%);border-color:#e0ad76}
+#pizzaGame #pizzaOvens .pz-oven[data-state=ready]{border-color:#83b06c;background:radial-gradient(ellipse at bottom,#795139,#34291f 75%)}
+#pizzaGame #pizzaOvens .pz-oven[data-state=burned]{border-color:#d18a4c}
+#pizzaGame .pizza-oven p{background:#68442e;color:#fff2d9;border:1px solid #c2976b}
+@media(min-width:650px){#pizzaGame .pizza-kitchen{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}#pizzaGame #pizzaOvens .pz-oven{min-height:205px}#pizzaGame .pizza-oven{align-self:stretch}}
+@media(max-width:649px){#pizzaGame .pizza-wall svg{height:68px}#pizzaGame #pizzaOvens .pz-oven{min-height:130px;border-width:5px}#pizzaGame #pizzaOvens{gap:5px;padding:8px 3px}}
