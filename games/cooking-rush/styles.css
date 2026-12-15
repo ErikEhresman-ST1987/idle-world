@@ -111,3 +111,26 @@ body.lunch-active main>header,body.lunch-active #saveStatus{display:none}body.lu
 #wokGame .dim-kitchen #wokPlates button{background:#f7e9cc;border:2px solid #b59a70}#wokGame .dim-kitchen #wokPlates button.selected{background:#e2efd9;border-color:#37774e}
 @media(min-width:850px){#wokGame .dim-kitchen{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}#wokGame .dim-kitchen #wokPans button{min-height:165px}#wokGame .dim-kitchen #wokIngredients button{min-height:130px}#wokGame .dim-kitchen #wokPlates button{min-height:105px}}
 @media(max-width:649px){#wokGame .dim-wall svg{height:68px}#wokGame .dim-kitchen #wokPans,#wokGame .dim-kitchen #wokIngredients{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* CR09f: Mexican Cantina environment */
+#mexGame .mex-kitchen{background:linear-gradient(115deg,#d8ae78,#a06b45);border:3px solid #805137;padding:8px;gap:8px;box-shadow:0 5px 0 #69432e;overflow:hidden}
+#mexGame .mex-wall{grid-column:1/-1;margin:-8px -8px 0;overflow:hidden}#mexGame .mex-wall svg{display:block;width:100%;height:clamp(70px,11vw,125px)}
+#mexGame .mex-kitchen article{background:repeating-linear-gradient(2deg,#eed2a2 0 22px,#dcb986 23px,#eed2a2 25px 44px);border:2px solid #a67b50;border-bottom:12px solid #a84e34;border-radius:7px;box-shadow:inset 0 2px 0 #fff7}
+#mexGame .mex-kitchen h2{background:#286b83;color:#fff2d5;padding:5px 8px;border-radius:4px;font-size:1rem}
+#mexGame #mexGrill{background:#303a35;border:5px solid #9baaa0;padding:4px;border-radius:8px;box-shadow:inset 0 0 8px #17221d}
+#mexGame #mexGrill button{background:repeating-linear-gradient(0deg,#35433a 0 4px,#46564b 5px 6px);border:1px solid #83968a;color:#fff3dc;border-radius:5px;box-shadow:inset 0 0 5px #1b2821}
+#mexGame #mexWarm,#mexGame #mexSides{background:linear-gradient(#dce4d9,#8b9e91);padding:5px;border:2px solid #738779;border-radius:7px}
+#mexGame #mexWarm button{background:linear-gradient(#dce5da,#9aafa0);border:2px solid #6d8576;box-shadow:inset 0 2px 0 #fff8}
+#mexGame #mexSides button{background:linear-gradient(#f6e6c4,#d6b382);border:2px solid #a18156}
+#mexGame #mexKinds button,#mexGame #mexWrap button{background:linear-gradient(#fff1d1,#dfbf8b);border:2px solid #aa895d}
+#mexGame #mexIngredients{background:#a77b50;padding:6px;border-radius:8px;box-shadow:inset 0 2px 5px #60432e88}
+#mexGame #mexIngredients button{background:linear-gradient(#fff0cf,#e0bf8e);border:2px solid #b18c59;border-radius:7px;box-shadow:0 2px 0 #795436}
+#mexGame #mexIngredients .pz-art{background:radial-gradient(ellipse,#fff4d9 0 54%,#397e9b 56% 62%,#e2b348 64% 68%,transparent 70%);border-radius:6px}
+#mexGame #mexPlates button{background:#f7e9cc;border:2px solid #b59a70;border-radius:8px}
+#mexGame #mexPlates button.selected,#mexGame #mexKinds button.selected,#mexGame #mexWrap button.selected{background:#dcebd1;border-color:#277c72}
+#mexGame #mexGrill button[data-state=cooking],#mexGame #mexWarm button[data-state=cooking],#mexGame #mexSides button[data-state=cooking]{background:#e8b77e;color:#392e24;border-color:#b98544}
+#mexGame #mexGrill button[data-state=ready],#mexGame #mexWarm button[data-state=ready],#mexGame #mexSides button[data-state=ready]{background:#c3e3bd;color:#23482d;border-color:#43834e}
+#mexGame #mexGrill button[data-state=burned],#mexGame #mexWarm button[data-state=burned],#mexGame #mexSides button[data-state=burned]{background:#b78d77;color:#392e24;border-color:#a56b50}
+#mexGame .mex-kitchen p{background:#f7e7c6;padding:7px;border-radius:5px;color:#62452f}
+@media(min-width:850px){#mexGame .mex-kitchen{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#mexGame #mexGrill button,#mexGame #mexIngredients button{min-height:76px}#mexGame #mexPlates button{min-height:105px}}
+@media(max-width:649px){#mexGame .mex-wall svg{height:68px}}
