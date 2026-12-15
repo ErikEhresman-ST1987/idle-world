@@ -74,3 +74,6 @@ Operator reported unclear disabled ingredients. Added optional order assignment 
 
 ## CR07b — Wok clarity and balance
 Operator reported one meal per shift. Approved distinct SVG ingredients, stations and plates, auto free-wok assignment, tap ready wok to collect, prominent next ingredient. Wok timing 2s steps, 75s patience, 24s hold, 4s sides, 15s arrivals; upgrades 1s/85s/28s. Isolated timing, assignment, rice, collection, serving and syntax tests passed. Cantina arrival interval retained at 12s. Live playtest pending.
+
+## CR07c — Wok workflow redesign
+Operator reported tiny menus, unclear meal identity and side rice. Approved large meal names, recipe color matching, wok number on ticket, large selected-wok next action, explicit side rice and plate completion, contextual actions, larger responsive controls. Ingredient selection and timing retained. Syntax, identity and rice gate tests passed. Browser/device verification pending.
