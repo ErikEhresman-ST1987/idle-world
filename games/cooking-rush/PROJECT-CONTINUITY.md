@@ -77,3 +77,6 @@ Operator reported one meal per shift. Approved distinct SVG ingredients, station
 
 ## CR07c — Wok workflow redesign
 Operator reported tiny menus, unclear meal identity and side rice. Approved large meal names, recipe color matching, wok number on ticket, large selected-wok next action, explicit side rice and plate completion, contextual actions, larger responsive controls. Ingredient selection and timing retained. Syntax, identity and rice gate tests passed. Browser/device verification pending.
+
+## CR08 — Dim Sum Kitchen
+Replaces unsuccessful sequential wok gameplay. Four dedicated stations, batches of three, 6/8/5/4s, counter capacity six per item, three baskets, four combinations, exact matching, $14/$18, tips and bonuses retained. Existing wok ownership and upgrade keys retained; speed -1s, hold +10s, patience +10s. Batch, stock, matching, revenue and syntax tests passed. Browser playtest pending.
