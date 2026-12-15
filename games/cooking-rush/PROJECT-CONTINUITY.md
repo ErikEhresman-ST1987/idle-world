@@ -80,3 +80,6 @@ Operator reported tiny menus, unclear meal identity and side rice. Approved larg
 
 ## CR08 — Dim Sum Kitchen
 Replaces unsuccessful sequential wok gameplay. Four dedicated stations, batches of three, 6/8/5/4s, counter capacity six per item, three baskets, four combinations, exact matching, $14/$18, tips and bonuses retained. Existing wok ownership and upgrade keys retained; speed -1s, hold +10s, patience +10s. Batch, stock, matching, revenue and syntax tests passed. Browser playtest pending.
+
+## CR08a — Green tea and graphics
+CR08 accepted by operator. Added fifth station, 5s brew, three cups, six stock, +$3, tea on every third generated order. Basket supports three foods plus tea. Existing food timing and combinations retained. Detailed bamboo, metal equipment, jade teapot SVG and cooking motion. Five-station, tea sale, four-item basket and syntax tests passed; live verification pending.
