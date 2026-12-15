@@ -86,3 +86,6 @@ CR08 accepted by operator. Added fifth station, 5s brew, three cups, six stock, 
 
 ## CR09a — Restaurant environment architecture
 Operator approved overhaul after CR08a screenshots: food good, interfaces not restaurant environments. Module Library graphics protocols reviewed. Architecture and protected gameplay, sequence and verification recorded in docs/CR09-RESTAURANT-ENVIRONMENTS.md. No runtime changes. Next CR09b breakfast environment, operator visual acceptance before expansion.
+
+## CR09b — Breakfast diner environment
+CR09a approved. Breakfast-only illustrated wall/window, shelf, signage, chrome griddle/toaster, coffee machine and red-trim counter. Existing JS bundle and action bindings retained. CSS scoped to breakfast. Source checks only; live rendering, device and gameplay regression pending. Next operator visual acceptance before lunch.
