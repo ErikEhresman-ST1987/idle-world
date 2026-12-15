@@ -96,3 +96,6 @@ CR09b operator visual acceptance: 2026-12-15, iPad screenshot shows updated brea
 Approved after breakfast visual acceptance. Lunch-only wall/signage, chrome griddle, fryer basket mesh, shake mixer housing, cola dispenser styling and red-trim prep counter. Tablet two-column layout retained and expanded; phone reflows. Existing runtime bundle and action attributes unchanged. Source checks passed; actual render, deployment, device and regression tests pending.
 
 CR09c operator visual acceptance: 2026-12-15, iPad screenshot confirms lunch environment rendered; operator: 'Great job. This is looking much better.' Full gameplay regression not independently verified. Next CR09d Italian Pizzeria.
+
+## CR09d — Italian Pizzeria environment
+Approved after lunch acceptance. Added native SVG Italian streetscape, sign, olive oil/herb/utensil shelf, wood prep surfaces, ingredient wells and arched brick oven styling with baking glow. Existing runtime and IDs retained. Source checks passed; deployment, rendering, device and regression tests pending.
