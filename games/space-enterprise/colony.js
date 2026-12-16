@@ -1,6 +1,6 @@
-import {districts,facilities,SCALE} from './definitions.js?v=T02';
+import {districts,facilities,SCALE} from './definitions.js?v=T03';
 export function fresh(now=Date.now()){
- return {gameId:"colonial-tycoon",schema:2,world:"lunar",credits:"3000000000",carry:"0",last:now,pop:12000,growthCarry:0,simMs:0,capacity:{residential:4,industrial:4,utilities:4},slots:[{type:"hab",slot:0},{type:"solar",slot:0},{type:"water",slot:1},{type:"mine",slot:0}],location:"lunar",mission:null,pending:null,serial:0,completed:0,contacts:{lunar:0,orbit:0,mine:0},discoveries:[],signalVisited:false};
+ return {gameId:"colonial-tycoon",schema:3,world:"lunar",credits:"3000000000",carry:"0",last:now,pop:12000,growthCarry:0,simMs:0,capacity:{residential:4,industrial:4,utilities:4},slots:[{type:"hab",slot:0},{type:"solar",slot:0},{type:"water",slot:1},{type:"mine",slot:0}],location:"lunar",mission:null,pending:null,serial:0,completed:0,contacts:{lunar:0,orbit:0,mine:0},discoveries:[],signalVisited:false,upgrades:[]};
 }
 export function construct(s,type){
  if(s.location!=="lunar"||s.pending||!Object.hasOwn(facilities,type))return null;

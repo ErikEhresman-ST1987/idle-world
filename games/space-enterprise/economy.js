@@ -1,11 +1,11 @@
-import {facilities,HOUR,MINUTE,OFFLINE_CAP} from './definitions.js?v=T02';
+import {facilities,HOUR,MINUTE,OFFLINE_CAP} from './definitions.js?v=T03';
 export function derive(s){
  const a=s.slots.map(x=>facilities[x.type]),sum=k=>a.reduce((n,f)=>n+(f[k]||0),0);
  const housing=sum("housing"),population=s.pop/1000,jobs=sum("jobs"),power=sum("supplyPower"),water=sum("supplyWater"),pd=sum("power")+population*.15,wd=sum("water")+population*.1;
  const utility=Math.min(1,power/Math.max(1,pd),water/Math.max(1,wd)),labor=Math.min(1,population/Math.max(1,jobs)),factor=utility*labor;
- const ore=sum("ore")*factor,refined=Math.min(ore,sum("oreUse")*factor),raw=ore-refined;
- const revenue=raw*5+refined*13+population*2,expenses=a.length*3+ore*2+refined*2,net=revenue-expenses;
- return {housing,population,jobs,power,water,pd,wd,utility,labor,ore,refined,revenue,expenses,net,recovery:BigInt(s.credits)===0n&&net<0};
+ const ore=sum("ore")*factor,refined=Math.min(ore,sum("oreUse")*factor),raw=ore-refined,components=Math.min(refined,sum("refinedUse")*factor),exportRefined=refined-components;
+ const revenue=raw*5+exportRefined*13+components*32+population*2,expenses=a.length*3+ore*2+refined*2+components*3,net=revenue-expenses;
+ return {housing,population,jobs,power,water,pd,wd,utility,labor,ore,refined,components,exportRefined,revenue,expenses,net,recovery:BigInt(s.credits)===0n&&net<0};
 }
 // Rates fixed over each simulated minute; population is applied at minute boundaries.
 // A carried numerator prevents losing growth or microcredits over partial steps.

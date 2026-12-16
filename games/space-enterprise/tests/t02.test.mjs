@@ -13,7 +13,7 @@ const start=fresh(now);
 ok(validate(start),"fresh valid");
 eq(derive(start).net,36,"starter economy");
 const clone=JSON.parse(JSON.stringify(start));
-delete clone.simMs;delete clone.growthCarry;delete clone.location;delete clone.mission;delete clone.pending;delete clone.serial;delete clone.completed;delete clone.contacts;delete clone.discoveries;delete clone.signalVisited;clone.schema=1;
+delete clone.upgrades;delete clone.simMs;delete clone.growthCarry;delete clone.location;delete clone.mission;delete clone.pending;delete clone.serial;delete clone.completed;delete clone.contacts;delete clone.discoveries;delete clone.signalVisited;clone.schema=1;
 const migrated=migrate(clone);eq(migrated,start,"migration retains T01 data");eq(migrate(migrated),migrated,"schema2 idempotent");
 let richer={...clone,credits:"123456789",carry:"-1234",pop:16821,slots:[...clone.slots,{type:"mine",slot:1}],capacity:{...clone.capacity,industrial:5}};
 const mv=migrate(richer);for(const k of ["credits","carry","pop","slots","capacity","last"])eq(mv[k],richer[k],"migration preserves "+k);

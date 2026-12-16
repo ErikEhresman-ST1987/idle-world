@@ -1,10 +1,10 @@
-import {districts,facilities,KEY,places,jobs,encounters,route,HOUR,SCALE} from './definitions.js?v=T02';
-import {fresh,construct,expand} from './colony.js?v=T02';
-import {derive,reconcile} from './economy.js?v=T02';
-import {read,write,migrate,validate} from './save.js?v=T02';
-import {scene,mapScene,destinationScene,encounterScene} from './scenes.js?v=T02';
-import {offers,accept,cancel,travelInfo,travel,resolve,deliver,discover} from './adventure.js?v=T02';
-import {setupOffline} from './offline-registration.js?v=T02';
+import {districts,facilities,KEY,places,jobs,encounters,route,HOUR,SCALE,upgrades,shipCapacity,eligible,quote} from './definitions.js?v=T03';
+import {fresh,construct,expand} from './colony.js?v=T03';
+import {derive,reconcile} from './economy.js?v=T03';
+import {read,write,migrate,validate} from './save.js?v=T03';
+import {scene,mapScene,destinationScene,encounterScene} from './scenes.js?v=T03';
+import {offers,accept,cancel,travelInfo,travel,resolve,deliver,discover,marketOffers,upgrade} from './adventure.js?v=T03';
+import {setupOffline} from './offline-registration.js?v=T03';
 const $=id=>document.getElementById(id);
 let s=fresh(),raw=null,blocked=false,view="colony",selected="overview",target="orbit",away=document.hidden,loaded=false;
 const number=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:1});
@@ -41,8 +41,8 @@ try{
  else{
   const old=JSON.parse(raw),v=migrate(old);
   const before=BigInt(v.credits),r=reconcile(v,Date.now());
-  if(writeNext(r.state,{preserve:old.schema===1})){
-   if(old.schema===1)status("Your existing Lunar colony has been preserved. A starter starship is ready.");
+  if(writeNext(r.state,{preserve:old.schema<3})){
+   if(old.schema<3)status("Your existing colony and adventure have been preserved. Enterprise opportunities are ready.");
    else if(r.elapsed>=60000||r.skipped)status("Offline: "+timeLabel(r.elapsed)+" · "+money(BigInt(s.credits)-before)+" earned"+(r.skipped?" · time capped or curtailed.":"."));
   }
  }
@@ -54,13 +54,13 @@ function panel(content,extra=""){return '<section class="panel '+extra+'">'+cont
 function summary(){
  const d=derive(s);
  $("summary").innerHTML='<div><small>Credits</small><strong>'+money(s.credits)+'</strong></div><div><small>Colony net / h</small><strong>'+(d.recovery?"Paused":(d.net>=0?"+":"")+number(d.net)+" cr")+'</strong></div><div class="location"><small>Ship location</small><strong>'+places[s.location].name+'</strong></div>';
- $("navigation").innerHTML=[["colony","Colony"],["travel","Travel"],["jobs","Jobs"],["log","Discoveries"]].map(([id,label])=>button(label,"view",id,!!s.pending,'aria-pressed="'+(view===id)+'"')).join("");
+ $("navigation").innerHTML=[["colony","Colony"],["travel","Travel"],["jobs","Jobs"],["log","Discoveries"],["enterprise","Enterprise"]].map(([id,label])=>button(label,"view",id,!!s.pending,'aria-pressed="'+(view===id)+'"')).join("");
 }
 function colony(){
  const d=derive(s),home=s.location==="lunar"&&!s.pending;
- const stats=[["Population",number(d.population)+" / "+d.housing],["Jobs",number(Math.min(d.population,d.jobs))+" / "+d.jobs],["Power",number(d.pd)+" / "+d.power],["Water",number(d.wd)+" / "+d.water],["Ore / h",number(d.ore)],["Refined / h",number(d.refined)],["Revenue / h",number(d.revenue)],["Expenses / h",number(d.expenses)]];
+ const stats=[["Population",number(d.population)+" / "+d.housing],["Jobs",number(Math.min(d.population,d.jobs))+" / "+d.jobs],["Power",number(d.pd)+" / "+d.power],["Water",number(d.wd)+" / "+d.water],["Ore / h",number(d.ore)],["Refined / h",number(d.exportRefined)],["Components / h",number(d.components)],["Revenue / h",number(d.revenue)],["Expenses / h",number(d.expenses)]];
  const tabs=[["overview","Overview"],...Object.entries(districts)].map(([k,v])=>button(v,"district",k,false,'aria-pressed="'+(selected===k)+'"')).join("");
- let build=selected==="overview"?'<p>Select a district to construct facilities. Your operations advance during jobs and exploration.</p>':Object.entries(facilities).filter(([,f])=>f.district===selected).map(([k,f])=>{const locked=f.unlock&&!s.discoveries.includes(f.unlock),full=s.slots.filter(x=>facilities[x.type].district===selected).length>=s.capacity[selected];return button(f.name+' · '+f.cost+' cr<small>'+(locked?"Discover solar technology to unlock":f.description)+'</small>',"construct",k,blocked||!home||locked||full||BigInt(s.credits)<BigInt(f.cost)*SCALE)}).join("")+button(s.capacity[selected]>=8?"Maximum district capacity":"Expand district · "+s.capacity[selected]*300+" cr","expand",selected,blocked||!home||s.capacity[selected]>=8||BigInt(s.credits)<BigInt(s.capacity[selected]*300)*SCALE)+'<p>Slots: '+s.slots.filter(x=>facilities[x.type].district===selected).length+' / '+s.capacity[selected]+'</p>';
+ let build=selected==="overview"?'<p>Select a district to construct facilities. Your operations advance during jobs and exploration.</p>':Object.entries(facilities).filter(([,f])=>f.district===selected).map(([k,f])=>{const locked=f.unlock&&!s.discoveries.includes(f.unlock),full=s.slots.filter(x=>facilities[x.type].district===selected).length>=s.capacity[selected];return button(f.name+' · '+f.cost+' cr<small>'+(locked?"Discover matching technology to unlock":f.description)+'</small>',"construct",k,blocked||!home||locked||full||BigInt(s.credits)<BigInt(f.cost)*SCALE)}).join("")+button(s.capacity[selected]>=8?"Maximum district capacity":"Expand district · "+s.capacity[selected]*300+" cr","expand",selected,blocked||!home||s.capacity[selected]>=8||BigInt(s.credits)<BigInt(s.capacity[selected]*300)*SCALE)+'<p>Slots: '+s.slots.filter(x=>facilities[x.type].district===selected).length+' / '+s.capacity[selected]+'</p>';
  const opportunity=s.mission?'<strong>Active assignment:</strong> '+jobs[s.mission.key].name+' · '+places[jobs[s.mission.key].to].name:'<strong>Ready for adventure</strong><p>Take a commercial assignment or investigate the outpost’s signal.</p>';
  return '<h2>Lunar Colony</h2><section id="stats">'+stats.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join("")+'</section><p id="detail">'+(d.recovery?"Conservation mode: operations paused until you earn funds.":(d.utility<1?"Utility shortage. ":"")+(d.labor<1?"Labor shortage. ":"")+(d.utility===1&&d.labor===1?"Operations balanced.":""))+'</p><div id="scene">'+scene(s,selected)+'</div><nav id="tabs" aria-label="Districts">'+tabs+'</nav>'+(!home?'<p class="muted">Remote overview. Return to the Lunar Colony to construct.</p>':'')+'<section id="build">'+build+'</section>'+panel(opportunity+'<div class="actions">'+button("View jobs","view","jobs",false,'class="primary"')+button("Open travel map","view","travel")+'</div>');
 }
@@ -78,8 +78,8 @@ function travelView(){
 }
 function missionPanel(){
  if(!s.mission)return "";
- const j=jobs[s.mission.key],arrived=s.mission.stage==="arrived";
- return panel('<h3>'+j.name+'</h3><p>'+places[j.from].name+' → '+places[j.to].name+'</p><p>Cargo: '+j.units+' · '+j.cargo+'</p><p class="reward">'+(j.reward+s.mission.bonus).toLocaleString()+' cr '+(arrived?"ready to collect":"contract reward")+'</p><div class="actions">'+(arrived?button("Deliver and collect","deliver",undefined,blocked,'class="primary"'):button("Navigate to destination","missionMap",j.to,false,'class="primary"')+button("Cancel assignment","cancel",undefined,blocked))+'</div>');
+ const j=jobs[s.mission.key],arrived=s.mission.stage==="arrived",q=quote(s,j);
+ return panel('<h3>'+j.name+'</h3><p>'+places[j.from].name+' → '+places[j.to].name+'</p><p>Cargo: '+j.units+' · '+j.cargo+'</p><p class="reward">'+(q.reward+s.mission.bonus).toLocaleString()+' cr '+(arrived?"ready to collect":j.trade?"locked sale value":"contract reward")+'</p><div class="actions">'+(arrived?button(j.trade?"Sell shipment and collect":"Deliver and collect","deliver",undefined,blocked,'class="primary"'):button("Navigate to destination","missionMap",j.to,false,'class="primary"')+button(j.trade?"Cancel and refund cargo":"Cancel assignment","cancel",undefined,blocked))+'</div>');
 }
 function jobsView(){
  if(s.location==="signal"){
@@ -87,19 +87,28 @@ function jobsView(){
  }
  const p=places[s.location],j=offers(s);
  const cards=j.map(([id,o])=>panel('<div class="meta"><span class="job-title">'+o.name+'</span><span class="reward">'+o.reward+' cr</span></div><p class="muted">'+o.kind+' · '+route(o.from,o.to).hours+' game hours · supplied cargo</p><p>'+o.units+' '+o.cargo+' → '+places[o.to].name+'</p>'+button("Accept assignment","accept",id,blocked,'class="primary"'),"job")).join("");
- return '<h2>'+p.name+' · Jobs</h2><div class="scene-frame">'+(s.location==="lunar"?scene(s,"overview"):destinationScene(s.location))+'</div>'+panel('<h3>'+p.contact+'</h3><p class="muted">'+p.role+' · '+s.contacts[s.location]+' deliveries received</p><p>'+p.description+'</p>'+(s.location==="mine"&&!s.signalVisited?'<p class="reward">Discovery lead: an old automated beacon is broadcasting nearby.</p>'+button("Find signal on map","missionMap","signal",!!s.mission):''))+missionPanel()+(!s.mission?'<h2>Available assignments</h2>'+cards:"");
+ return '<h2>'+p.name+' · Jobs</h2><div class="scene-frame">'+(s.location==="lunar"?scene(s,"overview"):destinationScene(s.location))+'</div>'+panel('<h3>'+p.contact+'</h3><p class="muted">'+p.role+' · '+s.contacts[s.location]+' deliveries received · '+(s.contacts[s.location]>=2?"Trusted partner":"New contact") +'</p><p>'+p.description+'</p>'+(s.location==="mine"&&!s.signalVisited?'<p class="reward">Discovery lead: an old automated beacon is broadcasting nearby.</p>'+button("Find signal on map","missionMap","signal",!!s.mission):''))+missionPanel()+(!s.mission?'<h2>Available assignments</h2>'+cards+specialPreview():"");
+}
+function specialPreview(){
+ const locked=Object.values(jobs).filter(j=>j.from===s.location&&j.contact&&!eligible(s,j)&&(!j.discovery||!s.discoveries.includes(j.discovery)));
+ if(!locked.length)return "";
+ return panel('<h3>Future opportunities</h3>'+locked.map(j=>'<p><strong>'+j.name+'</strong><br><small>'+[(s.contacts[j.from]<j.contact?j.contact+" deliveries received at this port":""),(j.upgrade&&!s.upgrades.includes(j.upgrade)?upgrades[j.upgrade].name:""),(j.facility&&!s.slots.some(x=>x.type===j.facility)?facilities[j.facility].name:"")].filter(Boolean).join(" · ")+'</small></p>').join("")+button("View enterprise","view","enterprise"));
+}
+function enterprise(){
+ const cards=marketOffers(s).map(([id,j])=>{const q=quote(s,j),can=eligible(s,j),afford=BigInt(s.credits)>=BigInt(q.cost)*SCALE;return panel('<h3>'+j.name+'</h3><p>'+places[j.from].name+' → '+places[j.to].name+'</p><p class="muted">'+q.demand+' at destination</p><p>Buy '+q.cost+' cr · Sell '+q.reward+' cr · <strong class="reward">Margin '+(q.reward-q.cost)+' cr</strong></p><p class="muted">'+route(j.from,j.to).hours+' game hours · '+(!can?"Expanded hold required":!afford?"Not enough credits":"Sale price locked when purchased")+'</p>'+button("Buy shipment","accept",id,blocked||!can||!afford,'class="primary"'),"job")}).join("");
+ return '<h2>Enterprise</h2>'+panel('<h3>Wayfarer · '+shipCapacity(s)+' cargo units</h3>'+Object.entries(upgrades).map(([id,u])=>'<div class="upgrade"><strong>'+u.name+'</strong><p>'+u.description+'</p>'+button(s.upgrades.includes(id)?"Installed":"Install · "+u.cost+" cr","upgrade",id,blocked||s.upgrades.includes(id)||!!s.mission||!["lunar","orbit"].includes(s.location)||BigInt(s.credits)<BigInt(u.cost)*SCALE)+'</div>').join("")+'<p class="muted">Install upgrades at Lunar Colony or Meridian Station with an empty hold.</p>')+missionPanel()+'<h2>Regional market</h2><p>Purchase a reserved shipment and transport it to the named buyer. Quotes change after completed assignments; no hidden fee. Ordinary jobs remain free.</p>'+(s.location==="signal"?'<p>No market at this site.</p>':s.mission?'<p>Finish your current shipment first.</p>':cards);
 }
 function logView(){
- return '<h2>Discovery log</h2>'+panel('<h3>Helio relay technology</h3>'+(s.discoveries.includes("helio")?'<p class="good">Discovered · buildable in Lunar Utilities (+28 power).</p>'+button("View utility district","utility",undefined):'<p>Undiscovered. Speak to the survey supervisor at Basalt Outpost and investigate the signal.</p>'+button("Open travel map","view","travel")))+panel('<h3>Enterprise record</h3><p>Completed assignments: '+s.completed+'</p><p>Simulated colony time: '+timeLabel(s.simMs)+'</p><p>Ship: Wayfarer · starter courier · 4 cargo units</p><p>Colony facilities: '+s.slots.length+'</p>');
+ return '<h2>Discovery log</h2>'+panel('<h3>Helio relay technology</h3>'+(s.discoveries.includes("helio")?'<p class="good">Discovered · buildable in Lunar Utilities (+28 power).</p>'+button("View utility district","utility",undefined):'<p>Undiscovered. Speak to the survey supervisor at Basalt Outpost and investigate the signal.</p>'+button("Open travel map","view","travel")))+panel('<h3>Closed-loop recycler technology</h3>'+(s.discoveries.includes('recycle')?'<p class="good">Discovered · buildable in Lunar Utilities (+24 water).</p>'+button('View utility district','utility',undefined):'<p>Build trust at Meridian Station and install survey instruments to unlock the research commission.</p>'))+panel('<h3>Enterprise record</h3><p>Completed assignments: '+s.completed+'</p><p>Simulated colony time: '+timeLabel(s.simMs)+'</p><p>Ship: Wayfarer · '+shipCapacity(s)+' cargo units</p><p>Colony facilities: '+s.slots.length+'</p>');
 }
 function encounter(){
  const e=encounters[s.pending.encounter];
- return '<div class="travel-map">'+mapScene(s)+'</div>'+panel('<p class="muted">En route to '+places[s.pending.to].name+'</p><h2>'+e.title+'</h2><div class="scene-frame">'+encounterScene(s.pending.encounter)+'</div><p>'+e.text+'</p><div class="actions">'+e.choices.map((c,i)=>button(c.label+'<small>'+c.detail+'</small>',"resolve",String(i),blocked)).join("")+'</div>',"encounter");
+ return '<div class="travel-map flight-map">'+mapScene(s)+'</div>'+panel('<p class="muted">En route to '+places[s.pending.to].name+'</p><h2>'+e.title+'</h2><div class="scene-frame">'+encounterScene(s.pending.encounter)+'</div><p>'+e.text+'</p><div class="actions">'+e.choices.map((c,i)=>button(c.label+'<small>'+c.detail+'</small>',"resolve",String(i),blocked)).join("")+'</div>',"encounter");
 }
 function render(){
  summary();
  if(!loaded&&blocked){$("content").innerHTML=panel("<h2>Save unavailable</h2><p>Your game is protected. Use Settings &amp; backup to export the stored data, restore a valid backup, or explicitly reset.</p>");return}
- $("content").innerHTML=s.pending?encounter():view==="travel"?travelView():view==="jobs"?jobsView():view==="log"?logView():colony();
+ $("content").innerHTML=s.pending?encounter():view==="travel"?travelView():view==="jobs"?jobsView():view==="log"?logView():view==="enterprise"?enterprise():colony();
 }
 function act(e){
  const b=e.target.closest("button[data-action]");if(!b||b.disabled)return;
@@ -113,14 +122,15 @@ function act(e){
  if(blocked)return;
  if(a==="construct"){commit(construct(s,k),"Construction complete: "+facilities[k].name);return}
  if(a==="expand"){commit(expand(s,k),"District expanded.");return}
- if(a==="accept"){if(commit(accept(s,k),"Assignment accepted. Supplied cargo loaded.")){view="travel";target=jobs[k].to;render()}return}
- if(a==="cancel"){commit(cancel(s),"Assignment canceled. Supplied cargo returned.");return}
+ if(a==="upgrade"){commit(upgrade(s,k),upgrades[k].name+" installed.");return}
+ if(a==="accept"){if(commit(accept(s,k),jobs[k].trade?"Shipment purchased. Sale quote locked.":"Assignment accepted. Supplied cargo loaded.")){view="travel";target=jobs[k].to;render()}return}
+ if(a==="cancel"){commit(cancel(s),s.mission&&jobs[s.mission.key].trade?"Shipment canceled. Cargo purchase refunded.":"Assignment canceled. Supplied cargo returned.");return}
  if(a==="travel"){
   const info=travelInfo(s,k),next=travel(s,k);if(!info||!next){status("Route unavailable.",true);return}
   view="jobs";target=k;commit(next,info.kind==="transfer"?"Arrived at "+places[k].name+".":"Flight commenced · colony advanced "+info.hours+" game hours.");return
  }
  if(a==="resolve"){const c=encounters[s.pending.encounter].choices[Number(k)];view="jobs";commit(resolve(s,Number(k)),c?.result||"");return}
- if(a==="deliver"){const reward=jobs[s.mission.key].reward+s.mission.bonus;commit(deliver(s),"Assignment complete · "+reward+" cr received.");return}
+ if(a==="deliver"){const j=jobs[s.mission.key],reward=quote(s,j).reward+s.mission.bonus;commit(deliver(s),(j.trade?"Shipment sold":"Assignment complete")+" · "+reward+" cr received."+(j.discovery?" Technology unlocked!":""));return}
  if(a==="discover"){commit(discover(s,k),"Discovery recorded · Helio relay unlocked! "+(k==="recover"?260:500)+" cr received.");return}
 }
 $("navigation").addEventListener("click",act);$("content").addEventListener("click",act);
@@ -134,12 +144,12 @@ $("import").onchange=async e=>{
   const v=migrate(JSON.parse(await e.target.files[0].text()));
   if(!confirm("Replace the current colony and adventure with this backup?"))return;
   const expected=read();let old;try{old=JSON.parse(expected)}catch{}
-  raw=write({...v,last:Date.now()},expected,{preserve:old?.schema===1});s={...v,last:JSON.parse(raw).last};loaded=true;blocked=false;view="colony";selected="overview";status("Backup restored.");render()
+  raw=write({...v,last:Date.now()},expected,{preserve:old?.schema===1||old?.schema===2});s={...v,last:JSON.parse(raw).last};loaded=true;blocked=false;view="colony";selected="overview";status("Backup restored.");render()
  }catch(err){status(err.message,true)}finally{e.target.value=""}
 };
 $("reset").onclick=()=>{
  if(!confirm("Reset the current colony and adventure? The original ER02 save remains untouched."))return;
- try{const expected=read();let old;try{old=JSON.parse(expected)}catch{}const v=fresh();raw=write(v,expected,{preserve:old?.schema===1});s=v;loaded=true;blocked=false;view="colony";selected="overview";status("New colony started.");render()}catch(err){status(err.message,true)}
+ try{const expected=read();let old;try{old=JSON.parse(expected)}catch{}const v=fresh();raw=write(v,expected,{preserve:old?.schema===1||old?.schema===2});s=v;loaded=true;blocked=false;view="colony";selected="overview";status("New colony started.");render()}catch(err){status(err.message,true)}
 };
 window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){blocked=true;status("Another tab changed the save. Reload before playing.",true);render()}});
 function leave(){if(!away&&!blocked){heartbeat();away=true}}

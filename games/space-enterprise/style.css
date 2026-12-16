@@ -15,3 +15,10 @@ h1{margin:8px 0 12px}button:disabled{opacity:.5;cursor:not-allowed}button:focus-
 details label input{display:block;max-width:100%;margin-top:6px;color:inherit}summary{min-height:44px;padding:10px 0;cursor:pointer}
 @media(max-width:380px){#navigation button{font-size:12px}.summary>div{padding:6px}.summary strong{font-size:13px}.summary .location strong{font-size:12px}#stats{grid-template-columns:repeat(4,minmax(0,1fr))}.pin-label{font-size:10px}#tabs button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.map-flight{animation:none;transform:translate(var(--dx),var(--dy))}}
+
+/* T03: compact flight map above encounter choices and five main views. */
+#navigation button{flex:1 1 17%;font-size:13px}
+.flight-map svg{max-height:220px}
+.upgrade{border-top:1px solid #43536a;padding:10px 0}
+.upgrade button{width:100%}
+@media(max-width:380px){#navigation button{font-size:11px;padding:8px 3px}.flight-map svg{max-height:160px}}
