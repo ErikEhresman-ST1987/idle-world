@@ -172,3 +172,13 @@ body.lunch-active main>header,body.lunch-active #saveStatus{display:none}body.lu
 #intro #businessNotice:empty,#intro #startupStatus:empty{display:none}
 #intro .dashboard-help{margin-top:10px}
 @media(max-width:650px){#intro .restaurant-grid{grid-template-columns:1fr}#intro .restaurant-card{padding:10px}#intro .restaurant-shift{grid-template-columns:76px minmax(0,1fr)}}
+
+/* CR11c — shift difficulty controls */
+#intro .difficulty-control{flex:0 1 104px;min-width:96px;display:flex;flex-direction:column;gap:2px;font-size:.76rem;font-weight:650;color:#62564a}
+#intro .difficulty-control select{font:inherit;font-size:.93rem;font-weight:650;color:#302923;background:#fff9ef;border:1px solid #a7957b;border-radius:8px;min-height:46px;padding:6px;max-width:100%;width:100%;cursor:pointer}
+#intro .difficulty-control select:focus-visible{outline:3px solid #285c77;outline-offset:2px}
+#intro .shift-actions{align-items:end;gap:6px}
+#intro .difficulty-help{font-size:.86rem;margin:0 0 12px;color:#62564a}
+#intro .difficulty-help summary{font-weight:650;cursor:pointer;padding:5px 0}
+#intro .difficulty-help p{line-height:1.6}
+#receiptDifficulty{font-size:.9rem;font-weight:650;color:#62564a;margin:4px 0}
