@@ -1,3 +1,37 @@
-import {facilities,SCALE} from './definitions.js?v=T01';
-export function derive(s){const a=s.slots.map(x=>facilities[x.type]);const sum=k=>a.reduce((n,f)=>n+(f[k]||0),0);const housing=sum("housing"),population=s.pop/1000,jobs=sum("jobs"),power=sum("supplyPower"),water=sum("supplyWater"),pd=sum("power")+population*.15,wd=sum("water")+population*.1;const utility=Math.min(1,power/Math.max(1,pd),water/Math.max(1,wd)),labor=Math.min(1,population/Math.max(1,jobs)),factor=utility*labor;const ore=sum("ore")*factor,refined=Math.min(ore,sum("oreUse")*factor),raw=ore-refined;const revenue=raw*5+refined*13+population*2,expenses=a.length*3+ore*2+refined*2;return {housing,population,jobs,power,water,pd,wd,utility,labor,ore,refined,revenue,expenses,net:revenue-expenses}}
-export function reconcile(s,now,offline=false){if(now<=s.last)return {state:s,skipped:0};let ms=Math.min(now-s.last,offline?43200000:Infinity),skipped=now-s.last-ms;const reserve=BigInt(s.credits);let t={...s};while(ms>0){const dt=Math.min(ms,60000-(t.last%60000)),d=derive(t);let rate=BigInt(Math.round(d.net*1e6));if(BigInt(t.credits)===0n&&rate<0n)rate=0n;const numerator=rate*BigInt(dt)+BigInt(t.carry),delta=numerator/3600000n;let next=BigInt(t.credits)+delta;if(offline&&next<reserve){skipped+=ms;break}if(next<0n)next=0n;const growth=rate===0n&&d.net<0?0:Math.floor(dt*d.utility/60000);t={...t,credits:String(next),carry:next===0n?"0":String(numerator%3600000n),pop:Math.min(d.housing*1000,t.pop+growth),last:t.last+dt};ms-=dt}return {state:{...t,last:now},skipped}}
+import {facilities,HOUR,MINUTE,OFFLINE_CAP} from './definitions.js?v=T02';
+export function derive(s){
+ const a=s.slots.map(x=>facilities[x.type]),sum=k=>a.reduce((n,f)=>n+(f[k]||0),0);
+ const housing=sum("housing"),population=s.pop/1000,jobs=sum("jobs"),power=sum("supplyPower"),water=sum("supplyWater"),pd=sum("power")+population*.15,wd=sum("water")+population*.1;
+ const utility=Math.min(1,power/Math.max(1,pd),water/Math.max(1,wd)),labor=Math.min(1,population/Math.max(1,jobs)),factor=utility*labor;
+ const ore=sum("ore")*factor,refined=Math.min(ore,sum("oreUse")*factor),raw=ore-refined;
+ const revenue=raw*5+refined*13+population*2,expenses=a.length*3+ore*2+refined*2,net=revenue-expenses;
+ return {housing,population,jobs,power,water,pd,wd,utility,labor,ore,refined,revenue,expenses,net,recovery:BigInt(s.credits)===0n&&net<0};
+}
+// Rates fixed over each simulated minute; population is applied at minute boundaries.
+// A carried numerator prevents losing growth or microcredits over partial steps.
+export function advance(s,ms,{protect=false}={}){
+ if(!Number.isSafeInteger(ms)||ms<0||!Number.isSafeInteger(s.simMs+ms))throw Error("Invalid simulation duration");
+ let t={...s},remaining=ms,skipped=0;const reserve=BigInt(s.credits);
+ while(remaining>0){
+  const dt=Math.min(remaining,MINUTE-(t.simMs%MINUTE)),d=derive(t);
+  const rate=BigInt(Math.round(d.net*1e6)),numerator=rate*BigInt(dt)+BigInt(t.carry);
+  const current=BigInt(t.credits),next=current+numerator/BigInt(HOUR);
+  if(protect&&(next<reserve||(rate<0n&&next===reserve&&numerator%BigInt(HOUR)<0n))){skipped=remaining;break}
+  // Suspend loss-making operation for any unpaid step. No unpaid production or growth.
+  const recovery=next<0n||d.recovery;
+  const credit=recovery?0n:next;
+  let gc=recovery?0:t.growthCarry+Math.round(15*d.utility)*dt,pop=t.pop;
+  const clock=t.simMs+dt;
+  if(clock%MINUTE===0){pop=Math.min(d.housing*1000,pop+Math.floor(gc/MINUTE));gc%=MINUTE}
+  if(pop>=d.housing*1000)gc=0;
+  t={...t,credits:String(credit),carry:recovery?"0":String(numerator%BigInt(HOUR)),growthCarry:gc,pop,simMs:clock};
+  remaining-=dt;
+ }
+ return {state:t,skipped};
+}
+export function reconcile(s,now){
+ if(!Number.isSafeInteger(now)||now<=s.last)return {state:s,skipped:0,elapsed:0};
+ const delta=now-s.last,ms=Math.min(delta,OFFLINE_CAP);
+ const r=advance(s,ms,{protect:true});
+ return {state:{...r.state,last:now},skipped:delta-ms+r.skipped,elapsed:ms-r.skipped};
+}

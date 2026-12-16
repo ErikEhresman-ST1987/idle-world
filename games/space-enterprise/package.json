@@ -1,0 +1,1 @@
+{"type":"module","private":true,"scripts":{"test":"node tests/t02.test.mjs && node tests/ui.test.mjs && node tests/offline.test.mjs"}}

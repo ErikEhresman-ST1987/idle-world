@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {KEY,RECOVERY_KEY} from '../definitions.js';
+import {fresh} from '../colony.js';
+let assertions=0;
+const ok=(c,m)=>{assert.ok(c,m);assertions++};
+const eq=(a,b,m)=>{assert.deepEqual(a,b,m);assertions++};
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const mem=new Map();
+let failWrite=false;
+globalThis.localStorage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>{if(failWrite)throw Error('Quota exceeded');mem.set(k,String(v))}};
+const els=new Map();
+for(const match of html.matchAll(/id="([^"]+)"/g)){
+  els.set(match[1],{innerHTML:'',textContent:'',classList:{toggle(){}},addEventListener(type,fn){this[type]=fn}});
+}
+globalThis.document={hidden:false,getElementById:id=>els.get(id),addEventListener(type,fn){this[type]=fn}};
+globalThis.window={addEventListener(type,fn){this[type]=fn}};
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{}});
+globalThis.setInterval=()=>0;
+let version=0;
+const open=()=>import('../game.js?ui='+version++);
+const read=()=>JSON.parse(mem.get(KEY));
+const content=()=>els.get('content').innerHTML;
+const status=()=>els.get('status').textContent;
+function click(action,value){
+ const pattern=new RegExp('<button[^>]*data-action="'+action+'"'+(value===undefined?'':' data-value="'+value+'"')+'[^>]*>');
+ const surface=['navigation','content'].find(id=>pattern.test(els.get(id).innerHTML));
+ ok(surface,'rendered button '+action+' '+value);
+ const tag=els.get(surface).innerHTML.match(pattern)[0];
+ ok(!tag.includes(' disabled '),'button enabled '+action+' '+value);
+ els.get(surface).click({target:{closest:()=>({disabled:false,dataset:{action,value}})}});
+}
+await open();
+ok(content().includes('Lunar Colony'),'fresh colony');
+click('view','jobs');ok(content().includes('Available assignments'));
+click('accept','lunarMine');eq(read().mission.key,'lunarMine');ok(content().includes('Navigation'));
+click('travel','mine');ok(content().includes('En route to Basalt Outpost'));eq(read().pending.to,'mine');
+const p=read().pending;
+await open();eq(read().pending,p);ok(content().includes('En route to Basalt Outpost'),'reload restores the encounter');
+click('resolve','1');eq(read().location,'mine');ok(content().includes('Deliver and collect'));
+click('deliver');eq(read().completed,1);ok(status().includes('Assignment complete'));
+ok(!content().includes('Deliver and collect'),'no repeat payout button');
+click('missionMap','signal');ok(content().includes('Investigate signal'));
+click('travel','signal');ok(content().includes('An interrupted beacon'));
+click('resolve','1');eq(read().location,'signal');ok(content().includes('Experimental Helio relay'));
+click('discover','transmit');eq(read().discoveries,['helio']);ok(content().includes('Installation catalogued'));
+click('view','travel');click('target','mine');click('travel','mine');
+click('view','travel');click('target','lunar');click('travel','lunar');
+click('view','log');click('utility');ok(content().includes('Helio relay'));
+click('construct','relay');eq(read().slots.at(-1).type,'relay');ok(status().includes('Construction complete'));
+const stable=mem.get(KEY);
+failWrite=true;click('construct','solar');eq(mem.get(KEY),stable);ok(status().includes('Quota exceeded'));
+failWrite=false;
+const legacy={...fresh()}; for(const k of ['simMs','growthCarry','location','mission','pending','serial','completed','contacts','discoveries','signalVisited'])delete legacy[k];legacy.schema=1;
+mem.set(KEY,JSON.stringify(legacy));mem.set('idle-world:space-enterprise:save','legacy-bytes');
+await open();eq(read().schema,2);eq(mem.get(RECOVERY_KEY),JSON.stringify(legacy));eq(mem.get('idle-world:space-enterprise:save'),'legacy-bytes');ok(status().includes('preserved'));
+mem.set(KEY,'invalid json');await open();ok(content().includes('Save unavailable'));eq(mem.get(KEY),'invalid json');
+console.log(assertions+' interface-handler assertions passed (mock DOM, not a real browser)');

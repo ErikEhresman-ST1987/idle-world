@@ -1,5 +1,5 @@
 // Adapted from Module Library offline-app-shell and versioned-offline-build.
-const BUILD="T01",PREFIX='space-enterprise-shell-',CACHE=PREFIX+BUILD,SCOPE="/idle-world/games/space-enterprise/",ASSETS=["/idle-world/games/space-enterprise/index.html","/idle-world/games/space-enterprise/manifest.webmanifest","/idle-world/games/space-enterprise/icon.svg","/idle-world/games/space-enterprise/game.js?v=T01","/idle-world/games/space-enterprise/definitions.js?v=T01","/idle-world/games/space-enterprise/colony.js?v=T01","/idle-world/games/space-enterprise/economy.js?v=T01","/idle-world/games/space-enterprise/save.js?v=T01","/idle-world/games/space-enterprise/scenes.js?v=T01","/idle-world/games/space-enterprise/style.css?v=T01","/idle-world/games/space-enterprise/offline-registration.js?v=T01"];
+const BUILD="T02",PREFIX='space-enterprise-shell-',CACHE=PREFIX+BUILD,SCOPE="/idle-world/games/space-enterprise/",ASSETS=["/idle-world/games/space-enterprise/index.html","/idle-world/games/space-enterprise/manifest.webmanifest","/idle-world/games/space-enterprise/icon.svg","/idle-world/games/space-enterprise/game.js?v=T02","/idle-world/games/space-enterprise/definitions.js?v=T02","/idle-world/games/space-enterprise/adventure.js?v=T02","/idle-world/games/space-enterprise/colony.js?v=T02","/idle-world/games/space-enterprise/economy.js?v=T02","/idle-world/games/space-enterprise/save.js?v=T02","/idle-world/games/space-enterprise/scenes.js?v=T02","/idle-world/games/space-enterprise/style.css?v=T02","/idle-world/games/space-enterprise/offline-registration.js?v=T02"];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(ASSETS.map(p=>new Request(p,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('message',event=>{if(event.data?.type==='BUILD_VERSION')event.ports[0]?.postMessage({build:BUILD})});
@@ -9,3 +9,4 @@ self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url);if(
  const hit=await c.match(r);if(hit)return hit;
  for(const name of await caches.keys()){if(name===CACHE||!name.startsWith(PREFIX))continue;const old=await (await caches.open(name)).match(r);if(old)return old}
  return fetch(r)})())});
+

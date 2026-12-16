@@ -1,16 +1,149 @@
-import {districts,facilities,KEY} from './definitions.js?v=T01';
-import {fresh,construct,expand} from './colony.js?v=T01';
-import {derive,reconcile} from './economy.js?v=T01';
-import {read,write,validate} from './save.js?v=T01';
-import {scene} from './scenes.js?v=T01';
-import {setupOffline} from './offline-registration.js?v=T01';
-const $=id=>document.getElementById(id);let s=fresh(),raw=null,blocked=false,selected="overview";const money=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:1});function status(t){$("status").textContent=t}function persist(){if(blocked)return false;try{raw=write(s,raw);return true}catch(e){blocked=true;status(e.message+" — export backup or reload");return false}}
-try{raw=read();if(raw!==null){const v=JSON.parse(raw);if(!validate(v))throw Error("Invalid or newer save");const r=reconcile(v,Date.now(),true);s=r.state;if(r.skipped)status("Offline time curtailed to protect cash or cap.");}persist()}catch(e){blocked=true;status(e.message+" — restore backup or reset")}
-function tick(){if(blocked)return;s=reconcile(s,Date.now()).state;persist();stats()}
-function stats(){const d=derive(s);$("stats").innerHTML=[["Credits",money(Number(s.credits)/1e6)],["Net / hour",money(d.net)],["Population",money(d.population)+" / "+d.housing],["Jobs",money(Math.min(d.population,d.jobs))+" / "+d.jobs],["Power",money(d.pd)+" / "+d.power],["Water",money(d.wd)+" / "+d.water],["Ore / h",money(d.ore)],["Refined / h",money(d.refined)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join("");$("detail").textContent="Revenue "+money(d.revenue)+" / h · Expenses "+money(d.expenses)+" / h"+(d.utility<1?" · Utility shortage":"")+(d.labor<1?" · Labor shortage":"")}
-function render(){stats();$("scene").innerHTML=scene(s,selected);$("tabs").innerHTML=[["overview","Overview"],...Object.entries(districts)].map(([k,v])=>'<button data-tab="'+k+'" aria-pressed="'+(k===selected)+'">'+v+'</button>').join("");$("build").innerHTML=selected==="overview"?"<p>Select a district to construct facilities and expand capacity.</p>":Object.entries(facilities).filter(([k,f])=>f.district===selected).map(([k,f])=>'<button data-build="'+k+'">'+f.name+' · '+f.cost+' cr</button>').join("")+'<button data-expand="1">Expand district · '+s.capacity[selected]*300+' cr</button><p>Slots: '+s.slots.filter(x=>facilities[x.type].district===selected).length+' / '+s.capacity[selected]+'</p>'}
-$("tabs").onclick=e=>{if(e.target.dataset.tab){selected=e.target.dataset.tab;render()}};$("build").onclick=e=>{if(blocked)return;tick();if(blocked)return;const next=e.target.dataset.build?construct(s,e.target.dataset.build):e.target.dataset.expand?expand(s,selected):null;if(next){s=next;persist();render();status("Construction complete")}else status("Insufficient credits or district capacity")};
-$("export").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:"application/json"}));a.download="colonial-tycoon-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$("import").onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(!validate(v))throw Error("Not a valid Colonial Tycoon backup");if(!confirm("Replace current colony with this backup?"))return;raw=read();s={...v,last:Date.now()};blocked=false;persist();render()}catch(err){status(err.message)}};
-$("reset").onclick=()=>{if(confirm("Reset only the new Lunar colony? Original Space Enterprise data is retained.")){raw=read();s=fresh();blocked=false;persist();render()}};
-window.addEventListener("storage",e=>{if(e.key===KEY){blocked=true;status("Another tab changed the save. Reload before playing.")}});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!blocked){s=reconcile(s,Date.now(),true).state;persist();stats()}});setInterval(()=>{if(!document.hidden)tick()},5000);render();setupOffline(persist);
+import {districts,facilities,KEY,places,jobs,encounters,route,HOUR,SCALE} from './definitions.js?v=T02';
+import {fresh,construct,expand} from './colony.js?v=T02';
+import {derive,reconcile} from './economy.js?v=T02';
+import {read,write,migrate,validate} from './save.js?v=T02';
+import {scene,mapScene,destinationScene,encounterScene} from './scenes.js?v=T02';
+import {offers,accept,cancel,travelInfo,travel,resolve,deliver,discover} from './adventure.js?v=T02';
+import {setupOffline} from './offline-registration.js?v=T02';
+const $=id=>document.getElementById(id);
+let s=fresh(),raw=null,blocked=false,view="colony",selected="overview",target="orbit",away=document.hidden,loaded=false;
+const number=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:1});
+const money=x=>{const n=BigInt(x);return (n/SCALE).toLocaleString()+(n%SCALE>=100000n?"."+String(n%SCALE/100000n):"")+" cr"};
+const timeLabel=ms=>number(ms/HOUR)+" game h";
+function status(t,error=false){$("status").textContent=t;$("status").classList.toggle("error",error)}
+function fail(e){blocked=true;status(e.message+" — export backup or reload.",true);render();return false}
+function writeNext(next,options={}){
+ if(blocked)return false;
+ try{raw=write(next,raw,options);s=next;loaded=true;return true}catch(e){return fail(e)}
+}
+function commit(next,message){
+ if(!next){status("This action is not available.",true);return false}
+ const nextWithAnchor={...next,last:Math.max(next.last,Date.now())};
+ if(!writeNext(nextWithAnchor))return false;
+ status(message);render();return true;
+}
+function heartbeat(){
+ if(blocked||away)return false;
+ const now=Math.max(s.last,Date.now());return now===s.last||writeNext({...s,last:now});
+}
+function returnToGame(){
+ if(blocked||!away)return;
+ away=false;
+ const start=BigInt(s.credits),r=reconcile(s,Date.now());
+ if(writeNext(r.state)){
+  if(r.elapsed>=60000||r.skipped)status("Offline: "+timeLabel(r.elapsed)+" · "+money(BigInt(s.credits)-start)+" earned"+(r.skipped?" · time capped or curtailed to protect funds.":"."));
+  render()
+ }
+}
+try{
+ raw=read();
+ if(raw===null){writeNext(s)}
+ else{
+  const old=JSON.parse(raw),v=migrate(old);
+  const before=BigInt(v.credits),r=reconcile(v,Date.now());
+  if(writeNext(r.state,{preserve:old.schema===1})){
+   if(old.schema===1)status("Your existing Lunar colony has been preserved. A starter starship is ready.");
+   else if(r.elapsed>=60000||r.skipped)status("Offline: "+timeLabel(r.elapsed)+" · "+money(BigInt(s.credits)-before)+" earned"+(r.skipped?" · time capped or curtailed.":"."));
+  }
+ }
+}catch(e){blocked=true;status(e.message+" — restore a valid backup or explicitly reset. Your stored save has not been replaced.",true)}
+function button(label,action,value,disabled=false,extra=""){
+ return '<button '+(disabled?'disabled ':'')+'data-action="'+action+'"'+(value!==undefined?' data-value="'+value+'"':'')+' '+extra+'>'+label+'</button>';
+}
+function panel(content,extra=""){return '<section class="panel '+extra+'">'+content+'</section>'}
+function summary(){
+ const d=derive(s);
+ $("summary").innerHTML='<div><small>Credits</small><strong>'+money(s.credits)+'</strong></div><div><small>Colony net / h</small><strong>'+(d.recovery?"Paused":(d.net>=0?"+":"")+number(d.net)+" cr")+'</strong></div><div class="location"><small>Ship location</small><strong>'+places[s.location].name+'</strong></div>';
+ $("navigation").innerHTML=[["colony","Colony"],["travel","Travel"],["jobs","Jobs"],["log","Discoveries"]].map(([id,label])=>button(label,"view",id,!!s.pending,'aria-pressed="'+(view===id)+'"')).join("");
+}
+function colony(){
+ const d=derive(s),home=s.location==="lunar"&&!s.pending;
+ const stats=[["Population",number(d.population)+" / "+d.housing],["Jobs",number(Math.min(d.population,d.jobs))+" / "+d.jobs],["Power",number(d.pd)+" / "+d.power],["Water",number(d.wd)+" / "+d.water],["Ore / h",number(d.ore)],["Refined / h",number(d.refined)],["Revenue / h",number(d.revenue)],["Expenses / h",number(d.expenses)]];
+ const tabs=[["overview","Overview"],...Object.entries(districts)].map(([k,v])=>button(v,"district",k,false,'aria-pressed="'+(selected===k)+'"')).join("");
+ let build=selected==="overview"?'<p>Select a district to construct facilities. Your operations advance during jobs and exploration.</p>':Object.entries(facilities).filter(([,f])=>f.district===selected).map(([k,f])=>{const locked=f.unlock&&!s.discoveries.includes(f.unlock),full=s.slots.filter(x=>facilities[x.type].district===selected).length>=s.capacity[selected];return button(f.name+' · '+f.cost+' cr<small>'+(locked?"Discover solar technology to unlock":f.description)+'</small>',"construct",k,blocked||!home||locked||full||BigInt(s.credits)<BigInt(f.cost)*SCALE)}).join("")+button(s.capacity[selected]>=8?"Maximum district capacity":"Expand district · "+s.capacity[selected]*300+" cr","expand",selected,blocked||!home||s.capacity[selected]>=8||BigInt(s.credits)<BigInt(s.capacity[selected]*300)*SCALE)+'<p>Slots: '+s.slots.filter(x=>facilities[x.type].district===selected).length+' / '+s.capacity[selected]+'</p>';
+ const opportunity=s.mission?'<strong>Active assignment:</strong> '+jobs[s.mission.key].name+' · '+places[jobs[s.mission.key].to].name:'<strong>Ready for adventure</strong><p>Take a commercial assignment or investigate the outpost’s signal.</p>';
+ return '<h2>Lunar Colony</h2><section id="stats">'+stats.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join("")+'</section><p id="detail">'+(d.recovery?"Conservation mode: operations paused until you earn funds.":(d.utility<1?"Utility shortage. ":"")+(d.labor<1?"Labor shortage. ":"")+(d.utility===1&&d.labor===1?"Operations balanced.":""))+'</p><div id="scene">'+scene(s,selected)+'</div><nav id="tabs" aria-label="Districts">'+tabs+'</nav>'+(!home?'<p class="muted">Remote overview. Return to the Lunar Colony to construct.</p>':'')+'<section id="build">'+build+'</section>'+panel(opportunity+'<div class="actions">'+button("View jobs","view","jobs",false,'class="primary"')+button("Open travel map","view","travel")+'</div>');
+}
+function targetCard(id){
+ const p=places[id],info=travelInfo(s,id),r=route(s.location,id);
+ if(id===s.location)return panel('<h3>'+p.name+' · Current location</h3><p>'+p.description+'</p>'+(id==="signal"?button("Investigate installation","view","jobs"):button("View local jobs","view","jobs")));
+ let note=!r?"No direct route from here. Select a connected port.":s.mission?"Finish or cancel your assignment before changing course.":"";
+ let act=info?button(info.kind==="job"?"Depart with assignment":info.kind==="explore"?"Investigate signal":"Take port shuttle","travel",id,blocked,'class="primary"'):"";
+ if(info)note=info.kind==="transfer"?"Free repositioning · no colony production time or reward.":info.hours+" game hours · colony operates during flight · no upfront fee.";
+ return panel('<h3>'+p.name+'</h3><p>'+p.description+'</p><p class="muted">'+note+'</p>'+act);
+}
+function travelView(){
+ const pins=Object.entries(places).map(([id,p],i)=>'<button class="map-pin" style="left:'+(p.x/360*100)+'%;top:'+(p.y/300*100)+'%" data-action="target" data-value="'+id+'" aria-label="'+p.name+'" aria-pressed="'+(target===id)+'" '+(s.location===id?'aria-current="location"':'')+'>'+["⌂","◉","◇","?"][i]+'<span class="pin-label">'+(id==="signal"&&s.signalVisited?"Research site":p.name)+'</span></button>').join("");
+ return '<h2>Navigation</h2><div class="travel-map">'+mapScene(s)+pins+'</div><p class="muted">Select a destination. Paid assignments and exploration advance colony time; port shuttles reposition without earnings.</p>'+targetCard(target);
+}
+function missionPanel(){
+ if(!s.mission)return "";
+ const j=jobs[s.mission.key],arrived=s.mission.stage==="arrived";
+ return panel('<h3>'+j.name+'</h3><p>'+places[j.from].name+' → '+places[j.to].name+'</p><p>Cargo: '+j.units+' · '+j.cargo+'</p><p class="reward">'+(j.reward+s.mission.bonus).toLocaleString()+' cr '+(arrived?"ready to collect":"contract reward")+'</p><div class="actions">'+(arrived?button("Deliver and collect","deliver",undefined,blocked,'class="primary"'):button("Navigate to destination","missionMap",j.to,false,'class="primary"')+button("Cancel assignment","cancel",undefined,blocked))+'</div>');
+}
+function jobsView(){
+ if(s.location==="signal"){
+ return '<h2>Research installation</h2><div class="scene-frame">'+destinationScene("signal")+'</div>'+panel(s.discoveries.includes("helio")?'<h3>Installation catalogued</h3><p>Helio relay technology is available in Lunar Utilities. Return via Basalt Outpost.</p>'+button("Open navigation","view","travel"):'<h3>Experimental Helio relay</h3><p>Intact solar-array plans could transform your colony’s utility district. Choose how to document the discovery.</p><div class="actions">'+button('Recover prototype<small>+260 cr · +2 game hours · unlock Helio relay</small>',"discover","recover",blocked,'class="primary"')+button('Transmit schematics<small>+500 cr · +1 game hour · unlock Helio relay</small>',"discover","transmit",blocked)+'</div>');
+ }
+ const p=places[s.location],j=offers(s);
+ const cards=j.map(([id,o])=>panel('<div class="meta"><span class="job-title">'+o.name+'</span><span class="reward">'+o.reward+' cr</span></div><p class="muted">'+o.kind+' · '+route(o.from,o.to).hours+' game hours · supplied cargo</p><p>'+o.units+' '+o.cargo+' → '+places[o.to].name+'</p>'+button("Accept assignment","accept",id,blocked,'class="primary"'),"job")).join("");
+ return '<h2>'+p.name+' · Jobs</h2><div class="scene-frame">'+(s.location==="lunar"?scene(s,"overview"):destinationScene(s.location))+'</div>'+panel('<h3>'+p.contact+'</h3><p class="muted">'+p.role+' · '+s.contacts[s.location]+' deliveries received</p><p>'+p.description+'</p>'+(s.location==="mine"&&!s.signalVisited?'<p class="reward">Discovery lead: an old automated beacon is broadcasting nearby.</p>'+button("Find signal on map","missionMap","signal",!!s.mission):''))+missionPanel()+(!s.mission?'<h2>Available assignments</h2>'+cards:"");
+}
+function logView(){
+ return '<h2>Discovery log</h2>'+panel('<h3>Helio relay technology</h3>'+(s.discoveries.includes("helio")?'<p class="good">Discovered · buildable in Lunar Utilities (+28 power).</p>'+button("View utility district","utility",undefined):'<p>Undiscovered. Speak to the survey supervisor at Basalt Outpost and investigate the signal.</p>'+button("Open travel map","view","travel")))+panel('<h3>Enterprise record</h3><p>Completed assignments: '+s.completed+'</p><p>Simulated colony time: '+timeLabel(s.simMs)+'</p><p>Ship: Wayfarer · starter courier · 4 cargo units</p><p>Colony facilities: '+s.slots.length+'</p>');
+}
+function encounter(){
+ const e=encounters[s.pending.encounter];
+ return '<div class="travel-map">'+mapScene(s)+'</div>'+panel('<p class="muted">En route to '+places[s.pending.to].name+'</p><h2>'+e.title+'</h2><div class="scene-frame">'+encounterScene(s.pending.encounter)+'</div><p>'+e.text+'</p><div class="actions">'+e.choices.map((c,i)=>button(c.label+'<small>'+c.detail+'</small>',"resolve",String(i),blocked)).join("")+'</div>',"encounter");
+}
+function render(){
+ summary();
+ if(!loaded&&blocked){$("content").innerHTML=panel("<h2>Save unavailable</h2><p>Your game is protected. Use Settings &amp; backup to export the stored data, restore a valid backup, or explicitly reset.</p>");return}
+ $("content").innerHTML=s.pending?encounter():view==="travel"?travelView():view==="jobs"?jobsView():view==="log"?logView():colony();
+}
+function act(e){
+ const b=e.target.closest("button[data-action]");if(!b||b.disabled)return;
+ const a=b.dataset.action,k=b.dataset.value;
+ if(s.pending&&a!=="resolve")return;
+ if(a==="view"){view=k;if(k==="travel")target=s.mission?jobs[s.mission.key].to:Object.keys(places).find(x=>travelInfo(s,x))||s.location;render();return}
+ if(a==="district"){selected=k;render();return}
+ if(a==="target"){target=k;render();return}
+ if(a==="missionMap"){view="travel";target=k;render();return}
+ if(a==="utility"){selected="utilities";view="colony";render();return}
+ if(blocked)return;
+ if(a==="construct"){commit(construct(s,k),"Construction complete: "+facilities[k].name);return}
+ if(a==="expand"){commit(expand(s,k),"District expanded.");return}
+ if(a==="accept"){if(commit(accept(s,k),"Assignment accepted. Supplied cargo loaded.")){view="travel";target=jobs[k].to;render()}return}
+ if(a==="cancel"){commit(cancel(s),"Assignment canceled. Supplied cargo returned.");return}
+ if(a==="travel"){
+  const info=travelInfo(s,k),next=travel(s,k);if(!info||!next){status("Route unavailable.",true);return}
+  view="jobs";target=k;commit(next,info.kind==="transfer"?"Arrived at "+places[k].name+".":"Flight commenced · colony advanced "+info.hours+" game hours.");return
+ }
+ if(a==="resolve"){const c=encounters[s.pending.encounter].choices[Number(k)];view="jobs";commit(resolve(s,Number(k)),c?.result||"");return}
+ if(a==="deliver"){const reward=jobs[s.mission.key].reward+s.mission.bonus;commit(deliver(s),"Assignment complete · "+reward+" cr received.");return}
+ if(a==="discover"){commit(discover(s,k),"Discovery recorded · Helio relay unlocked! "+(k==="recover"?260:500)+" cr received.");return}
+}
+$("navigation").addEventListener("click",act);$("content").addEventListener("click",act);
+$("export").onclick=()=>{
+ const payload=loaded?JSON.stringify(s):raw;if(payload===null){status("No saved data to export.",true);return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([payload],{type:"application/json"}));a.download="space-enterprise-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("import").onchange=async e=>{
+ try{
+  if(!e.target.files.length)return;
+  const v=migrate(JSON.parse(await e.target.files[0].text()));
+  if(!confirm("Replace the current colony and adventure with this backup?"))return;
+  const expected=read();let old;try{old=JSON.parse(expected)}catch{}
+  raw=write({...v,last:Date.now()},expected,{preserve:old?.schema===1});s={...v,last:JSON.parse(raw).last};loaded=true;blocked=false;view="colony";selected="overview";status("Backup restored.");render()
+ }catch(err){status(err.message,true)}finally{e.target.value=""}
+};
+$("reset").onclick=()=>{
+ if(!confirm("Reset the current colony and adventure? The original ER02 save remains untouched."))return;
+ try{const expected=read();let old;try{old=JSON.parse(expected)}catch{}const v=fresh();raw=write(v,expected,{preserve:old?.schema===1});s=v;loaded=true;blocked=false;view="colony";selected="overview";status("New colony started.");render()}catch(err){status(err.message,true)}
+};
+window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){blocked=true;status("Another tab changed the save. Reload before playing.",true);render()}});
+function leave(){if(!away&&!blocked){heartbeat();away=true}}
+document.addEventListener("visibilitychange",()=>document.hidden?leave():returnToGame());
+window.addEventListener("pagehide",leave);window.addEventListener("pageshow",()=>{if(!document.hidden)returnToGame()});
+setInterval(heartbeat,15000);
+render();setupOffline(()=>blocked?false:away?true:heartbeat());

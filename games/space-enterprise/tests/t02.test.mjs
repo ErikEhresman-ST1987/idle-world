@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {fresh,construct,expand} from '../colony.js';
+import {derive,advance,reconcile} from '../economy.js';
+import {validate,migrate,read,write} from '../save.js';
+import {accept,cancel,travel,resolve,deliver,discover,offers,travelInfo} from '../adventure.js';
+import {HOUR,MINUTE,KEY,RECOVERY_KEY,jobs,facilities} from '../definitions.js';
+import {scene,mapScene,encounterScene,destinationScene} from '../scenes.js';
+let n=0;
+function ok(cond,msg){assert.ok(cond,msg);n++}
+function eq(a,b,msg){assert.deepEqual(a,b,msg);n++}
+const now=1700000000000;
+const start=fresh(now);
+ok(validate(start),"fresh valid");
+eq(derive(start).net,36,"starter economy");
+const clone=JSON.parse(JSON.stringify(start));
+delete clone.simMs;delete clone.growthCarry;delete clone.location;delete clone.mission;delete clone.pending;delete clone.serial;delete clone.completed;delete clone.contacts;delete clone.discoveries;delete clone.signalVisited;clone.schema=1;
+const migrated=migrate(clone);eq(migrated,start,"migration retains T01 data");eq(migrate(migrated),migrated,"schema2 idempotent");
+let richer={...clone,credits:"123456789",carry:"-1234",pop:16821,slots:[...clone.slots,{type:"mine",slot:1}],capacity:{...clone.capacity,industrial:5}};
+const mv=migrate(richer);for(const k of ["credits","carry","pop","slots","capacity","last"])eq(mv[k],richer[k],"migration preserves "+k);
+assert.throws(()=>migrate({...clone,schema:99}));n++;
+assert.throws(()=>migrate({...clone,slots:[...clone.slots,clone.slots[0]]}));n++;
+for(const bad of [{...start,credits:"-1"},{...start,carry:"9999999"},{...start,pop:25000},{...start,contacts:{...start.contacts,lunar:1}},{...start,location:"xx"},{...start,location:"signal"},{...start,slots:[...start.slots,{type:"relay",slot:2}]}])ok(!validate(bad),"reject bad state");
+const one=advance(start,3600123).state;
+let split=start;for(let i=0;i<720;i++)split=advance(split,5000).state;split=advance(split,123).state;eq(split,one,"partition invariance including remainder");
+ok(one.pop>start.pop,"growth survives short partitions");
+const off=reconcile(start,now+24*HOUR);eq(off.elapsed,12*HOUR,"offline cap");eq(off.skipped,12*HOUR);eq(off.state.last,now+24*HOUR);eq(reconcile(off.state,off.state.last).state,off.state,"no duplicate accrual");eq(reconcile(start,now-1).state,start,"clock rollback");
+const poor={...start,credits:"1000000",pop:0,slots:[...start.slots,{type:"refinery",slot:1},{type:"refinery",slot:2}]};
+ok(derive(poor).net<0,"loss case");const pause=reconcile(poor,now+HOUR);eq(pause.state.credits,poor.credits,"offline reserve protected");eq(pause.state.pop,poor.pop,"no free offline growth");eq(pause.skipped,HOUR);
+const insolvent=advance(poor,HOUR).state;eq(insolvent.credits,"0");ok(derive(insolvent).recovery,"active recovery status");
+const zero={...start,credits:"0"};ok(!construct(zero,"solar"),"can't overspend");ok(!construct(start,"relay"),"locked relay");ok(!construct(start,"constructor"),"invalid ID");ok(!expand(start,"constructor"),"invalid district");
+let built=construct(start,"solar");eq(built.slots.at(-1),{type:"solar",slot:2});eq(BigInt(built.credits),2500000000n);
+built=construct(built,"water");ok(!construct(built,"solar"),"full district");const expanded=expand({...built,credits:"99999999999"},"utilities");eq(expanded.capacity.utilities,5);eq(construct(expanded,"solar").slots.at(-1).slot,4);
+ok(offers(start).length===3,"three offers");let s=accept(zero,"lunarOrbit");ok(validate(s),"accepted valid");ok(!accept(s,"lunarMine"),"one active job");ok(!travel(s,"mine"),"wrong assignment destination");ok(!deliver(s),"no premature payout");eq(cancel(s).mission,null);s=travel(s,"orbit");ok(validate(s),"journey valid");eq(s.simMs,2*HOUR);ok(!travel(s,"orbit"),"no duplicate travel");ok(!cancel(s),"can't cancel in transit");ok(!construct(s,"solar"),"can't build in transit");
+const pending=JSON.parse(JSON.stringify(s));eq(migrate(pending),pending,"pending journey round trip");
+s=resolve(pending,1);ok(validate(s),"arrival valid");eq(s.location,"orbit");eq(s.simMs,2*HOUR);ok(!resolve(s,1),"no duplicate encounter");const pre=BigInt(s.credits);
+s=deliver(s);eq(BigInt(s.credits)-pre,320000000n);ok(validate(s),"delivered valid");ok(!deliver(s),"no duplicate payout");eq(s.contacts.orbit,1);ok(!construct(s,"solar"),"remote construction blocked");
+s=accept(s,"orbitMine");s=travel(s,"mine");s=resolve(s,0);s=deliver(s);ok(validate(s));eq(s.location,"mine");eq(s.completed,2);ok(s.simMs===5*HOUR);
+s=travel(s,"signal");ok(validate(s));s=resolve(s,0);ok(validate(s));ok(s.signalVisited);eq(s.location,"signal");ok(!discover(s,"bad"));const bp=s;const a=discover(bp,"recover"),b=discover(bp,"transmit");eq(a.discoveries,["helio"]);eq(b.discoveries,["helio"]);ok(validate(a));ok(!discover(a,"recover"));eq(a.simMs-b.simMs,HOUR);s=a;
+const clock=s.simMs,cash=s.credits;s=travel(s,"mine");s=travel(s,"lunar");eq(s.simMs,clock,"unproductive shuttle no income time");eq(s.credits,cash);s=construct(s,"relay");ok(s&&validate(s),"discovery enables construction");ok(derive(s).power>=40,"relay affects capacity");ok(scene(s,"utilities").includes("#d3b66b"),"relay rendered");ok(mapScene(s).includes("Map of the Lunar region"));for(let i=0;i<7;i++)ok(encounterScene(i).includes("<svg"));for(const loc of ["orbit","mine","signal"])ok(destinationScene(loc).includes("<svg"));
+let scenario={...start,credits:"0"};
+for(let i=0;i<15;i++){const [id,j]=offers(scenario)[i%offers(scenario).length];scenario=accept(scenario,id);scenario=travel(scenario,j.to);scenario=resolve(scenario,i%2);scenario=deliver(scenario);ok(validate(scenario),"repeat job "+i)}
+ok(BigInt(scenario.credits)>4000000000n,"meaningful active earnings");console.log("15-job scenario:",Number(scenario.credits)/1e6,"credits,",scenario.simMs/HOUR,"game hours");
+let memory=new Map([[KEY,JSON.stringify(clone)],["idle-world:space-enterprise:save","legacy-bytes"]]);
+globalThis.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v))};
+const original=read();const raw=write(migrated,original,{preserve:true});eq(memory.get(RECOVERY_KEY),original);eq(memory.get("idle-world:space-enterprise:save"),"legacy-bytes");assert.throws(()=>write(start,original));n++;eq(read(),raw);
+const originalWrite=localStorage.setItem;localStorage.setItem=()=>{throw Error("quota")};assert.throws(()=>write({...start,credits:"1000"},raw));n++;eq(read(),raw);localStorage.setItem=originalWrite;
+console.log(n+" assertions passed");
