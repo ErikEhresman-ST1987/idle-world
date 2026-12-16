@@ -52,7 +52,8 @@ export const SIGNAL_ENCOUNTER=6;
 export const T02_RECOVERY_KEY=KEY+":pre-t03";
 export const upgrades={
  hold:{name:"Expanded cargo hold",cost:1350,description:"8 cargo units · opens bulk shipments and freight contracts"},
- survey:{name:"Survey instruments",cost:1150,description:"Opens specialist survey work and a new technology discovery"}
+ survey:{name:"Survey instruments",cost:1150,description:"Opens specialist survey work and a new technology discovery"},
+ range:{name:"Interplanetary drive",cost:2700,description:"Opens routes from Meridian Station to Mars and Europa"}
 };
 export const shipCapacity=s=>s.upgrades.includes("hold")?8:4;
 Object.assign(jobs,{
@@ -77,11 +78,52 @@ export function quote(s,j){
  return {cost:marketPrices[j.from][j.from]*j.units,reward:(marketPrices[j.from][j.to]+variation)*j.units,demand:variation>0?"High demand":variation<0?"Low demand":"Normal demand"};
 }
 export function eligible(s,j){
- return j.units<=shipCapacity(s)&&(!j.contact||s.contacts[j.from]>=j.contact)&&(!j.upgrade||s.upgrades.includes(j.upgrade))&&(!j.facility||s.slots.some(x=>x.type===j.facility))&&(!j.discovery||!s.discoveries.includes(j.discovery));
+ return (!j.frontier||s.upgrades.includes("range"))&&j.units<=shipCapacity(s)&&(!j.contact||s.contacts[j.from]>=j.contact)&&(!j.upgrade||s.upgrades.includes(j.upgrade))&&(!j.facility||s.slots.some(x=>x.type===j.facility))&&(!j.discovery||!s.discoveries.includes(j.discovery));
 }
 encounters.push(
  {title:"A port demand bulletin",text:"The destination reports a shortage of essential components. A brief inventory report will help coordinate incoming shipments.",choices:[{label:"Prepare full manifest",detail:"+60 cr · +1 game hour",hours:1,bonus:60,result:"Your report helps the port plan its stock."},{label:"Send priority manifest",detail:"+95 cr · no delay",hours:0,bonus:95,result:"Your shipment receives priority handling."}]},
  {title:"A survey marker",text:"A survey team has dropped a marker near an interesting geological formation. They request assistance confirming its position.",choices:[{label:"Map the formation",detail:"+50 cr · +1 game hour",hours:1,bonus:50,result:"The team adds your measurements to the survey."},{label:"Send position fix",detail:"+100 cr · no delay",hours:0,bonus:100,result:"The survey team confirms its marker."}]},
  {title:"A commercial rendezvous",text:"A tug crew is arranging its next cargo exchange. They offer a fee for useful routing information.",choices:[{label:"Plot efficient routes",detail:"+55 cr · +1 game hour",hours:1,bonus:55,result:"The tug crew receives a route plan."},{label:"Forward current routes",detail:"+95 cr · no delay",hours:0,bonus:95,result:"The tug crew pays for the rapid update."}]}
 );
-export function jobEncounter(m){const j=jobs[m.key];return j.trade||j.contact?7+(m.id-1)%3:(m.id-1)%6;}
+export function jobEncounter(m){const j=jobs[m.key];return j.frontier?10+(m.id-1)%3:j.trade||j.contact?7+(m.id-1)%3:(m.id-1)%6;}
+
+export const T03_RECOVERY_KEY=KEY+":pre-t04";
+export const contactPorts=["lunar","orbit","mine","mars","europa"];
+Object.assign(places,{
+ mars:{name:"Ares Haven · Mars",contact:"Leena Ortiz",role:"Frontier development director",x:84,y:310,description:"A red-dust settlement with mineral extraction, greenhouse agriculture and room for your own outpost."},
+ europa:{name:"Pelagic Station · Europa",contact:"Ren Sato",role:"Ice research coordinator",x:250,y:386,description:"A research port on a blue-white ice world. Water technology and cryogenic supplies support the frontier."}
+});
+routes.push({from:"orbit",to:"mars",hours:5,range:true},{from:"mars",to:"europa",hours:6,range:true});
+Object.assign(jobs,{
+ orbitAres:{from:"orbit",to:"mars",name:"Ares site charter",kind:"Exploration commission",cargo:"Settlement survey dossier",units:2,reward:870,frontier:true,discovery:"ares"},
+ orbitMars:{from:"orbit",to:"mars",name:"Mars frontier supplies",kind:"Interplanetary freight",cargo:"Habitat fittings",units:4,reward:720,frontier:true},
+ marsOrbit:{from:"mars",to:"orbit",name:"Red planet samples",kind:"Survey courier",cargo:"Iron-rich cores",units:3,reward:730,frontier:true},
+ marsEuropa:{from:"mars",to:"europa",name:"Ice station provisions",kind:"Frontier cargo",cargo:"Greenhouse produce",units:4,reward:950,frontier:true},
+ marsEuropaHeavy:{from:"mars",to:"europa",name:"Polar infrastructure",kind:"Trusted freight",cargo:"Drill modules",units:8,reward:1450,frontier:true,contact:2,upgrade:"hold"},
+ europaMars:{from:"europa",to:"mars",name:"Cryogenic supplies",kind:"Frontier freight",cargo:"Insulated coolant modules",units:4,reward:940,frontier:true},
+ europaResearch:{from:"europa",to:"mars",name:"Subsurface ice study",kind:"Research commission",cargo:"Recovered ice analysis",units:2,reward:1100,frontier:true,contact:1,upgrade:"survey",discovery:"cryo"},
+ europaHeavy:{from:"europa",to:"mars",name:"Polar processing equipment",kind:"Trusted freight",cargo:"Ice processing modules",units:8,reward:1480,frontier:true,contact:2,upgrade:"hold"}
+});
+Object.assign(goods,{mars:"Rare-earth concentrates",europa:"Cryogenic coolant"});
+Object.assign(marketPrices.orbit,{mars:225});
+Object.assign(marketPrices,{mars:{mars:94,orbit:232,europa:265},europa:{europa:98,mars:276}});
+for(const [from,to] of [["orbit","mars"],["mars","orbit"],["mars","europa"],["europa","mars"]])for(const units of [2,8]){
+ jobs["trade_"+from+"_"+to+"_"+units]={from,to,name:goods[from]+" · "+units+" units",kind:"Interplanetary shipment",cargo:goods[from],units,trade:true,frontier:true,reward:0};
+}
+encounters.push(
+ {title:"The red horizon",text:"A dust front sweeps over the Martian landing corridor. Local navigators request updated terrain readings.",choices:[{label:"Chart the dust boundary",detail:"+70 cr · +1 game hour",hours:1,bonus:70,result:"The landing team receives a detailed chart."},{label:"Report the clear corridor",detail:"+100 cr · no delay",hours:0,bonus:100,result:"The navigator confirms a safe approach."}]},
+ {title:"Ice light",text:"Sunlight catches a ridge on Europa. Researchers offer a fee for observations of the unusual surface pattern.",choices:[{label:"Record a spectral scan",detail:"+65 cr · +1 game hour",hours:1,bonus:65,result:"The research team adds the scan to its atlas."},{label:"Send a quick image",detail:"+100 cr · no delay",hours:0,bonus:100,result:"Your image earns a research payment."}]},
+ {title:"Deep-space relay",text:"A long-range relay requests a communications check as your ship passes between planets.",choices:[{label:"Verify the signal chain",detail:"+65 cr · +1 game hour",hours:1,bonus:65,result:"The relay network receives your diagnostics."},{label:"Send a priority ping",detail:"+100 cr · no delay",hours:0,bonus:100,result:"The relay confirms a strong link."}]}
+);
+export const MARS_COST=2400;
+export const marsModules={
+ habitat:{name:"Habitat module",cost:750,description:"+8 workforce"},
+ solar:{name:"Sun-tracking array",cost:650,description:"+14 power"},
+ extractor:{name:"Mineral extraction",cost:1100,description:"+8 concentrate output capacity"},
+ greenhouse:{name:"Pressurized greenhouse",cost:1200,description:"+5 produce output capacity"},
+ cryo:{name:"Ice reclamation plant",cost:1450,description:"+18 water · requires Europa ice technology",unlock:"cryo"}
+};
+export const charterRoutes={
+ ares:{name:"Meridian–Ares supply charter",cost:2200,net:42,location:"mars",contact:2,description:"Contracted carrier supplies independent cargo to Mars; +42 cr/h net."},
+ pelagic:{name:"Ares–Pelagic research charter",cost:2800,net:65,location:"europa",contact:2,unlock:"cryo",description:"Contracted carrier transports research supplies; +65 cr/h net."}
+};

@@ -64,6 +64,21 @@ failWrite=true;click('expand','utilities');eq(mem.get(KEY),stable);ok(status().i
 failWrite=false;
 const legacy={...fresh()}; for(const k of ['simMs','growthCarry','location','mission','pending','serial','completed','contacts','discoveries','signalVisited'])delete legacy[k];legacy.schema=1;
 mem.set(KEY,JSON.stringify(legacy));mem.set('idle-world:space-enterprise:save','legacy-bytes');
-await open();eq(read().schema,3);eq(mem.get(RECOVERY_KEY),JSON.stringify(legacy));eq(mem.get('idle-world:space-enterprise:save'),'legacy-bytes');ok(status().includes('preserved'));
+await open();eq(read().schema,4);eq(mem.get(RECOVERY_KEY),JSON.stringify(legacy));eq(mem.get('idle-world:space-enterprise:save'),'legacy-bytes');ok(status().includes('preserved'));
+// Expand from a genuine schema-3-shaped existing save with a mature cash reserve.
+const prior={...fresh(),schema:3,credits:"25000000000"};delete prior.mars;delete prior.charters;delete prior.contacts.mars;delete prior.contacts.europa;
+mem.set(KEY,JSON.stringify(prior));await open();eq(read().schema,4);eq(mem.get(KEY+":pre-t04"),JSON.stringify(prior));
+click('view','enterprise');click('upgrade','range');click('upgrade','survey');
+click('view','travel');click('target','orbit');click('travel','orbit');
+click('view','jobs');ok(content().includes('Ares site charter'));click('accept','orbitAres');click('travel','mars');
+ok(content().includes('En route to Ares Haven'));await open();ok(content().includes('En route to Ares Haven'));click('resolve','1');click('deliver');
+ok(read().discoveries.includes('ares'));click('marsView');ok(content().includes('Establish a frontier colony'));click('foundMars');ok(read().mars);
+click('buildMars','greenhouse');eq(read().mars.greenhouse,1);click('colonyFocus','lunar');ok(content().includes('Lunar Colony'));click('colonyFocus','mars');ok(content().includes('Colony modules'));
+click('view','jobs');click('accept','marsEuropa');click('travel','europa');click('resolve','1');click('deliver');ok(content().includes('Subsurface ice study'));
+click('accept','europaResearch');click('travel','mars');click('resolve','1');click('deliver');ok(read().discoveries.includes('cryo'));
+click('marsView');click('buildMars','cryo');eq(read().mars.cryo,1);
+click('view','enterprise');click('charter','ares');ok(read().charters.includes('ares'));ok(content().includes('charters 42 cr'));
+click('view','jobs');click('accept','marsEuropa');click('travel','europa');click('resolve','1');click('deliver');
+click('view','enterprise');click('charter','pelagic');ok(read().charters.includes('pelagic'));ok(content().includes('charters 107 cr'));
 mem.set(KEY,'invalid json');await open();ok(content().includes('Save unavailable'));eq(mem.get(KEY),'invalid json');
 console.log(assertions+' interface-handler assertions passed (mock DOM, not a real browser)');

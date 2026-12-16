@@ -22,3 +22,11 @@ details label input{display:block;max-width:100%;margin-top:6px;color:inherit}su
 .upgrade{border-top:1px solid #43536a;padding:10px 0}
 .upgrade button{width:100%}
 @media(max-width:380px){#navigation button{font-size:11px;padding:8px 3px}.flight-map svg{max-height:160px}}
+
+/* T04: six-port system map stays proportional and compact on tablets. */
+.travel-map{max-width:480px;margin-inline:auto}
+.travel-map.flight-map{max-width:100%}
+.flight-map svg{max-height:210px}
+.colony-switch{margin:8px 0}
+.colony-switch button{flex:1}
+@media(max-width:380px){.flight-map svg{max-height:155px}.pin-label{font-size:10px}}

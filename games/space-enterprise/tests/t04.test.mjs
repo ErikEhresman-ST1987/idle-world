@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {fresh,foundMars,buildMars,charter} from '../colony.js';
+import {derive,marsStats,advance,reconcile} from '../economy.js';
+import {validate,migrate,write,read} from '../save.js';
+import {accept,cancel,travel,resolve,deliver,offers,marketOffers,upgrade,travelInfo} from '../adventure.js';
+import {KEY,T03_RECOVERY_KEY,SCALE,HOUR,jobs,quote,eligible} from '../definitions.js';
+import {mapScene,marsScene,destinationScene,encounterScene} from '../scenes.js';
+let n=0;const ok=(v,m)=>{assert.ok(v,m);n++},eq=(a,b,m)=>{assert.deepEqual(a,b,m);n++};
+const start=fresh(1700000000000);
+function finish(s,key,choice=1){const a=accept(s,key);ok(a,"accept "+key);const j=jobs[key],f=travel(a,j.to);ok(validate(f));eq(f.simMs-a.simMs,travelInfo(a,j.to).hours*HOUR);const p=migrate(JSON.parse(JSON.stringify(f)));eq(p,f);const r=resolve(p,choice);ok(validate(r));ok(!resolve(r,choice));const d=deliver(r);ok(validate(d));ok(!deliver(d));return d}
+function prior(s){const {mars,charters,...rest}=s;const {mars:m,europa:e,...contacts}=s.contacts;return {...rest,schema:3,contacts}}
+const legacy=prior(start);eq(migrate(legacy),start);
+const t03=upgrade(start,"hold"),pending=travel(accept(t03,"lunarOrbit"),"orbit");
+eq(migrate(prior(pending)),pending);
+const market=accept(t03,"trade_lunar_orbit_8");eq(migrate(prior(market)),market);eq(quote(market,jobs[market.mission.key]),quote(migrate(prior(market)),jobs[market.mission.key]));
+let mem=new Map([[KEY,JSON.stringify(prior(pending))],["idle-world:space-enterprise:save","legacy"],[KEY+":pre-t03","old"]]);
+globalThis.localStorage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
+const raw=read();write(migrate(JSON.parse(raw)),raw,{preserve:true});eq(mem.get(T03_RECOVERY_KEY),raw);eq(mem.get(KEY+":pre-t03"),"old");eq(mem.get("idle-world:space-enterprise:save"),"legacy");
+ok(!travel(travel(start,"orbit"),"mars"));ok(!accept(travel(start,"orbit"),"orbitAres"));ok(!upgrade({...start,credits:"0"},"range"));ok(!foundMars(start));ok(!validate({...start,location:"mars"}));ok(!validate({...start,mars:{habitat:1,solar:1,extractor:1,greenhouse:0,cryo:0}}));
+let s=upgrade(start,"range");eq(BigInt(start.credits)-BigInt(s.credits),2700n*SCALE);s=travel(s,"orbit");ok(offers(s).some(([k])=>k==="orbitAres"));s=finish(s,"orbitAres");eq(s.location,"mars");ok(s.discoveries.includes("ares"));ok(!buildMars(s,"solar"));ok(!foundMars(s));ok(!travel(s,"lunar"));
+s=finish(s,"marsOrbit");ok(!accept(s,"orbitAres"));s=finish(s,"orbitMars");eq(s.contacts.mars,2);
+const cashBefore=BigInt(s.credits);ok(cashBefore>=2400n*SCALE,"Mars affordable through productive actions");s=foundMars(s);eq(BigInt(s.credits),cashBefore-2400n*SCALE);ok(validate(s));ok(!foundMars(s));ok(marsStats(s).net>0);ok(!buildMars(s,"cryo"));ok(marsScene(s).includes("Ares Haven"));ok(mapScene(s).includes("440"));ok(destinationScene("europa").includes("Europa"));for(let i=10;i<13;i++)ok(encounterScene(i).includes("<svg"));
+let cashRich={...s,credits:"20000000000"};let after=buildMars(cashRich,"greenhouse");ok(validate(after));ok(marsStats(after).produce>0);ok(marsStats(after).ore<8);after=buildMars(after,"habitat");after=buildMars(after,"solar");ok(marsStats(after).produce>0);ok(!buildMars(travel(after,"orbit"),"solar"));ok(!charter({...cashRich,contacts:{...cashRich.contacts,mars:1}},"ares"));
+cashRich=charter(cashRich,"ares");ok(validate(cashRich));ok(!charter(cashRich,"ares"));eq(derive(cashRich).charterNet,42);
+const a=advance(cashRich,HOUR).state;let b=cashRich;for(let i=0;i<60;i++)b=advance(b,60000).state;eq(a,b,"full enterprise partition invariant");const off=reconcile(cashRich,cashRich.last+24*HOUR);eq(off.elapsed,12*HOUR);eq(reconcile(off.state,off.state.last).state,off.state);
+cashRich=travel(cashRich,"orbit");cashRich=upgrade(cashRich,"survey");cashRich=travel(cashRich,"mars");cashRich=finish(cashRich,"marsEuropa");ok(offers(cashRich).some(([k])=>k==="europaResearch"));cashRich=finish(cashRich,"europaResearch");ok(cashRich.discoveries.includes("cryo"));ok(!accept(cashRich,"europaResearch"));cashRich=buildMars(cashRich,"cryo");eq(marsStats(cashRich).water,28);cashRich=finish(cashRich,"marsEuropa");cashRich=charter(cashRich,"pelagic");ok(validate(cashRich));eq(derive(cashRich).charterNet,107);ok(!charter(cashRich,"pelagic"));
+const trade="trade_europa_mars_2";ok(marketOffers(cashRich).some(([k])=>k===trade));const q=quote(cashRich,jobs[trade]),p=accept(cashRich,trade);eq(BigInt(cashRich.credits)-BigInt(p.credits),BigInt(q.cost)*SCALE);eq(cancel(p).credits,cashRich.credits);const arr=resolve(travel(p,"mars"),1);const sold=deliver(arr);eq(BigInt(sold.credits)-BigInt(arr.credits),BigInt(q.reward+arr.mission.bonus)*SCALE);
+const zero={...sold,credits:"0"};ok(travel(zero,"orbit"));ok(accept(zero,"marsOrbit"));ok(!accept(zero,"trade_mars_orbit_2"));ok(!validate({...sold,charters:["ares","ares"]}));ok(!validate({...sold,mars:{...sold.mars,cryo:9}}));ok(!validate({...sold,contacts:{...sold.contacts,mars:999}}));
+console.log("Frontier itinerary founded Mars from 3000 starting credits after "+s.completed+" interplanetary assignments; enterprise net "+derive(s).net.toFixed(1)+" cr/h.");
+console.log(n+" T04 expansion assertions passed");
