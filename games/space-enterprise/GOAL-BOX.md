@@ -1,17 +1,36 @@
-# Space Enterprise — Colonial Tycoon Goal Box v2.0
-Updated 2026-12-12. Governing template: [Goal Box Base](https://github.com/ErikEhresman-ST1987/module-library/blob/main/planning/goal-box-base.md).
+# Space Enterprise — Tycoon Adventure Goal Box v3.0
+Updated 2026-12-15. [Canonical Goal Box Base](https://github.com/ErikEhresman-ST1987/module-library/blob/main/planning/goal-box-base.md) | [Foundation](PROJECT-FOUNDATION.md) | [Continuity](PROJECT-CONTINUITY.md).
 
-## Intended experience and core promise
-Develop a functioning interplanetary colonial enterprise, not merely an escalating credit counter. Open a colony overview, identify a need or opportunity, select a district, choose a facility within available capacity, observe its physical and economic consequences, and return later to a developing settlement. Financial growth enables meaningful decisions; it is not the sole reward. Different investment choices should produce distinct colonies.
-## Approved direction
-Colonial tycoon; district-based hybrid construction with automatic placement and limited expandable capacity; moderate economic simulation; hybrid colony overview and detailed district scenes, both elevated perspective with horizon, textured retro-futuristic hybrid style. Replace the original game on its existing production branch, not a parallel branch. Establish graphics and foundation first, then use substantial playable increments and real play rather than exhaustive advance planning.
-## Known destination and scale
-Existing browser/PWA delivery, phone and tablet focus, lightweight graphics and local ownership are retained goals. Interplanetary expansion is the destination; the old ten worlds are useful source material, not a mandatory initial content list. Proposed seven districts: center, residential, industrial, commercial, utilities, research, spaceport. Moderate simulation includes population, housing, employment, satisfaction, power/water, expenses, commercial demand, simplified production chains and automated trade. Exact implementations remain open.
-## Protected character and boundaries
-Avoid individual worker or shipment micromanagement, repetitive maintenance, mandatory prestige, absence punishment and unnecessary complexity. Keep controls accessible without obscuring scenery. Preserve legacy saves and recoverable code; no forced data deletion. No monetization.
-## Open questions
-Exact simulation/operating costs, district capacities, progression, events and later-world specialization. Research/personnel/legacy features are candidates, not automatically carried forward. Test enjoyment and pacing in actual play.
-## Mature experience test
-Would the player return because managing and developing the colony is interesting even when no immediate upgrade is affordable? Are choices consequential, visually evident and understandable on a phone?
-## Approval
-Individual direction decisions above approved in conversation by 2026-12-12. Consolidated Goal Box recorded at user request; Foundation v1.0 and initial Lunar three-district scope approved 2026-12-12; see Foundation for accepted save and offline contracts. See [continuity](PROJECT-CONTINUITY.md).
+## INTENDED_EXPERIENCE
+Own and develop a peaceful interplanetary enterprise through adventure, exploration and commerce. Begin with the Lunar home colony, a small starship and reachable destinations. Open the colony overview, identify a need or opportunity, choose whether to build or pursue an assignment, travel via a visible map, make meaningful decisions, and return with earnings, relationships, discoveries or technology that change what the enterprise can do. A representative session: take a delivery to a station, encounter a choice, complete the job, investigate a lead and invest returns in a new or improved facility. The colony develops during travel and when the player is away. A player may stop whenever desired, but must not be forced to stop because there is nothing to do.
+
+## PURPOSE_AND_CORE_PROMISE
+Wealth finances adventure; adventure grows the enterprise. The game is idle-capable, not idle-dependent. The home colony is a useful, visibly developing business and operational base, not an isolated credit counter. Personal enjoyment is the purpose; no monetization.
+
+## CORE_PLAYABLE_LOOP
+Identify opportunity → decide and equip/prepare → travel and act → encounter outcome, discovery or commercial reward → invest in colony/ship/relationships → unlock new opportunities. The tycoon loop (construct, produce, sell, expand) and adventure loop (travel, encounter, decide, discover) reinforce each other. Choices change capabilities or future options, not just numbers. Maintain useful at-home and away-from-home actions.
+
+## KNOWN_DESTINATION_AND_SCALE
+One interconnected enterprise with five mutually reinforcing domains:
+- Exploration: maps, destinations, short illustrated encounters and discoveries with lasting consequences.
+- Commerce: commercial job board, deliveries, contextual regional supply/demand and opportunities.
+- Contacts: recurring business relationships that open assignments, information and favorable terms.
+- Starship: capability-based upgrades (such as range or cargo capacity) that unlock meaningful opportunities, not flight-control complexity.
+- Technology: recoverable discoveries and knowledge that unlock tangible facilities or production improvements.
+Retain the three functioning Lunar districts (residential, industrial, utilities), overview and detailed district scenes, automatic placement and limited expandable capacity. Later districts, multiple worlds/colonies and automated trade routes are destination possibilities, not initial obligations. First adventure environment is a single ship, Lunar home and roughly three nearby destinations, introduced incrementally. Native lightweight browser/PWA, mobile-first for iPhone and iPad, local ownership and offline play remain required.
+
+## PROTECTED_CHARACTER_AND_BOUNDARIES
+- T01 operator accepted the zone structure, interface and graphics feel; retain elevated perspective, horizon and textured retro-hybrid native graphics, and improve only where needed. Clear touch controls and short readable encounter cards; no hidden primary navigation.
+- Active gameplay must offer meaningful productive actions without mandatory real-world wait, including at zero discretionary cash. Actions advance simulated time and colony production; bounded absence progression remains helpful, never punitive. No energy countdowns, forced prestige or debt spiral.
+- No violence-oriented gameplay, real-time flight/combat controls, individual worker/shipment micromanagement, lengthy dialogue, generic repetitive maintenance, or needless system complexity. Hazards use peaceful decisions with understandable costs and outcomes.
+- Preserve ER02 and T01 player data, recoverable code, accepted artwork, same production URL/main branch, and sibling games. Independently implement original content and mechanics; no external game assets, text or code reproduction.
+- Deepen a small playable region before adding broad world counts or fleets. Real play determines whether we keep, modify or remove a mechanic.
+
+## OPEN_QUESTIONS_AND_DISCOVERY
+Exact time conversion, mission and operating economics, pacing, destination roles, reward variety, contact progression, market movement, ship progression, event frequency and discovery paths remain provisional. Test whether adventure income and simulated production combine into a satisfying loop without trivial trips becoming a grind or exponential shortcut. Test balanced variety and meaningful decisions over at least a 15–30 minute session and across returns. Prior research is a reference, not evidence that these mechanics work in this game.
+
+## MATURE_EXPERIENCE_TEST
+Would the player willingly continue playing even when another building is not affordable, because exploration, trade, contacts, ship development and discoveries are interesting in their own right and visibly improve the enterprise? Can the player understand immediate options, costs and outcomes on a phone, then leave and return without loss or confusion?
+
+## APPROVAL
+T01 colonial zone/visual/interface direction accepted in actual player feedback; engagement and pacing explicitly failed the user's experience test. Tycoon-adventure direction, mature structure and high-priority research concepts adopted at the user's request on 2026-12-15. Updated Goal Box governs destination. Foundation v2 and increment order record the proposed implementation approach; no runtime implementation authorization inferred from this documentation request.
