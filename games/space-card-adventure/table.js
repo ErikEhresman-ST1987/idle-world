@@ -35,8 +35,8 @@ function edit(){
 function advance(){
  sel=[]
  while(s.phase==='play'&&s.turn===1)computer(s)
- if(s.phase==='response'&&(!s.turn||!s.response.budget))resolve(s)
- if(s.phase==='play'&&s.turn===1)return advance()
+ if(s.phase==='response'&&(!s.turn||!s.response.budget))resolveWithFeedback(s)
+ if(s.phase==="play"&&s.turn===1)return advance()
  save();render();window.scrollTo(0,0)
 }
 function toggle(i){sel=sel.includes(i)?sel.filter(j=>j!==i):sel.concat(i);render()}
@@ -44,7 +44,7 @@ function openHand(){redraw(s.p[0],sel);s.phase='play';advance()}
 function play(i){pay(s,i);sel=[];save();render()}
 function inspect(i){
  let x=s.p[0].hand[i],c=cards[x]
- info.innerHTML=tile(x,'',c.type==='Event'?'Discard after use · this turn only':'Remains deployed')+'<p>'+s.energy+' points available</p>'+btn('Play for '+c.cost,'info.close();play('+i+')',c.cost<=s.energy,'go')+btn('Cancel','info.close()')
+ info.innerHTML=tile(x,'',c.type==='Event'?'Discard after use · this turn only':'Remains deployed')+'<p>'+s.energy+' spending points available</p>'+btn('Play for '+c.cost,'info.close();play('+i+')',c.cost<=s.energy,'go')+btn('Cancel','info.close()')
  info.showModal()
 }
 function commit(m){attempt(s,m,s.p[0].field.map((_,i)=>i).filter(i=>!sel.includes(i)));advance()}
@@ -56,36 +56,100 @@ function obstacle(i){
 }
 function left(a){return a.budget-a.chosen.reduce((n,i)=>n+cards[a.options[i]].cost,0)}
 function discard(i){let p=s.p[0];p.trash.push(p.hand.splice(i,1)[0]);if(p.hand.length<=8)finish(s);advance()}
+function cost(n){return n+' point'+(n===1?'':'s')}
+function participating(p){return p.field.map((_,i)=>i).filter(i=>!sel.includes(i))}
+function gap(p,m){
+ const t=team(p,participating(p)),have=icons(t)+p.boost
+ const needs=missing(have,cards[m].icons)
+ const ship=!t.some(x=>cards[x].type==='Ship'),crew=!t.some(x=>cards[x].type==='Crew')
+ return {have,needs,ship,crew,text:[ship?'a ship':'',crew?'a crew member':'',needs?show(needs):''].filter(Boolean).join(' · ')}
+}
+function explain(m){
+ const p=s.p[0],c=cards[m],g=gap(p,m)
+ let rows=Object.keys(skills).filter(k=>c.icons.includes(k)).map(k=>{
+ let h=count(list(g.have),k),n=count(list(c.icons),k)
+ return '<p class="'+(h>=n?'ok':'warn')+'">'+skills[k]+' '+h+' / '+n+(h>=n?' ✓':' needed')+'</p>'
+ }).join('')
+ const helps=x=>g.ship&&cards[x].type==='Ship'||g.crew&&cards[x].type==='Crew'||list(cards[x].icons).some(k=>g.needs.includes(k))
+ let options=p.hand.map((x,i)=>helps(x)?btn(cards[x].name+' · '+cost(cards[x].cost),'info.close();inspect('+i+')',cards[x].cost<=s.energy):'').join('')
+ info.innerHTML='<h2>'+c.name+' · '+c.cost+' VP</h2>'+(p.done.includes(m)?'<p>Already completed.</p>':
+ '<p>Still needed · '+g.text+'</p>'+rows+
+ (sel.length?'<p>Check your team for cards left behind.</p>':'')+
+ (options?'<h3>Helpful cards in hand</h3><p>'+cost(s.energy)+' available</p>'+options:'<p>No matching card in hand. Draw for 1 point when available.</p>'))+
+ btn('Close','info.close()')
+ info.showModal()
+}
+function attemptButton(m){
+ return btn('Attempt '+cards[m].name+' · '+cards[m].cost+' VP',"commit('"+m+"')",true,'go attempt')
+}
 function missions(p,interactive){
- let ids=p.field.map((_,i)=>i).filter(i=>!sel.includes(i)),have=icons(team(p,ids))+p.boost
  return grid(p.missions,m=>{
- let done=p.done.includes(m),ok=interactive&&ready(p,ids,m),lack=missing(have,cards[m].icons)
- return tile(m,ok?"commit('"+m+"')":'',done?'✓ Scored':(ok?'Attempt →':interactive?(lack?'Need '+show(lack):'Need ship + crew'):'Open')+(p.cleared[m]?' · '+p.cleared[m]+' cleared':''))
+ if(!interactive)return tile(m,'',p.done.includes(m)?'✓ Scored':'Open')
+ if(p.done.includes(m))return tile(m,"explain('"+m+"')",'✓ Scored')
+ const clear=p.cleared[m]?' · '+p.cleared[m]+' cleared':''
+ if(ready(p,participating(p),m))return '<div class="ready">'+tile(m,'','✓ Ready'+clear)+attemptButton(m)+'</div>'
+ return tile(m,"explain('"+m+"')",'Need '+gap(p,m).text+clear+'<br>View requirements ›')
  })
+}
+function response(){
+ const a=s.response
+ const label=a.chosen.length?'Play obstacle'+(a.chosen.length>1?'s':'')+' against Explorer':'Allow Explorer to proceed'
+ return '<section class="zone rival"><h2>Explorer is attempting '+cards[a.m].name+' · '+cards[a.m].cost+' VP</h2>'+
+ '<p>Choose obstacles to stop the computer scoring. Explorer’s team has '+show(a.have)+'.</p>'+
+ '<h3>Obstacle points remaining · '+left(a)+' / '+a.budget+'</h3>'+
+ grid(a.options,(x,i)=>{
+ const short=missing(a.have,cards[x].icons),order=a.chosen.indexOf(i)
+ let effect=short?'Blocks · Explorer lacks '+show(short):'Explorer can pass'
+ let msg=order>=0?'Selected '+(order+1)+' · Tap to remove':cards[x].cost>left(a)?'Requires '+cost(cards[x].cost)+' · '+left(a)+' left':'Tap to select'
+ return tile(x,'obstacle('+i+')',effect+'<br>'+msg,order>=0)
+ })+
+ '<p>'+(a.chosen.some(i=>missing(a.have,cards[a.options[i]].icons))?'This will block the mission.':'Explorer will score '+cards[a.m].cost+' VP with this selection.')+'</p>'+
+ btn(label,'resolveWithFeedback(s);advance()',true,'go')+'</section>'
 }
 function board(p,r){
  if(s.phase==='over')return '<h2>'+s.result+'</h2>'+btn('Rematch','begin()',true,'go')+btn('Edit deck','leave()')+missions(p,false)
- if(s.phase==='opening')return '<h2>Opening hand</h2><p>'+(s.turn?'Explorer goes':'You go')+' first. Select any cards to replace once.</p>'+grid(p.hand,(x,i)=>tile(x,'toggle('+i+')',sel.includes(i)?'Replace':'Keep',sel.includes(i)))+btn(sel.length?'Replace '+sel.length+' & begin':'Keep hand','openHand()',true,'go')
+ if(s.phase==='opening')return '<h2>Opening hand</h2><p>'+(s.turn?'Explorer (computer) goes':'You go')+' first. Select any cards to replace once. Keep a ship and crew if possible.</p>'+grid(p.hand,(x,i)=>tile(x,'toggle('+i+')',sel.includes(i)?'Replace':'Keep',sel.includes(i)))+btn(sel.length?'Replace '+sel.length+' & begin':'Keep hand','openHand()',true,'go')
  if(s.phase==='discard')return '<h2>Discard to eight · choose '+(p.hand.length-8)+'</h2>'+grid(p.hand,(x,i)=>tile(x,'discard('+i+')'))
- if(s.phase==='response'){
- let a=s.response
- return '<h2>Explorer attempts '+cards[a.m].name+'</h2><p>Team has '+show(a.have)+'. Select obstacles in order. The first unmet requirement stops the attempt.</p><h2>'+left(a)+' of '+a.budget+' points left</h2>'+grid(a.options,(x,i)=>tile(x,'obstacle('+i+')',(a.chosen.includes(i)?'#'+(a.chosen.indexOf(i)+1)+' ':cards[x].cost>left(a)?'Too costly · ':'')+(missing(a.have,cards[x].icons)?'Blocks':'Passes'),a.chosen.includes(i)))+btn(a.chosen.length?'Resolve obstacles':'Allow mission','resolve(s);advance()',true,'go')
- }
- let have=icons(p.field.filter((_,i)=>!sel.includes(i)))+p.boost
- return '<div class="row"><b>Hand · '+p.hand.length+' / 8</b>'+btn('Draw · 1 ('+p.draw.length+' left)','play(-1)',s.energy>0&&(p.draw.length+p.trash.length)>0)+btn('End turn','finish(s);advance()')+'</div>'+grid(p.hand,(x,i)=>tile(x,'inspect('+i+')',cards[x].cost>s.energy?'Too costly':cards[x].type==='Event'?'This turn':'Deploy'))+
- '<h2>Mission team</h2><p>'+show(have)+'</p>'+ (p.boost?'<p class="ok">Included this turn · '+show(p.boost)+'</p>':'')+
- (p.field.length?'<small>Tap to leave cards behind. Each participating crew member allows one obstacle point, up to five before reductions.</small>'+grid(p.field,(x,i)=>tile(x,'toggle('+i+')',sel.includes(i)?'Left behind':'✓ Participating',!sel.includes(i))):'Play a ship and crew to attempt a mission.')+
- '<h2>Your missions</h2><small>Tap an eligible mission to attempt it and end your turn.</small>'+missions(p,true)
+ if(s.phase==='response')return response()
+ const ids=participating(p),available=p.missions.filter(m=>ready(p,ids,m)),have=icons(team(p,ids))+p.boost
+ const canDraw=s.energy>0&&(p.draw.length+p.trash.length)>0
+ const need=gap(p,p.missions[0])
+ const guide=available.length?'Ready to attempt · No spending points required. Attempting ends your turn.':
+ (need.ship||need.crew?'Your team needs '+[need.ship?'a ship':'',need.crew?'a crew member':''].filter(Boolean).join(' and ')+'. Select cards from your hand or rejoin deployed cards.':'Tap a mission to see which cards can supply its missing skills.')
+ return '<section class="panel" aria-live="polite">'+guide+available.map(attemptButton).join('')+
+ '<p>'+(canDraw?'You can draw another card for 1 point.':!available.length&&!p.hand.some(x=>cards[x].cost<=s.energy)?'Check your team selection or end your turn.':'')+'</p></section>'+
+ '<section class="zone"><div class="row"><h2>Your hand · '+p.hand.length+' / 8</h2>'+btn('Draw · 1 point','play(-1)',canDraw)+btn('End turn',available.length?"if(confirm(\'Skip your ready missions and end this turn?\')){finish(s);advance()}":'finish(s);advance()')+'</div><p>Tap a card to inspect and play. '+p.draw.length+' in draw pile.</p>'+
+ grid(p.hand,(x,i)=>tile(x,'inspect('+i+')',cards[x].cost>s.energy?'Requires '+cost(cards[x].cost)+' · you have '+s.energy:cards[x].type==='Event'?'Use this turn':'Deploy'))+'</section>'+
+ '<section class="zone team"><h2>Your deployed team</h2><p>'+show(have)+'</p>'+(p.boost?'<p class="ok">Included this turn · '+show(p.boost)+'</p>':'')+
+ (p.field.length?'<p>Tap to include or leave behind. Each crew member adds one obstacle point, up to five before reductions.</p>'+grid(p.field,(x,i)=>tile(x,'toggle('+i+')',sel.includes(i)?'Left behind':'✓ Participating',!sel.includes(i))):'No cards deployed yet.')+'</section>'+
+ '<section class="zone goals"><h2>Your missions</h2><p>Tap to check requirements. Green buttons attempt a mission and end your turn.</p>'+missions(p,true)+'</section>'
+}
+function resolveWithFeedback(state){
+ const a=state.response,who=state.turn?'Explorer':'Your team'
+ const block=a.chosen.map(i=>cards[a.options[i]]).find(c=>missing(a.have,c.icons))
+ resolve(state)
+ if(block)state.log[0]+=' · '+who+' lacked '+show(missing(a.have,block.icons))
+}
+function feedback(){
+ const seen=new Set()
+ return s.log.filter(line=>{
+ const match=/^(Explorer|You) (completed|failed) /.exec(line)
+ if(!match||seen.has(match[1]))return false
+ seen.add(match[1]);return true
+ }).map(line=>'<div class="result '+(line.includes('failed')?'warn':'ok')+'">'+line.replace(' failed ',' blocked on ').replace(' · Unopposed','')+'</div>').join('')
 }
 function render(){
- let y=window.scrollY
+ const y=window.scrollY
  if(!s)app.innerHTML=edit()
  else{
- let [p,r]=s.p
- app.innerHTML='<div class="bar row"><b>You '+score(p)+' · Explorer '+score(r)+'</b><span class="ok">'+(s.phase==='play'?s.energy+' points · Your turn':s.phase==='response'?'Your response':s.phase)+'</span></div>'+
- '<small>Round '+Math.min(30,1+Math.floor(s.moves/2))+' · Goal 100 VP + planet + space</small>'+
- (s.log.length?'<div class="panel">'+s.log.slice(0,2).join('<br>')+'</div>':'')+board(p,r)+
- '<details><summary>Explorer · '+r.field.length+' deployed · '+r.hand.length+' in hand</summary>'+grid(r.field,x=>tile(x))+missions(r,false)+'</details><details><summary>Match log</summary>'+s.log.join('<br>')+'</details>'+btn('Leave match','leave()')
+ const [p,r]=s.p
+ const title={opening:'Choose your opening hand',play:'Your turn · '+cost(s.energy)+' to spend',response:'Computer’s turn · Your obstacle response',discard:'Your turn · Discard',over:'Match complete'}[s.phase]
+ app.innerHTML='<div class="bar"><strong>'+title+'</strong><div class="row"><b>You '+score(p)+' VP</b><span>Explorer (computer) '+score(r)+' VP</span></div></div>'+
+ '<small>Round '+Math.min(30,1+Math.floor(s.moves/2))+' · Win with 100 VP + planet + space</small>'+
+ board(p,r)+
+ '<details class="zone rival"><summary>Explorer (computer) · '+r.field.length+' deployed · '+r.hand.length+' in hand</summary>'+grid(r.field,x=>tile(x))+missions(r,false)+'</details><details><summary>Match log</summary>'+s.log.join('<br>')+'</details>'+btn('Leave match','leave()')
+ const results=feedback()
+ if(results)app.innerHTML=app.innerHTML.replace('</small>','</small><aside aria-live="polite"><small>Latest mission results</small>'+results+'</aside>')
  }
  window.scrollTo(0,y)
 }
