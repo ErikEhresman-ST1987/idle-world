@@ -53,4 +53,7 @@ Initially exclude employee management, ingredient purchasing, inventory shortage
 - CR05: Restaurant progression, equipment upgrades, persistence, integrated testing.
 
 ## Current boundary
-Goal Box approved and saved. Implementation, graphics review, launcher integration and verification remain pending. Do not publish a launch URL before the game entry page exists.
+Goal Box approved and saved. Implementation, graphics review, launcher integration and verification remain pending. Do not publish a launch URL before the game entry page exists. 
+
+## Approved direction update — 2026-12-16
+CR11c is the accepted stable gameplay baseline across all four restaurants, five shifts and three difficulties. The current goal extends the original cooking loop with optional business opportunities: events and catering contracts that give existing shifts short-term purpose. No real-world deadlines or compulsory administrative mechanics. The single active development priority is CR12; reputation, additional restaurants and broader business expansion are parked independent options, not scheduled commitments. See [Business Opportunities and Future Options](BUSINESS-OPPORTUNITIES.md) for the approved direction and proposed first playable scope. Earlier baseline timing and difficulty proposals are superseded by the accepted CR11c implementation.
