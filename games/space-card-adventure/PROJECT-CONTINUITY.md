@@ -1,38 +1,25 @@
-# Project continuity — Space Card Adventure
+# Orion’s Odyssey — Project continuity
 
-**December 17, 2026 · Planning complete · Implementation awaiting authorization**
+**C01 · Practice match · December 17, 2026**
 
-[Goal Box](GOAL-BOX.md) governs the intended experience. [Foundation](PROJECT-FOUNDATION.md) governs gameplay and technical decisions. [B01–B06 research](research/card-mechanics-balancing.md) retains supporting evidence and superseded experiments.
+[Goal Box](GOAL-BOX.md) · [Foundation](PROJECT-FOUNDATION.md) · [Research](research/card-mechanics-balancing.md)
 
-## Current checkpoint
+Idle Games lives in ErikEhresman-ST1987/idle-world on main. The game retains the space-card-adventure directory. The operator named the game Orion’s Odyssey and authorized C01 and the launcher position immediately above Space Enterprise. Pre-C01 recovery point [6917b38](https://github.com/ErikEhresman-ST1987/idle-world/commit/6917b38b96887b5874508ee91b3a3a10d5bf3c8d). Revert only C01 changes if recovery is needed.
 
-Repository `ErikEhresman-ST1987/idle-world`, branch `main`, directory `games/space-card-adventure/`. GitHub Pages is the intended host. The folder name is provisional. The last pre-Foundation checkpoint is [06bb6ee](https://github.com/ErikEhresman-ST1987/idle-world/commit/06bb6eee307bdbef6a2d8d9ac95ca2542ed816e9).
+## First playable match
 
-The approved planning documents and research are the starting point. No game code, production cards, AI, launcher entry, deployment or playtest results exist for this game. Keep the launcher, other games, their caches and saves untouched during isolated development.
+The launcher points to this folder. index.html and orbit.svg provide the practice interface and original illustration. match.js owns the 33-design practice catalog, rules and normal Explorer decisions. table.js owns editing, presentation and local practice storage under idle-world:space-card-adventure:C01. Keep this separate from future owned collections. The three editable selections open with a suggested build. Revisit whether hands and decks support multiple strategies through real play.
 
-## Decisions to preserve
+Provisional rulings for C01: random first player, one ship and one crew minimum, events last the turn, unspent points expire, and unneeded challenges return to the bottom. All practice obstacles stop the attempt on failure. Only passed challenges reduce future opposition. A 30-round draw bounds repeated failures. Verify recurring blockers and skill-poor decks through play. The Explorer uses public information, its own cards and immediate skill needs. It favors small teams and affordable blocking responses. Additional personalities, permanent rewards, backups, production artwork, offline installation and full collection progression remain deferred.
 
-- Build a competitive mission race with collectible progression. Players choose their personal deck, obstacles and missions. Randomness belongs in starter collections, packs and shuffles. Earlier preset-deck and automatically assembled match-deck proposals were discarded.
-- Use one renewable allowance for drawing and playing. The first test uses 24 personal cards, 12 obstacles, five missions, a six-card hand and six spending points. These values may change after complete matches.
-- The rival can respond to a mission even during the human turn, and vice versa. Preserve that interaction when saving or pausing.
-- Start with one normal Explorer. Defer general AI tooling and additional opponents until the first match demonstrates useful behavior.
+## Evidence and next check
 
-## Proposed first increment — C01
+100 local simulated matches finished with a winner, checking personal and obstacle totals and nonnegative spending. A Node harness exercised editing, redraw, deployment, human obstacle responses, saving and restoring response state, rematch and leaving. The local Chromium executable was absent. No physical Safari, visual, offline, or human balance acceptance yet. Verify Pages separately.
 
-**Can a player build a deck, finish a fair match and identify one change they want to try next?**
-
-Use a reduced original catalog with enough owned copies and alternatives for meaningful choices on both sides. Verify actual deck legality and reachable victory before sizing the catalog. Include deck selection, personal missions, drawing and deployment, obstacle decisions on both turns, scoring, match outcome and restart. Keep test data isolated from future permanent collections. Defer full booster progression, the 84-design catalog and launcher integration.
-
-Before coding, settle the smallest missing rules through a paper walkthrough. Check the first player, minimum ship and crew requirements, temporary effect expiry, whether unused spending can be forfeited, and how to treat selected obstacles left unresolved after an early stop. Define empty-pile behavior and a fair ending when neither player can progress. A failed obstacle can repeat without increasing the overcome count. Check that this cannot indefinitely block a match.
-
-**Verification and stop point.** Inspect the latest branch and preserve its checkpoint before changing files. Test both starting sides, human obstacle selection, AI legality, exact spending, repeat attempts, qualification with insufficient points and sufficient points without qualification. Check interruption during a response and replay without stale state. Smoke-test sibling navigation and saves. Roll back only the isolated game changes if necessary. Stop after a playable match and device feedback. Record what was actually tested and what to keep, modify or remove.
+On iPhone and iPad, open from Idle Games, swap a card, start, redraw, deploy, attempt missions and obstruct the rival. Reload at a response, finish and replay. Check sibling links and existing saves. Ask whether the player can identify a deck or play change worth trying. Keep, modify or remove based on that play before expanding.
 
 ## Conditional follow-up
 
-1. **Collection and replay.** Does winning lead to an interesting deck change? Exercise starter generation, earned packs, multiple decks, duplicate limits and backup recovery. Decide how a fully collected rarity pays out and test overlapping milestone awards.
-2. **Card presentation and scale.** Can players recognize six representative designs in hand and inspect them comfortably? Run this review as early as useful, before volume production. Expand content and opponents only where play supports it.
-3. **Release readiness.** Verify offline start, resume, update safety, saved collection compatibility and scoped launcher integration on target devices before declaring release readiness.
-
-Combine or reorder follow-up work when evidence warrants it. Keep one handoff here. No gameplay or reusable AI results have been verified yet.
-
-**Next decision:** Authorize C01 implementation after reviewing the remaining rule choices. The current approval covers creation and commit of the planning documents only.
+- Add a persistent randomized collection, multiple decks and earned boosters. Test overlapping rewards, full rarity pools, recovery and duplicate protection.
+- Review six representative illustrations at hand size and enlarged before scaling. Expand opponents and content only as useful.
+- Verify offline startup, scoped caches, updates, device layouts and save compatibility before full release.
