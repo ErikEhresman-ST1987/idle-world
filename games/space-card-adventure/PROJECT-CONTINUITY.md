@@ -1,12 +1,24 @@
 # Orion’s Odyssey — Project continuity
 
-**C01a · Practice match · December 17, 2026**
+**C01b · Practice match · December 17, 2026**
 
 [Goal Box](GOAL-BOX.md) · [Foundation](PROJECT-FOUNDATION.md) · [Research](research/card-mechanics-balancing.md)
 
 Idle Games lives in ErikEhresman-ST1987/idle-world on main. The game retains the space-card-adventure directory. The operator named the game Orion’s Odyssey and authorized C01 and the launcher position immediately above Space Enterprise. Pre-C01 recovery point [6917b38](https://github.com/ErikEhresman-ST1987/idle-world/commit/6917b38b96887b5874508ee91b3a3a10d5bf3c8d). Revert only C01 changes if recovery is needed.
 
-## First playable match
+## C01b · Current practice experiment
+
+The first iPad win took four rounds. Spending, mission timing and the reason to limit crew were unclear. C01a also resolved player attempts without asking Explorer to defend. The table now uses the same defense decision as the engine tests, including in resumed games.
+
+For new games this experiment supersedes the earlier numbers in the foundation. Spend three points a turn. Reach 125 VP with both mission types. Each side shuffles all eight existing missions separately and exposes three. A success replaces that mission while supplies last. A block leaves it open. Personal and obstacle decks remain editable. Mission selection is suspended during this test. The old five-card selection remains in the saved deck for compatibility. An existing match without a mission queue retains six points, 100 VP and fixed missions. Rematch starts C01b.
+
+Review the opening missions before choosing redraws. Hand cards identify useful missions. Attempt buttons preview the rival’s obstacle allowance for the selected team. The last turn for each side lists round, plays, draws and outcome. The match log has more detail.
+
+Node verification used 2,000 shuffled seeds with both starting orders, suggested decks, mirrored Explorer decisions and event redraws. The 4,000 games averaged 8.19 rounds with 2,215 first-player wins, no draws and 23,486 successes in 44,304 attempts. Mission and personal card counts held throughout. Simulated UI checks covered a live defense, blocked and successful replacement behavior, save restoration, original rules, both victory conditions and rematch. Baseline simulations already used defense, so they cannot quantify the effect of the earlier interface bug.
+
+Human acceptance pending. On iPad check whether spending the final point, choosing a mission and leaving crew behind feel consequential. Watch first-player advantage and inaccessible missions with specialized decks. No device, timing or offline verification yet. Recovery point 273856a. Keep expansion on hold.
+
+## First playable match (historical)
 
 The launcher points to this folder. index.html and orbit.svg provide the practice interface and original illustration. match.js owns the 33-design practice catalog, rules and normal Explorer decisions. table.js owns editing, presentation and local practice storage under idle-world:space-card-adventure:C01. Keep this separate from future owned collections. The three editable selections open with a suggested build. Revisit whether hands and decks support multiple strategies through real play.
 
