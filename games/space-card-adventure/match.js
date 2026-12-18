@@ -55,28 +55,55 @@ function pay(s,i){
 function exposure(p,m,t){
  return Math.max(0,Math.min(5,t.filter(x=>cards[x].type==='Crew').length)-(p.cleared[m]||0))
 }
+function disruptions(s){return s.rules==='C01c-4'}
+function isDisruption(s,x){return disruptions(s)&&x==='C'}
+function obstacleDraws(s,budget){return budget&&disruptions(s)?Math.max(2,budget):budget}
 function attempt(s,m,ids){
  let p=s.p[s.turn],r=s.p[1-s.turn]
- if(!ready(p,ids,m)||new Set(ids).size!==ids.length)return
+ if(s.phase!=='play'||!ready(p,ids,m)||new Set(ids).size!==ids.length)return
  let t=team(p,ids),budget=exposure(p,m,t)
  let options=[]
- for(let i=0;i<budget;i++)options.push(take(r.obs,r.used))
+ for(let i=0;i<obstacleDraws(s,budget);i++)options.push(take(r.obs,r.used))
  s.response={m,budget,options,have:icons(t)+p.boost,chosen:[]}
  s.phase='response'
 }
-function resolve(s){
- let {m,budget,options,have,chosen}=s.response,p=s.p[s.turn],r=s.p[1-s.turn]
- if(new Set(chosen).size!==chosen.length||chosen.reduce((v,i)=>v+cards[options[i]].cost,0)>budget)return
- let blocked=false,notes=[]
- options.forEach((x,i)=>{if(!chosen.includes(i))r.obs.push(x)})
+// Predict the selected sequence without changing state. Only existing action points can pay.
+function obstacleOutcome(s,chosen=s.response.chosen,accept=true){
+ const a=s.response
+ if(!a||!Array.isArray(chosen)||new Set(chosen).size!==chosen.length||chosen.some(i=>!Number.isInteger(i)||!cards[a.options[i]])||chosen.reduce((v,i)=>v+cards[a.options[i]].cost,0)>a.budget)return null
+ let paid=0,blocked=false,steps=[]
  for(let i of chosen){
- let x=options[i]
- if(blocked){r.obs.push(x);continue}
- r.used.push(x)
- blocked=!!missing(have,cards[x].icons)
- notes.push(cards[x].name+(blocked?' blocked':' cleared'))
+  const x=a.options[i],need=missing(a.have,cards[x].icons)
+  if(!need)steps.push({i,x,need,result:'cleared'})
+  else if(isDisruption(s,x)&&accept&&s.energy>paid){paid++;steps.push({i,x,need,result:'paid'})}
+  else{blocked=true;steps.push({i,x,need,result:'blocked'});break}
  }
- p.cleared[m]=(p.cleared[m]||0)+notes.length-Number(blocked)
+ return {steps,paid,blocked}
+}
+function resolve(s,accept=true){
+ if(!['response','payment'].includes(s.phase))return false
+ const outcome=obstacleOutcome(s,s.response.chosen,accept)
+ if(!outcome)return false
+ let {m,options}=s.response,p=s.p[s.turn],r=s.p[1-s.turn]
+ let {steps,paid,blocked}=outcome
+ const played=new Set(steps.map(step=>step.i))
+ options.forEach((x,i)=>{if(!s.response.chosen.includes(i))r.obs.push(x)})
+ for(let i of s.response.chosen)if(!played.has(i))r.obs.push(options[i])
+ s.energy-=paid
+ const notes=steps.map(({x,need,result})=>{
+  r.used.push(x)
+  if(result==='paid')return cards[x].name+' overcome by spending 1 action point'
+  if(result==='blocked'){
+   const shortage=Object.keys(skills).filter(k=>need.includes(k)).map(k=>skills[k]+' '+count(list(need),k)).join(', ')
+   return cards[x].name+' blocked · lacked '+shortage+(isDisruption(s,x)?(!accept&&s.energy>0?' · payment declined':' · no action point remaining'):'')
+  }
+  return cards[x].name+' cleared'
+ })
+ p.cleared[m]=(p.cleared[m]||0)+steps.length-Number(blocked)
+ if(!notes.length&&disruptions(s)){
+  const affordable=options.some(x=>cards[x].cost<=s.response.budget)
+  notes.push(!s.response.budget?'No obstacle allowance':!affordable?'No affordable obstacle':'No obstacle played')
+ }
  let next=''
  if(!blocked){
   p.done.push(m)
@@ -89,7 +116,7 @@ function resolve(s){
  recap(s,s.log[0])
  s.response=null
  if(won(p)){s.phase='over';s.result=s.turn?'Explorer wins':'You win';return}
- finish(s)
+ finish(s);return true
 }
 function finish(s){
  let p=s.p[s.turn];p.boost=''
@@ -102,12 +129,30 @@ function finish(s){
  if(++s.moves>=60){s.phase='over';s.result='Draw · 30 rounds';return}
  s.turn=1-s.turn;s.energy=p.queue?3:6;s.phase='play'
 }
-function defend(s,settle=resolve){
- let a=s.response
- let i=a.options.findIndex(x=>cards[x].cost<=a.budget&&missing(a.have,cards[x].icons))
- a.chosen=i<0?[]:[i];settle(s)
+// Same public-information search used in FixedMid research: block first, then force spending.
+function bestDefense(s){
+ const a=s.response
+ if(!disruptions(s)){
+  const i=a.options.findIndex(x=>cards[x].cost<=a.budget&&missing(a.have,cards[x].icons))
+  return i<0?[]:[i]
+ }
+ let best=[],high=0
+ function visit(chosen,budget){
+  const outcome=obstacleOutcome(s,chosen),value=outcome.blocked?100:outcome.paid*10
+  if(value>high||(value===high&&chosen.length<best.length)){high=value;best=chosen}
+  if(outcome.blocked)return
+  for(let i=0;i<a.options.length;i++){
+   const c=cards[a.options[i]]
+   if(chosen.includes(i)||c.cost>budget||!missing(a.have,c.icons))continue
+   visit([...chosen,i],budget-c.cost)
+  }
+ }
+ visit([],a.budget);return best
 }
-function computer(s){
+function defend(s,settle=resolve){
+ s.response.chosen=bestDefense(s);settle(s)
+}
+function computer(s,reserve=disruptions(s)){
  let p=s.p[s.turn],goals=p.missions.filter(m=>!p.done.includes(m))
  while(s.energy){
  let base=icons(p.field)+p.boost, best=-1, high=0
@@ -122,6 +167,7 @@ function computer(s){
  value/=c.cost
  if(value>high){high=value;best=i}
  })
+ if(reserve&&s.energy===1&&goals.some(m=>ready(p,p.field.map((_,i)=>i),m)))break
  let before=s.energy;pay(s,best);if(s.energy===before)break
  }
  let ids=p.field.map((_,i)=>i)
@@ -139,5 +185,5 @@ function start(deck,turn){
   side.queue=shuffle(list('12345678'))
   side.missions=side.queue.splice(0,3)
  }
- return {p,turn,moves:0,phase:'opening',energy:3,log:[]}
+ return {rules:'C01c-4',p,turn,moves:0,phase:'opening',energy:3,log:[]}
 }

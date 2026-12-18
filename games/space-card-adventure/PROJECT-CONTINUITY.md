@@ -1,12 +1,24 @@
 # Orion’s Odyssey — Project continuity
 
-**C01b · Practice match · December 17, 2026**
+**C01c-4 · Disruption practice match · December 18, 2026**
 
 [Goal Box](GOAL-BOX.md) · [Foundation](PROJECT-FOUNDATION.md) · [Research](research/card-mechanics-balancing.md)
 
 Idle Games lives in ErikEhresman-ST1987/idle-world on main. The game retains the space-card-adventure directory. The operator named the game Orion’s Odyssey and authorized C01 and the launcher position immediately above Space Enterprise. Pre-C01 recovery point [6917b38](https://github.com/ErikEhresman-ST1987/idle-world/commit/6917b38b96887b5874508ee91b3a3a10d5bf3c8d). Revert only C01 changes if recovery is needed.
 
-## C01b · Current practice experiment
+## C01c-4 · Current practice experiment
+
+Approved December 18 following [mixed obstacle research](research/mixed-obstacle-research.md). On iPad C01b lasted seven rounds but Explorer lost decisively and obstacle choices remained unclear. This slice tests whether reserving one point and selecting affordable obstacles creates understandable consequences.
+
+New matches mark rules C01c-4. Three action points, 125 VP, rotating missions, decks and victory conditions remain unchanged. Positive obstacle allowance draws at least two cards, without increasing its spending budget. Zero draws none. Both Solar Flare copies in the suggested deck are disruptions (cost 2, Science 2 + Engineering 1). All other designs remain barriers. Custom decks remain editable under the existing three-copy cap. If required skills are missing, pay one remaining action point per disruption or fail. Passing counts toward cleared opposition as before. Explorer uses the tested public-information sequence search and reserves its last point when an attempt is ready; no wider AI changes. The table previews costs and outcomes and persists an explicit human payment choice before resolution. Existing C01/C01b matches without the new rules marker retain their original obstacle draw, barrier and spending policies and storage namespace. Rematch starts the new rules.
+
+Recovery checkpoint [37a273a](https://github.com/ErikEhresman-ST1987/idle-world/commit/37a273a0023616488510edce5cfe2073ead3e666). If reverting while a C01c-4 payment is pending, finish that match or retain its saved data before loading earlier code. New pending phase is not supported by older code.
+
+Verification: 15 focused Node checks passed (zero/one-point allowance, legacy rules, skills, payment/reload/decline, no-point block, Explorer equivalent, defense preference, multiple disruptions, invalid selection, victory duplicate protection, same storage, rematch). Existing UI interaction harness and 100-game conservation harness passed. 12,000 engine simulations (1,000 seeds × two seats × two starting orders per strategy comparison) preserved card totals, budgets, outcomes and win rules. Reserve vs spend: 54.825% reserve wins, 8.554 rounds, 23,826/46,756 successes, 1,205 payments. Both reserve: 8.469 rounds, 24,388/45,498 successes, 23,392/45,498 effective defenses, 2,320 payments, 2,250 first-player wins. Both spend: 8.702 rounds, 23,406/48,500 successes. All three zero draws. Results exactly reproduced historical FixedMid or equivalent controls. Run `node games/space-card-adventure/tests/c01c4-tests.cjs` and `node games/space-card-adventure/tests/c01c4-balance.cjs` from repo root. C01c-3 research scripts were written against earlier engine blob; run them at 37a273a rather than patching the updated engine.
+
+Physical Safari, offline and player acceptance are pending. Check Pages against exact publishing commit separately. On device, begin a new match, retain one point when ready, assess the Solar Flare payment prompt and whether other obstacles still matter. Pay or decline and check the result; reopen during a payment choice to verify continuity. Try the opposing response. Stop for real play before changing other mechanics, opponents or expanding content.
+
+## C01b · Prior practice experiment
 
 The first iPad win took four rounds. Spending, mission timing and the reason to limit crew were unclear. C01a also resolved player attempts without asking Explorer to defend. The table now uses the same defense decision as the engine tests, including in resumed games.
 
