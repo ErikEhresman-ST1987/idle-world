@@ -137,3 +137,12 @@ Operator completed all Hard shifts without any missed meals or equipment upgrade
 
 ## CR12 — Active direction
 2026-12-16: Operator approved business opportunities as the sole current development priority after the brainstorming/research pass. Other expansion branches (reputation, new restaurants, broader business expansion) are optional and parked, not committed increments. Detailed active direction, initial contract examples and proposed first playable increment with acceptance criteria are in [docs/BUSINESS-OPPORTUNITIES.md](docs/BUSINESS-OPPORTUNITIES.md). Next: review first playable contract scope, then implement and verify one integrated increment; no gameplay code changed in this documentation checkpoint.
+
+## CR12–CR13c — Operator acceptance and current baseline
+CR12 business opportunities, CR12a shuffled orders, CR12b expanded recipe combinations, CR13a nine rotating opportunities, CR13b Bakery & Café and CR13c visual differentiation implemented. Operator reports opportunities and randomization working well, bakery playable and visual refinement working; bakery is similar to Dim Sum. Preserve existing gameplay, save compatibility and optional progression. Independent full device regression remains outstanding.
+
+## CR14–CR16 — Approved expansion (2026-12-18)
+CR14 French Crêperie: four griddles, three plates, pour batter, timed first side, explicit flip, timed second side, transfer, select fillings, fold, serve. Initial eight sweet/savory recipes: chocolate, strawberry, banana/chocolate, strawberry/banana, ham/cheese, spinach/cheese, ham/spinach, ham/spinach/cheese. Reuse existing shift, receipt, difficulty and contract patterns; native SVG/CSS. No batch stock mechanic. Validate all recipes and action boundaries, timing, save compatibility, purchases, shift settlement, browser startup, deployment and operator playtest before next increment. Pricing and timing provisional until tested.
+CR15 optional rotating special service shifts: pancake festival, burger bonanza, Italian food festival, tea celebration, taco event, morning coffee rush, Parisian dessert festival. Distinct from contracts; normal shifts untouched; no real-world deadlines; modest bonuses. Detailed balance after CR14 acceptance.
+CR16 mastery: per-shift/difficulty best stars, meals, profit, perfect shifts and event completions. No new currency or grind; historical records not fabricated. Detailed design after CR15 acceptance.
+Only CR14 active; CR15/16 approved direction, not implemented. Protect relaxed reflex-based gameplay.
