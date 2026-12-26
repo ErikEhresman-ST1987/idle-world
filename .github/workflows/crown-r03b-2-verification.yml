@@ -1,0 +1,20 @@
+name: Crown R03b-2 verification
+on:
+  push:
+    branches: [r03b-2-verification]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/crown-and-county
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+      - run: node tests/siege-simulation.mjs
+      - run: node tests/tactical-simulation.mjs
