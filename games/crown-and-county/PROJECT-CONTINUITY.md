@@ -84,3 +84,5 @@ Operator approved tower firing over walls and reciprocal shots at elevated defen
 
 ## R03b-3 — release-blocking reload loop hotfix
 R03b-2 native regression workflow 51975850912 succeeded; operator reported live flickering and unusable controls. Root cause: definitions.js remained R03b-1 while manifest and worker were R03b-2. Align all release markers to R03b-3; bound automatic reload to one attempt per target version per session, with manual fallback; add release consistency test. No save or tactical rules changes. Await live device acceptance.
+
+Operator acceptance 2026-12-26: reload correction worked; tower archers successfully fired over wall; player lost encounter but confirmed mechanic. R03b-3 gameplay correction accepted. Native hotfix suite and offline/fallback paths remain unverified in this record. Shared execution lesson and release safeguards documented in module-library main c1109fd7f8212a89f82ba68d15dcfe5d13bb64a9 (Principles v3.5). No further gameplay scope authorized.
