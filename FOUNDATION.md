@@ -1,5 +1,7 @@
 # Idle World — Foundation v1.0
 
+> **Crown & County — approved 2026-12-25:** See its [project Foundation](games/crown-and-county/PROJECT-FOUNDATION.md), [Goal Box](games/crown-and-county/GOAL-BOX.md) and [Continuity](games/crown-and-county/PROJECT-CONTINUITY.md). It is an entirely turn-based exception to the elapsed-income model: no offline progression or timer-driven game state. Its isolated campaign persistence and responsive board requirements are project-specific. Retain the shared game-directory, navigation and save-isolation boundaries; do not modify other games. Add a hub launch URL only when a working entry page exists.
+
 > **Space Enterprise direction change — 2026-12-12:** The original idle-game-specific plans and constraints below are historical for Space Enterprise, not governing the Colonial Tycoon redesign. See [current Goal Box](games/space-enterprise/GOAL-BOX.md), [Foundation](games/space-enterprise/PROJECT-FOUNDATION.md), and [Continuity](games/space-enterprise/PROJECT-CONTINUITY.md). Shared hub and other-game requirements remain applicable. Historical evidence is preserved.
 
 

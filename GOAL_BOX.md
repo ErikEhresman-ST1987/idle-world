@@ -1,5 +1,7 @@
 # Idle World — Goal Box v1.0
 
+> **Crown & County — approved 2026-12-25:** A separate original, entirely turn-based medieval strategy game is included in the collection's direction. Its [Goal Box](games/crown-and-county/GOAL-BOX.md), [Foundation](games/crown-and-county/PROJECT-FOUNDATION.md) and [Continuity](games/crown-and-county/PROJECT-CONTINUITY.md) govern its seasonal economy, abstract tactical board, and no elapsed-time progression. The idle-specific gameplay, one-handed pacing and no-combat assumptions below do not govern this game's approved tabletop design. Shared personal-use, hub and data-safety requirements and all other games remain unchanged. No launch link until a working entry exists.
+
 > **Space Enterprise direction change — 2026-12-12:** The original idle-game-specific plans and constraints below are historical for Space Enterprise, not governing the Colonial Tycoon redesign. See [current Goal Box](games/space-enterprise/GOAL-BOX.md), [Foundation](games/space-enterprise/PROJECT-FOUNDATION.md), and [Continuity](games/space-enterprise/PROJECT-CONTINUITY.md). Shared hub and other-game requirements remain applicable. Historical evidence is preserved.
 
 
