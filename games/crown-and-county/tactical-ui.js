@@ -1,7 +1,8 @@
 import {TYPES,TERRAIN,OBJECTIVES,GOAL,LIMIT,at,legal,odds,coord,label,attackReason,SCENARIOS,scenarioFor,objectivesFor,goalFor,limitFor,terrainAt,structureName,breachOdds,freshSiege,validate} from './tactical.js?v=R03b';
-import {open,start,commit,replace,recover,exportData,parseBackup,loadReceipt} from './tactical-storage.js?v=R03b';
+import {open,start,commit,replace,recover,exportData,parseBackup,loadReceipt,loadAllHistory} from './tactical-storage.js?v=R03b-1';
 import {resolveOrder,stages,sideName} from './tactical-presentation.js?v=R03b';
 import {LESSONS as FIELD_LESSONS,trainingState as fieldTraining,matchesLesson as fieldMatches,siegeLessons,siegeTraining} from './tactical-training.js?v=R03b';
+import {encounterResult,victoryConditions,HISTORY_LIMIT} from './tactical-results.js?v=R03b-1';
 import {setupOffline} from './offline.js';
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const requested=new URLSearchParams(location.search).get('scenario'),scenario=Object.hasOwn(SCENARIOS,requested)?requested:undefined,config=SCENARIOS[scenario];
@@ -34,10 +35,35 @@ function renderTrace(step){
  const f=step.f,x=p=>(p%8+.5)*10,y=p=>((p>>3)+.5)*10;
  $('trace').innerHTML='<svg viewBox="0 0 80 80" class="order-trace" aria-hidden="true"><defs><marker id="trace-tip" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="'+(f.roll?'#a72527':'#1a703d')+'"/></marker></defs><path d="M'+x(f.from)+' '+y(f.from)+' L'+x(f.to)+' '+y(f.to)+'" stroke="'+(f.roll?'#a72527':'#1a703d')+'" stroke-width="1.4" stroke-dasharray="2 1" fill="none" marker-end="url(#trace-tip)"/></svg>';
 }
+function resultMarkup(r,showActions=false){
+ const heading=r.result==='victory'?'Victory!':r.result==='defeat'?'Defeat':'Draw';
+ const role=r.role==='field'?'Field encounter':r.role==='defend'?'Defending':'Assaulting';
+ const scores=r.attacker===null?'<div><span>Crossing points</span><strong>Crown '+r.score[0]+' · Rival '+r.score[1]+'</strong></div>':'<div><span>'+(r.attacker===0?'Your':'Rival')+' capture points</span><strong>'+r.score[r.attacker]+' / '+r.goal+'</strong></div>';
+ return '<div class="result-heading"><span class="result-icon" aria-hidden="true">'+(r.result==='victory'?'✓':r.result==='defeat'?'×':'=')+'</span><div><h2 tabindex="-1">'+heading+'</h2><strong>'+esc(r.subtitle)+'</strong><small>'+esc(r.title)+' · '+role+'</small></div></div><p class="result-why">'+esc(r.why)+'</p><div class="result-stats"><div><span>Ended in round</span><strong>'+r.round+' / '+r.limit+'</strong></div>'+scores+'<div><span>Your companies remaining</span><strong>'+r.forces[0].remaining+' · '+r.forces[0].withdrawn+' withdrawn</strong></div><div><span>Rival companies remaining</span><strong>'+r.forces[1].remaining+' · '+r.forces[1].withdrawn+' withdrawn</strong></div>'+(r.attacker!==null?'<div><span>Open breaches</span><strong>'+r.breaches+' · '+r.gates+' gates</strong></div>':'')+'</div>'+(showActions?'<p class="small">Practice encounter — county and calendar unchanged.</p><div class="result-actions"><button id="playAgain">Play again</button><button id="resultHistory">Results history</button><a href="./?v=R03b-1">Return to county</a></div>':'');
+}
+function showFinal(state){
+ const el=$('finalResult'),r=!replay&&training===null&&state.result?encounterResult(state):null;
+ el.hidden=!r;
+ if(r){el.className='final-result '+r.result;el.innerHTML=resultMarkup(r,true)}else el.innerHTML='';
+}
+function focusFinal(){if(training===null&&s?.result&&!replay){$('finalResult').scrollIntoView({block:'start',behavior:'auto'});$('finalResult').querySelector('h2')?.focus({preventScroll:true})}}
+let historyRequest=0;
+async function showHistory(){
+ const dialog=$('historyDialog');if(!dialog.open)dialog.showModal();
+ const request=++historyRequest;$('historyList').textContent='Loading saved encounter results…';
+ try{const {results,unavailable}=await loadAllHistory();if(request!==historyRequest)return;
+ $('historyList').innerHTML=(unavailable?'<p role="alert">Some result histories could not be read. Your saved encounters have not been cleared.</p>':'')+(results.length?results.map(r=>'<details class="history-entry '+r.result+'"><summary><strong>'+(r.result==='victory'?'Victory':r.result==='defeat'?'Defeat':'Draw')+'</strong> · '+esc(r.title)+' · '+(r.role==='field'?'Field':r.role==='defend'?'Defense':'Assault')+'<small>Recorded '+esc(new Date(r.recordedAt).toLocaleDateString())+' · round '+r.round+'</small></summary>'+resultMarkup(r)+'</details>').join(''):'<p>No completed encounters were found. Finished saved encounters will appear here, including ones completed before this update if still saved.</p>');
+ }catch(e){$('historyList').textContent='Could not load results history: '+e.message}
+}
+$('history').onclick=showHistory;
+$('closeHistory').onclick=()=>$('historyDialog').close();
+$('finalResult').onclick=e=>{if(e.target.id==='playAgain')newGame();if(e.target.id==='resultHistory')showHistory()};
 function render(){
  const base=actual();if(!base)return;
  const step=replay?.steps[replay.index],state=step?.state??base,blocked=busy||!!replay||done||!!state.result;
  const objectives=objectivesFor(state),goal=goalFor(state),limit=limitFor(state);
+ showFinal(state);
+ $('victoryReminder').textContent=victoryConditions(state)+' Either side can also win if the opposing army withdraws or concedes.';
  const u=getUnit(state,selected),orders=blocked?[]:legal(state),available=orders.filter(a=>a.unit===selected),p=available.find(a=>(a.type==='attack'&&a.target===pending||a.type==='breach'&&a.pos===pending));
  $('scoreboard').innerHTML=[0,1].map(i=>'<div class="faction '+(i?'rival':'crown')+'"><b>'+sideName(i)+' · '+(config?(i===config.attacker?'Assault '+state.score[i]+'/'+goal:'Defend'):state.score[i]+'/'+goal)+'</b><small>'+state.cp[i]+' orders · '+state.units.filter(u=>u.side===i&&u.resolve>0).length+' companies</small></div>').join('<div class="round"><strong>Round '+state.round+'</strong>of '+limit+'</div>');
  $('board').innerHTML=Array.from({length:64},(_,pos)=>{const t=terrainAt(state,pos),hp=state.structures?.[pos],max=config?.structures[pos];
@@ -46,14 +72,14 @@ function render(){
  return '<button type="button" class="tile '+cls+'" data-pos="'+pos+'" aria-label="'+coord(pos)+', '+t+(hp!==undefined?', integrity '+hp+' of '+max:'')+(objectives.includes(pos)?', objective':'')+(here?', '+sideName(here.side)+' '+label(here)+', resolve '+here.resolve+(here.used?', ordered':''):'')+(move?', legal '+mode:'')+(att?', challenge available':'')+'" '+(blocked?'disabled':'')+'>'+(objectives.includes(pos)?'<span class="objective" aria-hidden="true">◆</span>':'')+(hp>0?'<span class="structure-hp">'+hp+'/'+max+'</span>':'')+(here?token(here,false,step?.kind==='outcome'&&['move','retreat'].includes(step.f.action.type)&&step.f.actor===here.id?{x:((step.f.from%8)-(pos%8))*126,y:((step.f.from>>3)-(pos>>3))*118}:null):ghost?token({...getUnit(step.f.before,step.f.target),resolve:0},true):'')+(move?'<i class="move-dot" aria-hidden="true"></i>':'')+(att?'<i class="target-mark" aria-hidden="true">×</i>':'')+'</button>';
  }).join('');
  renderTrace(step);
- if(step){$('actionBanner').innerHTML=outcomeBanner(step)+'<div class="replay-buttons"><span>Action review '+(replay.index+1)+'/'+replay.steps.length+'</span><button id="nextFrame">'+(replay.index===replay.steps.length-1?'Finish review':'Next')+'</button><button id="skipFrames">Skip to current board</button></div>';}
- else $('actionBanner').innerHTML='<b>'+esc(done?'Lesson complete':state.result?'Encounter concluded':busy?'Saving order…':state.turn===0?'Your turn · '+state.cp[0]+' orders remaining':'Rival turn')+'</b><span>'+esc(notice||(done?'Continue to the next drill.':state.result?'See final score and roster.':u?.side===0?label(u)+' at '+coord(u.pos)+(u.used?' has already acted.':' — select a green move or red target.'):'Select a blue company. Each company can act once per round.'))+'</span>';
+ if(step){const terminal=step.kind!=='order'&&step.state.result?encounterResult(step.state):null;$('actionBanner').innerHTML=outcomeBanner(step)+(terminal&&training===null?'<div class="terminal-preview '+terminal.result+'"><strong>'+(terminal.result==='victory'?'Victory!':terminal.result==='defeat'?'Defeat':'Draw')+'</strong> · '+esc(terminal.why)+'</div>':'')+'<div class="replay-buttons"><span>Action review '+(replay.index+1)+'/'+replay.steps.length+'</span><button id="nextFrame">'+(replay.index===replay.steps.length-1?(base.result&&training===null?'View final result':'Finish review'):'Next')+'</button><button id="skipFrames">'+(base.result&&training===null?'Show final result':'Skip to current board')+'</button></div>';}
+ else $('actionBanner').innerHTML='<b>'+esc(done?'Lesson complete':state.result?'Encounter concluded':busy?'Saving order…':state.turn===0?'Your turn · '+state.cp[0]+' orders remaining':'Rival turn')+'</b><span>'+esc(notice||(done?'Continue to the next drill.':state.result?'See the result above, including why the encounter ended.':u?.side===0?label(u)+' at '+coord(u.pos)+(u.used?' has already acted.':' — select a green move or red target.'):'Select a blue company. Each company can act once per round.'))+'</span>';
  $('trainingGuide').hidden=training===null;
  if(training!==null){const l=LESSONS[training];$('trainingGuide').innerHTML='<b>Guided practice · '+(training+1)+'/'+LESSONS.length+' · '+esc(l.title)+'</b><p>'+esc(done&&!replay?'Lesson complete! '+(training===LESSONS.length-1?'You have completed the guided drills.': 'Continue when ready.'):l.hint)+'</p><div class="tools"><button id="exitTraining" '+(busy?'disabled':'')+'>Return to saved encounter</button>'+(done&&!replay?'<button id="nextLesson">'+(training===LESSONS.length-1?'Finish training':'Next lesson')+'</button>':'')+'</div>'}
- $('instruction').textContent=step?'Reviewing committed '+sideName(step.f.before.turn)+' order':state.result?(state.result.winner===null?'Draw':state.result.winner===0?'Victory — Crown prevails':'Rival prevails')+' · '+state.result.reason:busy?'Saving orders…':u?'Choose a highlighted destination or opposing company.':'Green tiles move · red targets challenge.';
+ $('instruction').textContent=step?'Reviewing committed '+sideName(step.f.before.turn)+' order':state.result?(state.result.winner===null?'Draw':state.result.winner===0?'Victory — you won':'Defeat — you lost')+' · '+state.result.reason:busy?'Saving orders…':u?'Choose a highlighted destination or opposing company.':'Green tiles move · red targets challenge.';
  $('instruction').classList.toggle('result',!!state.result);
  let panel='';
- if(state.result&&!replay&&training===null)panel='<p>Final score: '+state.score.join(' – ')+'. Your county is unchanged.</p><button id="again">Play another encounter</button>';
+ if(state.result&&!replay&&training===null)panel='<p>Encounter complete. Your county is unchanged.</p>';
  else if(u&&!replay){const t=TYPES[u.type];panel='<h3>'+esc(sideName(u.side)+' '+t.name)+'</h3><p>'+coord(u.pos)+' · Resolve '+u.resolve+'/'+t.resolve+' · Move '+t.move+' · Range '+t.range+'</p>';
  if(u.side===0&&!u.used&&u.resolve>0&&!blocked){panel+='<div class="order-modes"><button data-mode="move" aria-pressed="'+(mode==='move')+'">Move</button><button data-mode="retreat" aria-pressed="'+(mode==='retreat')+'" '+(!available.some(a=>a.type==='retreat')?'disabled':'')+'>Fall back &amp; rally</button></div>';
  if(u.type==='archer'){const targets=state.units.filter(v=>v.side!==u.side&&v.resolve>0);panel+='<div class="archer-list"><b>Archery targets</b>'+targets.map(v=>{const reason=attackReason(state,u,v);return '<button class="'+(reason?'unavailable':'available')+'" data-target="'+v.id+'">'+esc(label(v)+' '+coord(v.pos))+'<small>'+esc(reason||'Clear shot · tap to aim')+'</small></button>'}).join('')+'</div>'}
@@ -73,7 +99,7 @@ function render(){
 function fail(e){$('error').hidden=false;$('error').textContent=e.message+' — encounter not changed.';$('saved').textContent='Not saved'}
 function schedule(){clearTimeout(timer);if(replay&&$('auto').checked)timer=setTimeout(advance,replay.steps[replay.index].kind==='order'?1200:1900)}
 function beginReview(r){replay={steps:stages(r),index:0};resetSelection();render();schedule();if(smallScreen())$('actionBanner').scrollIntoView({block:'start',behavior:'auto'})}
-function finishReview(){clearTimeout(timer);replay=null;render()}
+function finishReview(){clearTimeout(timer);replay=null;render();focusFinal()}
 function advance(){if(!replay)return;if(++replay.index===replay.steps.length){finishReview();return}render();schedule()}
 $('actionBanner').onclick=e=>{if(e.target.id==='nextFrame')advance();if(e.target.id==='skipFrames')finishReview()};
 $('auto').onchange=schedule;
@@ -95,7 +121,7 @@ $('training').onclick=()=>startLesson(0);
 function leaveTraining(){clearTimeout(timer);replay=null;training=null;practice=null;done=false;resetSelection();$('saved').textContent='Saved encounter unchanged';render()}
 $('trainingGuide').onclick=e=>{if(e.target.id==='exitTraining')leaveTraining();if(e.target.id==='nextLesson'){if(training===LESSONS.length-1)leaveTraining();else startLesson(training+1)}};
 async function change(next,msg){if(!s||busy||replay||training!==null||!confirm(msg))return;busy=true;render();try{s=await replace(db,s,next);receipt=null;resetSelection();$('error').hidden=true;$('saved').textContent='Encounter saved locally'}catch(e){fail(e)}finally{busy=false;render()}}
-function newGame(){change(undefined,'Start a new encounter? This replaces only the practice battle, not your county.')}
+function newGame(){change(undefined,'Start a new encounter? Finished results are kept in history. This replaces only the practice battle, not your county.')}
 $('new').onclick=newGame;
 $('export').onclick=()=>{try{const url=URL.createObjectURL(new Blob([exportData(s)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='crown-and-county-'+(scenario||'field')+'-encounter.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){fail(e)}};
 $('import').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>100000)throw Error('Backup too large');await change(parseBackup(await f.text()),'Replace the practice battle with this encounter backup? Your county is unaffected.')}catch(e){fail(e)}};
