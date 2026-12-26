@@ -1,5 +1,5 @@
 # Crown & County — Goal Box
-Version 1.0 | Approved 2026-12-25 | Working title
+Version 1.1 | Approved scale amendment 2026-12-26 | Working title
 Authority: approved R01 conversation and [R01 Research](R01-RESEARCH.md). Governs desired experience, not blanket implementation authorization.
 
 ## Intended experience
@@ -12,7 +12,7 @@ Develop prosperous counties, manage a competitive kingdom, build and defend stro
 Review reports and forecasts → manage persistent county orders → trade, negotiate, recruit, prepare and plan routes as appropriate → deliberately end strategic turn → resolve ordered developments and any pending tactical encounters → review changes and continue. Exact ordering is specified by the Foundation. Tactical rounds never advance the strategic calendar.
 
 ## Known destination and scale
-One representative playable county first; a representative tactical board second; integrated region before a complete kingdom. Geography and economy should produce distinct county specialties, not just different numbers. Rivals follow comparable rules and have differing priorities. Fortifications influence actual board layouts. Objectives, terrain, positioning, and ordinary dice resolve abstract piece-based encounters with withdrawal, retreat and surrender; no graphic violence. Diplomacy and negotiated outcomes provide alternatives to confrontation.
+One representative playable county first; a representative tactical board second; integrated region before a complete kingdom. Standard kingdom: 24 counties, one player house and five computer-controlled rival houses each beginning with one county, plus 18 initially independent counties. Initial R04 integrated test region: six counties. Geography and economy should produce distinct county specialties, not just different numbers. Rivals follow comparable rules and have differing priorities. Fortifications influence actual board layouts. Objectives, terrain, positioning, and ordinary dice resolve abstract piece-based encounters with withdrawal, retreat and surrender; no graphic violence. Diplomacy and negotiated outcomes provide alternatives to confrontation.
 12 strategic turns per year (three per season) is the approved initial model, adjustable on evidence. No idle or elapsed-time progression.
 
 ## Protected characteristics
