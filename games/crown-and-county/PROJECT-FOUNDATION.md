@@ -1,5 +1,5 @@
 # Crown & County — Project Foundation
-Version 1.1 | Approved scale and R03a boundary amendment 2026-12-26
+Version 1.2 | Approved Alder Vale regional design 2026-12-26
 [Goal Box](GOAL-BOX.md) governs experience; [Continuity](PROJECT-CONTINUITY.md) governs implementation state; [R01 Research](R01-RESEARCH.md) owns experimental findings. This is a design contract, not evidence of implementation.
 
 ## Direction and environment
@@ -29,3 +29,21 @@ Separate world/board geometry and semantic controls from core rules. County land
 
 ## Durable acceptance and recovery
 Meaningful playable loop before expansion. Test arithmetic and resource conservation, legal actions, bounds, turn/season transitions, unmodified annual quantities across calendar alternatives when relevant, deterministic replay, duplicate/stale actions, interrupted save/reload, corrupt/unknown data, recovery, export/import, multi-tab conflict, scope and regression isolation. Verify relevant browser/device, orientation/touch, offline, release version and update behavior; record implemented vs deployed vs technically verified vs player evaluated. Do not claim device or enjoyment evidence from simulations. Keep recoverable Git checkpoint and selective game-specific scope. R02 accepted after eight-year player test. R03a authorized 2026-12-26; stop for real play and explicit evaluation before R03b. No additional game content preauthorized.
+
+## R04 — Approved Alder Vale regional design (2026-12-26)
+Six counties, three houses (one player, two computer), each starting with one capital; three unclaimed counties. Mature scale remains 24 counties and six houses. Shared borders, not corner contacts or roads, govern connectivity. Canonical proposed map adjacency now approved: Briarford–Westwood, Briarford–Willowbank, Westwood–Highmere, Highmere–Willowbank, Highmere–Oakridge, Oakridge–Willowbank, Oakridge–Eastwatch, Willowbank–Eastwatch. Render geometry consistent with this graph.
+
+| County | Initial owner | Specialty | Constraint |
+|---|---|---|---|
+| Briarford | Player | Balanced | No exceptional advantage |
+| Westwood | Unclaimed | Timber | Limited farmland |
+| Highmere | Builder | Stone, defenses | Lower agriculture |
+| Oakridge | Unclaimed | Livestock/dairy | Limited stone |
+| Willowbank | Unclaimed | Grain | Limited timber/stone |
+| Eastwatch | Merchant | Commerce/revenue | Resource dependence |
+
+County development, population, improvements and local resources belong to the county, not its house. Unclaimed counties continue modest local stewardship and cannot expand. All counties advance together on deliberate strategic End Turn. Direct management and optional steward priorities (balanced, food, revenue, construction, resources) reduce administration. Use common economic rules with modest calibrated geographic modifiers. Builder prioritizes stone, defense, security and connected expansion; Merchant prioritizes prosperity, trade and relationships. Personalities are extensible decision preferences, not special powers or resource cheats; later houses may have other priorities. R04a uses economic decisions only, not premature trade or expansion.
+
+Claimed counties must connect via same-house shared borders to current capital. Disconnected counties revert to unclaimed with improvements intact and must be reclaimed. A house may deliberately relocate capital to an already held county before End Turn; initial free relocation and elimination if capital lost without relocation are approved regional foundation defaults, subject to play evidence. Apply equally to rivals. R04a tests connectivity domain logic; player-facing relocation and claiming wait for expansion. R04b relationships, trade, recruitment and movement; R04c integrated territorial encounters and negotiated outcomes. Preserve independent tactical practice, history, existing county progress, offline capability and calendar. Explicit tested migration from schema 1; no silent reset.
+
+R04a acceptance: graphical selectable region, persistent six economies, differentiated specialties and rival priorities, local stewards, regional reports, safe migration, connectivity tests (isolated groups, relocation, improvement retention), controlled 5/10/20-year economic simulations and relevant regression, release lifecycle and real-device checks. Exact modifiers and starting stocks require calibration. Existing economy remains the common owner of calculations. Do not introduce speculative logistics or full kingdom yet.
