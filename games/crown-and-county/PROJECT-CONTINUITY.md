@@ -81,3 +81,6 @@ Release [a36ef8f](https://github.com/ErikEhresman-ST1987/idle-world/commit/a36ef
 
 ## R03b-2 — elevated archery correction
 Operator approved tower firing over walls and reciprocal shots at elevated defenders. Range, cover, ground-level obstructions and field rules unchanged. Focused temporary engine tests passed for both fortifications. Controlled 960 siege simulations: each palisade role 84 attacker / 156 defender wins; each keep role 107 / 133; all breached, no draws. JSON cloning substitute used in temporary simulation environment. No balance retuning. Existing saves and receipts retain schema; previously legal transitions remain legal. Permanent tests added; full native suite and live deployment verification pending. No R04 authorization.
+
+## R03b-3 — release-blocking reload loop hotfix
+R03b-2 native regression workflow 51975850912 succeeded; operator reported live flickering and unusable controls. Root cause: definitions.js remained R03b-1 while manifest and worker were R03b-2. Align all release markers to R03b-3; bound automatic reload to one attempt per target version per session, with manual fallback; add release consistency test. No save or tactical rules changes. Await live device acceptance.

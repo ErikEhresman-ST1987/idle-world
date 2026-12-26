@@ -1,5 +1,5 @@
 // Independent, disposable guided drills. Real rules, authored positions, deterministic demonstration seed.
-import {fresh,freshSiege,SCENARIOS,validate,legal,coord} from './tactical.js?v=R03b-2';
+import {fresh,freshSiege,SCENARIOS,validate,legal,coord} from './tactical.js?v=R03b-3';
 export const LESSONS=[
  {title:'Move infantry',hint:'Select the Crown infantry at D2. Green tiles are legal destinations. Move to D4, two squares forward.',unit:'0-0',type:'move',pos:35},
  {title:'Shoot with archers',hint:'Select your archers at D3. Tap the outlined rival at D5, inspect the odds, then roll. The clear route through D4 is within three squares.',unit:'0-2',type:'attack',target:'1-0'},
