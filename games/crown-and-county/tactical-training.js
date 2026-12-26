@@ -1,5 +1,5 @@
 // Independent, disposable guided drills. Real rules, authored positions, deterministic demonstration seed.
-import {fresh,validate,legal,coord} from './tactical.js?v=R03a-1.1';
+import {fresh,freshSiege,SCENARIOS,validate,legal,coord} from './tactical.js?v=R03b';
 export const LESSONS=[
  {title:'Move infantry',hint:'Select the Crown infantry at D2. Green tiles are legal destinations. Move to D4, two squares forward.',unit:'0-0',type:'move',pos:35},
  {title:'Shoot with archers',hint:'Select your archers at D3. Tap the outlined rival at D5, inspect the odds, then roll. The clear route through D4 is within three squares.',unit:'0-2',type:'attack',target:'1-0'},
@@ -18,3 +18,22 @@ export function trainingState(i){
 }
 export function matchesLesson(i,a){const l=LESSONS[i];return a.type===l.type&&a.unit===l.unit&&a.pos===l.pos&&a.target===l.target}
 export function lessonOrder(i){return legal(trainingState(i)).find(a=>matchesLesson(i,a))}
+
+export function siegeLessons(id){
+ return SCENARIOS[id].role==='attack'?[
+ {title:'Open a breach',hint:'Select the ram at D4, then the highlighted gate D5. Review the odds and roll to open the gate.',type:'breach',unit:'0-5',pos:27},
+ {title:'Enter the courtyard',hint:'Select infantry at D5 and move to D6, the courtyard objective beyond the open gate.',type:'move',unit:'0-0',pos:19}
+ ]:[
+ {title:'Defend the gate',hint:'Select Crown archers at C6 and challenge the rival infantry at D6, which entered through the open gate.',type:'attack',unit:'0-2',target:'1-0'},
+ {title:'Hold the fort',hint:'The last round is nearly over and the rival has not taken the courtyard. End remaining orders to hold the fort.',type:'pass'}
+ ];
+}
+export function siegeTraining(id,i){
+ const c=SCENARIOS[id],s=freshSiege(id,5,'siege-training-'+i),u=id=>s.units.find(v=>v.id===id);
+ if(c.role==='attack'){
+ if(i===0){u('0-5').pos=35;s.structures[27]=1}
+ else{s.structures[27]=0;u('0-0').pos=27;s.score[0]=2;s.cp=[1,0]}
+ }else if(i===0){s.structures[27]=0;u('1-0').pos=19;u('1-0').resolve=1}
+ else{s.round=c.limit;s.cp=[1,0]}
+ return validate(s);
+}
