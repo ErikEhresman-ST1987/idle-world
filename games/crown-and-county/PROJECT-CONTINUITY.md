@@ -89,3 +89,5 @@ Operator acceptance 2026-12-26: reload correction worked; tower archers successf
 
 ## R04a — regional design approved
 Operator approved Alder Vale six-county plan and explicitly endorsed extensible computer-house priorities. Foundation v1.2 records map, ownership, connectivity, capital relocation, county persistence, steward management and phased scope. Next: inspect economy/storage contracts, calibrate specialties and steward decisions with controlled simulations, then implement coherent R04a region and verify migration, regression, lifecycle and real use. No regional code implemented yet.
+
+R04a-1 preliminary personality calibration: two controlled passes, 540 runs each, documented in R04a-1-CALIBRATION.md. Initial treasury stagnation identified; revised common fiscal safeguards tested. Geography calibration and final policy acceptance outstanding; no production code changed.
