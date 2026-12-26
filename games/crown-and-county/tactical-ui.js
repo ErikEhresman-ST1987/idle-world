@@ -1,42 +1,96 @@
-import {TYPES,TERRAIN,OBJECTIVES,GOAL,LIMIT,at,legal,odds,coord,label} from './tactical.js?v=R03a';
-import {open,start,commit,replace,recover,exportData,parseBackup} from './tactical-storage.js?v=R03a';
+import {TYPES,TERRAIN,OBJECTIVES,GOAL,LIMIT,at,legal,odds,coord,label,attackReason} from './tactical.js?v=R03a-1';
+import {open,start,commit,replace,recover,exportData,parseBackup,loadReceipt} from './tactical-storage.js?v=R03a-1';
+import {resolveOrder,stages,sideName} from './tactical-presentation.js?v=R03a-1';
+import {LESSONS,trainingState,matchesLesson} from './tactical-training.js?v=R03a-1';
 import {setupOffline} from './offline.js';
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-let s,db,busy=false,selected=null,mode='move',pending=null;
+let s,db,busy=false,selected=null,mode='move',pending=null,notice='',receipt=null,replay=null,timer=null,training=null,practice=null,done=false;
 const marks={infantry:'<path d="M5 4h14v9c0 4-7 7-7 7s-7-3-7-7zM12 6v10M8 10h8"/>',archer:'<path d="M6 3q18 9 0 18M6 3v18M3 12h18m-4-4 4 4-4 4"/>',pike:'<path d="M5 21 18 4m-5 3 6-5-1 8M10 21 21 8"/>',cavalry:'<path d="M5 20h15l-2-5-2-7-6-5-1 4-5 6 4 3 4-3"/>'};
-const sideName=i=>i===0?'Crown':'Rival';
-const getUnit=id=>s.units.find(u=>u.id===id);
-function token(u){return '<span class="token '+(u.side?'enemy ':'')+(u.used?'used':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+marks[u.type]+'</svg><span class="unit-letter">'+TYPES[u.type].mark+'</span><span class="pips">'+('●'.repeat(u.resolve))+('○'.repeat(TYPES[u.type].resolve-u.resolve))+'</span></span>'}
+const actual=()=>training===null?s:practice;
+const getUnit=(state,id)=>state.units.find(u=>u.id===id);
+const smallScreen=()=>matchMedia('(max-width:760px)').matches;
+function token(u,ghost=false,travel=null){const max=TYPES[u.type].resolve;return '<span class="token '+(u.side?'enemy ':'')+(u.used?'used ':'')+(ghost?'ghost ':'')+(u.resolve===1?'low ':'')+(travel?'travel':'')+'"'+(travel?' style="--dx:'+travel.x+'%;--dy:'+travel.y+'%"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+marks[u.type]+'</svg><span class="unit-letter">'+TYPES[u.type].mark+'</span><span class="resolve-bar" aria-hidden="true">'+Array.from({length:max},(_,i)=>'<i class="'+(i<u.resolve?'filled':'')+'"></i>').join('')+'</span><span class="resolve-num">'+u.resolve+'/'+max+'</span>'+(u.used?'<span class="acted" aria-hidden="true">✓</span>':'')+'</span>'}
+function resetSelection(){selected=null;pending=null;mode='move';notice=''}
+function dice(r){return '<div class="dice">'+r.dice.map(d=>'<span class="die '+(d>=r.threshold?'hit':'')+'">'+d+'</span>').join('')+'</div><p>'+r.hits+' success'+(r.hits===1?'':'es')+' · '+r.threshold+'+ required</p>'}
+function outcomeText(f){
+ if(f.roll)return f.roll.defender+' resolve '+f.resolve.from+' → '+f.resolve.to+(f.resolve.withdrawn?' — company must withdraw.':f.roll.hits?' — '+f.roll.hits+' successful dice.':' — no loss.');
+ if(f.action.type==='retreat')return sideName(f.before.turn)+' '+label(getUnit(f.before,f.actor))+' rallies: resolve '+f.resolve.from+' → '+f.resolve.to+'.';
+ return f.message;
+}
+function outcomeBanner(step){
+ const {f,kind}=step;
+ if(kind==='order')return '<b>'+sideName(f.before.turn)+' order</b><span>'+esc(f.message)+'</span>'+(f.roll?'<small>Look for the highlighted challenger and target. '+f.roll.dice.length+' dice, '+f.roll.threshold+'+ required.</small>':'');
+ if(kind==='outcome')return '<b>'+sideName(f.before.turn)+' result</b><span>'+esc(outcomeText(f))+'</span>'+(f.roll?dice(f.roll):'');
+ if(kind==='withdrawal')return '<b>Company withdraws</b><span>'+esc(f.roll.defender)+' reached zero resolve at '+coord(f.to)+'. It leaves the board and remains listed in the roster.</span>';
+ return '<b>Round '+f.before.round+' objective scoring</b><span>'+f.control.map(o=>coord(o.pos)+': '+(o.side===null?'unoccupied — 0 points':sideName(o.side)+' +1 point')).join(' · ')+'</span><small>Score '+f.before.score.join('–')+' → '+f.after.score.join('–')+(f.after.result?' · encounter complete':' · round '+f.after.round+' begins; each side gets 3 new orders.')+'</small>';
+}
+function renderTrace(step){
+ if(!step||step.kind!=='order'||step.f.from===null||step.f.to===null){$('trace').innerHTML='';return}
+ const f=step.f,x=p=>(p%8+.5)*10,y=p=>((p>>3)+.5)*10;
+ $('trace').innerHTML='<svg viewBox="0 0 80 80" class="order-trace" aria-hidden="true"><defs><marker id="trace-tip" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0L4 2L0 4Z" fill="'+(f.roll?'#a72527':'#1a703d')+'"/></marker></defs><path d="M'+x(f.from)+' '+y(f.from)+' L'+x(f.to)+' '+y(f.to)+'" stroke="'+(f.roll?'#a72527':'#1a703d')+'" stroke-width="1.4" stroke-dasharray="2 1" fill="none" marker-end="url(#trace-tip)"/></svg>';
+}
 function render(){
- if(!s)return;
- const u=getUnit(selected),orders=busy||s.result?[]:legal(s),available=orders.filter(a=>a.unit===selected),p=available.find(a=>a.type==='attack'&&a.target===pending);
- $('scoreboard').innerHTML=[0,1].map(i=>'<div class="faction '+(i?'rival':'crown')+'"><b>'+sideName(i)+' · '+s.score[i]+'/'+GOAL+'</b><small>'+s.cp[i]+' orders · '+s.units.filter(u=>u.side===i&&u.resolve>0).length+' companies</small></div>').join('<div class="round"><strong>Round '+s.round+'</strong>of '+LIMIT+'</div>');
- $('board').innerHTML=TERRAIN.map((t,pos)=>{const here=at(s,pos),att=here&&available.some(a=>a.type==='attack'&&a.target===here.id),move=available.some(a=>a.type===mode&&a.pos===pos),cls=[t,here?.id===selected?'selected':'',att?'target':'',move?mode:''].join(' ');return '<button type="button" class="tile '+cls+'" data-pos="'+pos+'" aria-label="'+coord(pos)+', '+t+(OBJECTIVES.includes(pos)?', objective':'')+(here?', '+sideName(here.side)+' '+label(here)+', resolve '+here.resolve+(here.used?', ordered':''):'')+(move?', legal '+mode:'')+(att?', challenge available':'')+'" '+(busy?'disabled':'')+'>'+(OBJECTIVES.includes(pos)?'<span class="objective" aria-hidden="true">◆</span>':'')+(here?token(here):'')+'</button>'}).join('');
- const msg=s.result?(s.result.winner===null?'Draw':s.result.winner===0?'Victory — Crown prevails':'Rival prevails')+' · '+s.result.reason:busy?'Saving orders…':u?'Choose a highlighted destination or rival company.':'Choose one of your blue companies to issue an order.';
- $('instruction').textContent=msg;$('instruction').classList.toggle('result',!!s.result);
+ const base=actual();if(!base)return;
+ const step=replay?.steps[replay.index],state=step?.state??base,blocked=busy||!!replay||done||!!state.result;
+ const u=getUnit(state,selected),orders=blocked?[]:legal(state),available=orders.filter(a=>a.unit===selected),p=available.find(a=>a.type==='attack'&&a.target===pending);
+ $('scoreboard').innerHTML=[0,1].map(i=>'<div class="faction '+(i?'rival':'crown')+'"><b>'+sideName(i)+' · '+state.score[i]+'/'+GOAL+'</b><small>'+state.cp[i]+' orders · '+state.units.filter(u=>u.side===i&&u.resolve>0).length+' companies</small></div>').join('<div class="round"><strong>Round '+state.round+'</strong>of '+LIMIT+'</div>');
+ $('board').innerHTML=TERRAIN.map((t,pos)=>{
+ const here=at(state,pos),att=here&&available.some(a=>a.type==='attack'&&a.target===here.id),move=available.some(a=>a.type===mode&&a.pos===pos),ghost=step?.f.resolve?.withdrawn&&['outcome','withdrawal'].includes(step.kind)&&step.f.to===pos&&!here;
+ const cls=[t,here?.id===selected?'selected':'',att?'target':'',move?mode:'',here?.id===pending?'aimed':'',step&&step.f.from===pos?'event-from':'',step&&step.f.to===pos?'event-to':'',step?.kind==='score'&&OBJECTIVES.includes(pos)?'scoring':''].join(' ');
+ return '<button type="button" class="tile '+cls+'" data-pos="'+pos+'" aria-label="'+coord(pos)+', '+t+(OBJECTIVES.includes(pos)?', objective':'')+(here?', '+sideName(here.side)+' '+label(here)+', resolve '+here.resolve+(here.used?', ordered':''):'')+(move?', legal '+mode:'')+(att?', challenge available':'')+'" '+(blocked?'disabled':'')+'>'+(OBJECTIVES.includes(pos)?'<span class="objective" aria-hidden="true">◆</span>':'')+(here?token(here,false,step?.kind==='outcome'&&['move','retreat'].includes(step.f.action.type)&&step.f.actor===here.id?{x:((step.f.from%8)-(pos%8))*126,y:((step.f.from>>3)-(pos>>3))*118}:null):ghost?token({...getUnit(step.f.before,step.f.target),resolve:0},true):'')+(move?'<i class="move-dot" aria-hidden="true"></i>':'')+(att?'<i class="target-mark" aria-hidden="true">×</i>':'')+'</button>';
+ }).join('');
+ renderTrace(step);
+ if(step){$('actionBanner').innerHTML=outcomeBanner(step)+'<div class="replay-buttons"><span>Action review '+(replay.index+1)+'/'+replay.steps.length+'</span><button id="nextFrame">'+(replay.index===replay.steps.length-1?'Finish review':'Next')+'</button><button id="skipFrames">Skip to current board</button></div>';}
+ else $('actionBanner').innerHTML='<b>'+esc(done?'Lesson complete':state.result?'Encounter concluded':busy?'Saving order…':state.turn===0?'Your turn · '+state.cp[0]+' orders remaining':'Rival turn')+'</b><span>'+esc(notice||(done?'Continue to the next drill.':state.result?'See final score and roster.':u?.side===0?label(u)+' at '+coord(u.pos)+(u.used?' has already acted.':' — select a green move or red target.'):'Select a blue company. Each company can act once per round.'))+'</span>';
+ $('trainingGuide').hidden=training===null;
+ if(training!==null){const l=LESSONS[training];$('trainingGuide').innerHTML='<b>Guided practice · '+(training+1)+'/'+LESSONS.length+' · '+esc(l.title)+'</b><p>'+esc(done&&!replay?'Lesson complete! '+(training===LESSONS.length-1?'You have practiced movement, archery, cover, support, rally and scoring.': 'Continue when ready.'):l.hint)+'</p><div class="tools"><button id="exitTraining" '+(busy?'disabled':'')+'>Return to saved encounter</button>'+(done&&!replay?'<button id="nextLesson">'+(training===LESSONS.length-1?'Finish training':'Next lesson')+'</button>':'')+'</div>'}
+ $('instruction').textContent=step?'Reviewing committed '+sideName(step.f.before.turn)+' order':state.result?(state.result.winner===null?'Draw':state.result.winner===0?'Victory — Crown prevails':'Rival prevails')+' · '+state.result.reason:busy?'Saving orders…':u?'Choose a highlighted destination or opposing company.':'Green tiles move · red targets challenge.';
+ $('instruction').classList.toggle('result',!!state.result);
  let panel='';
- if(s.result)panel='<p>Final score: '+s.score.join(' – ')+'. Your county is unchanged.</p><button id="again">Play another encounter</button>';
- else if(u){const t=TYPES[u.type];panel='<h3>'+esc(sideName(u.side)+' '+t.name)+'</h3><p>'+coord(u.pos)+' · Resolve '+u.resolve+'/'+t.resolve+' · Move '+t.move+' · Range '+t.range+'</p>';
- if(u.side===0&&!u.used&&u.resolve>0){panel+='<div class="order-modes"><button data-mode="move" aria-pressed="'+(mode==='move')+'">Move</button><button data-mode="retreat" aria-pressed="'+(mode==='retreat')+'" '+(!available.some(a=>a.type==='retreat')?'disabled':'')+'>Fall back &amp; rally</button></div>';if(p){const v=getUnit(p.target),o=odds(s,u,v);panel+='<div class="preview"><b>Challenge '+esc(label(v))+' at '+coord(v.pos)+'</b><p>'+o.dice+' dice · '+o.threshold+'+ per die · '+Math.round(o.p*100)+'% per die</p><p>'+Math.round(o.any*100)+'% chance of at least one success'+(o.support?' · supported':'')+(o.cover?' · target in cover':'')+'</p><button id="attack" '+(busy?'disabled':'')+'>Roll dice · 1 order</button></div>'}}
+ if(state.result&&!replay&&training===null)panel='<p>Final score: '+state.score.join(' – ')+'. Your county is unchanged.</p><button id="again">Play another encounter</button>';
+ else if(u&&!replay){const t=TYPES[u.type];panel='<h3>'+esc(sideName(u.side)+' '+t.name)+'</h3><p>'+coord(u.pos)+' · Resolve '+u.resolve+'/'+t.resolve+' · Move '+t.move+' · Range '+t.range+'</p>';
+ if(u.side===0&&!u.used&&u.resolve>0&&!blocked){panel+='<div class="order-modes"><button data-mode="move" aria-pressed="'+(mode==='move')+'">Move</button><button data-mode="retreat" aria-pressed="'+(mode==='retreat')+'" '+(!available.some(a=>a.type==='retreat')?'disabled':'')+'>Fall back &amp; rally</button></div>';
+ if(u.type==='archer'){const targets=state.units.filter(v=>v.side!==u.side&&v.resolve>0);panel+='<div class="archer-list"><b>Archery targets</b>'+targets.map(v=>{const reason=attackReason(state,u,v);return '<button class="'+(reason?'unavailable':'available')+'" data-target="'+v.id+'">'+esc(label(v)+' '+coord(v.pos))+'<small>'+esc(reason||'Clear shot · tap to aim')+'</small></button>'}).join('')+'</div>'}
+ if(p){const v=getUnit(state,p.target),o=odds(state,u,v);panel='<div class="preview"><b>'+esc(u.type==='archer'?'Shoot':'Challenge')+' '+esc(label(v))+' at '+coord(v.pos)+'</b><p>'+o.dice+' dice · '+o.threshold+'+ per die · '+Math.round(o.p*100)+'% per die</p><p>'+Math.round(o.any*100)+'% chance of at least one success'+(o.support?' · supported (extra die)':'')+(o.cover?' · target in cover':'')+'</p><button id="attack" '+(blocked?'disabled':'')+'>Roll dice · 1 order</button></div>'+panel}}
  else panel+='<p class="small">'+(u.side?'Rival company':u.used?'Already ordered this round':'Withdrawn')+'</p>';
- }else panel='<p>Move into position, challenge rivals, or fall back to recover resolve. Hold the gold diamonds at round end.</p>';
+ }else panel='<p>Hold the gold diamonds at round end. Every success reduces resolve; at zero a company withdraws.</p>';
  $('selection').innerHTML=panel;
- $('pass').disabled=busy||!!s.result;$('concede').disabled=busy||!!s.result;$('new').disabled=busy;$('export').disabled=busy;$('import').disabled=busy;
- $('roll').innerHTML=s.lastRoll?'<h3>Latest dice</h3><p>'+esc(s.lastRoll.attacker)+' → '+esc(s.lastRoll.defender)+'</p><div class="dice">'+s.lastRoll.dice.map(d=>'<span class="die '+(d>=s.lastRoll.threshold?'hit':'')+'">'+d+'</span>').join('')+'</div><p>'+s.lastRoll.hits+' successes · '+s.lastRoll.threshold+'+ required</p>':'';
- $('log').innerHTML=s.log.length?s.log.map(l=>'<li>'+esc(l)+'</li>').join(''):'<li>Both armies arrive at Alder Brook.</li>';
- $('roster').innerHTML=s.units.map(v=>'<div class="roster-row"><span>'+sideName(v.side)+' '+label(v)+'</span><b>'+(v.resolve?coord(v.pos)+' · '+v.resolve+' resolve':'Withdrawn')+'</b></div>').join('');
+ $('pass').disabled=blocked;$('concede').disabled=blocked||training!==null;$('new').disabled=busy||!!replay||training!==null;$('export').disabled=busy||!!replay||training!==null;$('import').disabled=busy||!!replay||training!==null;
+ $('training').disabled=busy||!!replay||training!==null;$('replayLast').disabled=busy||!!replay||training!==null||!receipt;
+ const rr=training===null&&!replay?receipt:null;
+ $('roll').innerHTML=rr?'<h3>Last order results</h3>'+rr.frames.filter(f=>f.roll).map(f=>'<div class="roll-result '+(f.before.turn?'rival-roll':'crown-roll')+'"><b>'+esc(f.roll.attacker)+' → '+esc(f.roll.defender)+'</b>'+dice(f.roll)+'<p>'+esc(outcomeText(f))+'</p></div>').join(''):!replay&&state.lastRoll?'<h3>Latest dice (saved)</h3><p>'+esc(state.lastRoll.attacker)+' → '+esc(state.lastRoll.defender)+'</p>'+dice(state.lastRoll):'';
+ $('recent').innerHTML=rr?'<h3>Recent orders</h3><ul>'+rr.frames.map(f=>'<li>'+esc(outcomeText(f))+'</li>').join('')+'</ul>':'';
+ $('log').innerHTML=state.log.length?state.log.map(l=>'<li>'+esc(l)+'</li>').join(''):'<li>Both armies arrive at Alder Brook.</li>';
+ $('roster').innerHTML=state.units.map(v=>'<div class="roster-row"><span>'+sideName(v.side)+' '+label(v)+'</span><b>'+(v.resolve?coord(v.pos)+' · '+v.resolve+' resolve · '+(v.used?'ordered':'ready'):'Withdrawn · 0 resolve')+'</b></div>').join('');
 }
 function fail(e){$('error').hidden=false;$('error').textContent=e.message+' — encounter not changed.';$('saved').textContent='Not saved'}
-async function send(a){if(!s||busy||s.result)return;busy=true;$('error').hidden=true;render();try{s=await commit(db,a,s);selected=null;pending=null;mode='move';$('saved').textContent='Encounter saved locally'}catch(e){fail(e)}finally{busy=false;render()}}
-$('board').onclick=e=>{const b=e.target.closest('[data-pos]');if(!b||busy||!s||s.result)return;const pos=Number(b.dataset.pos),u=at(s,pos),orders=legal(s).filter(a=>a.unit===selected),dest=orders.find(a=>a.type===mode&&a.pos===pos),target=u&&orders.find(a=>a.type==='attack'&&a.target===u.id);
- if(dest){send(dest);return}if(target){pending=u.id;render();return}selected=u?.id??null;pending=null;mode='move';render()};
-$('selection').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.dataset.mode){mode=b.dataset.mode;pending=null;render()}else if(b.id==='attack'){const a=legal(s).find(a=>a.type==='attack'&&a.unit===selected&&a.target===pending);if(a)send(a)}else if(b.id==='again')newGame()};
+function schedule(){clearTimeout(timer);if(replay&&$('auto').checked)timer=setTimeout(advance,replay.steps[replay.index].kind==='order'?1200:1900)}
+function beginReview(r){replay={steps:stages(r),index:0};resetSelection();render();schedule();if(smallScreen())$('actionBanner').scrollIntoView({block:'start',behavior:'auto'})}
+function finishReview(){clearTimeout(timer);replay=null;render()}
+function advance(){if(!replay)return;if(++replay.index===replay.steps.length){finishReview();return}render();schedule()}
+$('actionBanner').onclick=e=>{if(e.target.id==='nextFrame')advance();if(e.target.id==='skipFrames')finishReview()};
+$('auto').onchange=schedule;
+$('replayLast').onclick=()=>{if(receipt&&!busy&&!replay)beginReview(receipt)};
+async function send(a){
+ const state=actual();if(!state||busy||replay||done||state.result)return;
+ if(training!==null){if(!matchesLesson(training,a)){notice='Try the highlighted lesson action: '+LESSONS[training].hint;render();return}const r=resolveOrder(practice,a,false);practice=r.state;done=true;beginReview(r.receipt);return}
+ busy=true;$('error').hidden=true;render();
+ try{const r=await commit(db,a,s);s=r.state;receipt=r.receipt;busy=false;$('saved').textContent='Encounter saved · review does not change results';beginReview(receipt)}
+ catch(e){busy=false;fail(e);render()}
+}
+function aim(v){const state=actual(),u=getUnit(state,selected);if(!u||u.side!==0||v.side===0)return;const why=attackReason(state,u,v);if(why){pending=null;notice=why;render();return}pending=v.id;notice='Target '+label(v)+' at '+coord(v.pos)+' — check odds, then roll.';render();if(smallScreen())$('selection').scrollIntoView({block:'start',behavior:'auto'})}
+$('board').onclick=e=>{const b=e.target.closest('[data-pos]'),state=actual();if(!b||busy||replay||done||!state||state.result)return;const pos=Number(b.dataset.pos),u=at(state,pos),orders=legal(state).filter(a=>a.unit===selected),dest=orders.find(a=>a.type===mode&&a.pos===pos);if(dest){send(dest);return}if(u?.side===1&&getUnit(state,selected)?.side===0){aim(u);return}if(u){selected=u.id;mode='move';pending=null;notice=u.used?'Already ordered this round — choose another company.':''}else{notice=selected?'That square is not a legal destination. Choose a highlighted green tile.':'Select a blue company first.'}render()};
+$('selection').onclick=e=>{const b=e.target.closest('button');if(!b||busy||replay)return;if(b.dataset.target){aim(getUnit(actual(),b.dataset.target));return}if(b.dataset.mode){mode=b.dataset.mode;pending=null;notice=mode==='retreat'?'Choose the green dashed tile toward your own edge.':'Choose a green move or red target.';render();if(smallScreen())$('board').scrollIntoView({block:'center',behavior:'auto'})}else if(b.id==='attack'){const a=legal(actual()).find(a=>a.type==='attack'&&a.unit===selected&&a.target===pending);if(a)send(a)}else if(b.id==='again')newGame()};
 $('pass').onclick=()=>send({type:'pass'});
 $('concede').onclick=()=>{if(confirm('Withdraw your army and end this encounter? Your county is unaffected.'))send({type:'concede'})};
-async function change(next,msg){if(!s||busy||!confirm(msg))return;busy=true;render();try{s=await replace(db,s,next);selected=null;pending=null;mode='move';$('error').hidden=true;$('saved').textContent='Encounter saved locally'}catch(e){fail(e)}finally{busy=false;render()}}
+function startLesson(i){training=i;practice=trainingState(i);done=false;resetSelection();$('saved').textContent='Training only · no saved encounter changes';render()}
+$('training').onclick=()=>startLesson(0);
+function leaveTraining(){clearTimeout(timer);replay=null;training=null;practice=null;done=false;resetSelection();$('saved').textContent='Saved encounter unchanged';render()}
+$('trainingGuide').onclick=e=>{if(e.target.id==='exitTraining')leaveTraining();if(e.target.id==='nextLesson'){if(training===LESSONS.length-1)leaveTraining();else startLesson(training+1)}};
+async function change(next,msg){if(!s||busy||replay||training!==null||!confirm(msg))return;busy=true;render();try{s=await replace(db,s,next);receipt=null;resetSelection();$('error').hidden=true;$('saved').textContent='Encounter saved locally'}catch(e){fail(e)}finally{busy=false;render()}}
 function newGame(){change(undefined,'Start a new encounter? This replaces only the practice battle, not your county.')}
 $('new').onclick=newGame;
 $('export').onclick=()=>{try{const url=URL.createObjectURL(new Blob([exportData(s)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='crown-and-county-encounter.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){fail(e)}};
 $('import').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>100000)throw Error('Backup too large');await change(parseBackup(await f.text()),'Replace the practice battle with this encounter backup? Your county is unaffected.')}catch(e){fail(e)}};
-$('recover').onclick=async()=>{if(!confirm('Recover previous valid encounter?'))return;try{s=await recover(db);$('recover').hidden=true;$('error').hidden=true;$('saved').textContent='Recovered encounter';render()}catch(e){fail(e)}};
-(async()=>{try{db=await open();s=await start(db);$('saved').textContent='Encounter saved locally';render()}catch(e){fail(e);if(db)$('recover').hidden=false}setupOffline()})();
+$('recover').onclick=async()=>{if(!confirm('Recover previous valid encounter?'))return;try{s=await recover(db);receipt=null;$('recover').hidden=true;$('error').hidden=true;$('saved').textContent='Recovered encounter';render()}catch(e){fail(e)}};
+(async()=>{try{db=await open();s=await start(db);try{receipt=await loadReceipt(db,s)}catch{$('saved').textContent='Encounter loaded; previous action review unavailable.'}if(!$('saved').textContent)$('saved').textContent='Encounter saved locally';render()}catch(e){fail(e);if(db)$('recover').hidden=false}setupOffline()})();

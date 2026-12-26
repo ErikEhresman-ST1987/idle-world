@@ -1,4 +1,4 @@
-import {legal,odds,at,TYPES,TERRAIN,OBJECTIVES,distance,other,action} from './tactical.js?v=R03a';
+import {legal,odds,at,TYPES,TERRAIN,OBJECTIVES,distance,other,action} from './tactical.js?v=R03a-1';
 const dGoal=p=>Math.min(...OBJECTIVES.map(q=>distance(p,q)));
 const active=s=>s.units.filter(u=>u.resolve>0);
 function risk(s,u,p){return active(s).filter(v=>v.side!==u.side&&!v.used&&distance(v.pos,p)<=TYPES[v.type].range).length*(TERRAIN[p]==='wood'||TERRAIN[p]==='hill'?.32:.7)}
@@ -24,4 +24,4 @@ export function choose(s,policy='balanced'){
  }
  return best;
 }
-export function opponent(s){let n=s;for(let i=0;!n.result&&n.turn===1&&i<8;i++)n=action(n,choose(n));if(!n.result&&n.turn!==0)throw Error('Opponent did not yield');return n}
+export function opponent(s,observe){let n=s;for(let i=0;!n.result&&n.turn===1&&i<8;i++){const before=n,a=choose(n);n=action(n,a);observe?.(before,a,n)}if(!n.result&&n.turn!==0)throw Error('Opponent did not yield');return n}

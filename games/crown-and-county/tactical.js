@@ -62,6 +62,19 @@ function clearShot(s,a,b){
  if(distance(a,b)===1)return true;
  return neighbors(a).some(n=>distance(n,b)<distance(a,b)&&(n===b||(!at(s,n)&&TERRAIN[n]!=='wood'&&clearShot(s,n,b))));
 }
+// Read-only explanation using the same range and obstruction rules as legal().
+export function attackReason(s,u,v){
+ if(!u||!v||u.side===v.side)return 'Select an opposing company.';
+ if(s.result)return 'The encounter has ended.';
+ if(!live(u))return 'This company has withdrawn.';
+ if(!live(v))return 'That company has withdrawn.';
+ if(u.side!==s.turn||!s.cp[u.side])return 'Wait for your next order.';
+ if(u.used)return 'This company has already acted this round.';
+ const d=distance(u.pos,v.pos),r=TYPES[u.type].range;
+ if(d>r)return 'Out of range: '+d+' squares away; '+label(u)+' can challenge up to '+r+'.';
+ if(u.type==='archer'&&!clearShot(s,u.pos,v.pos))return 'Shot blocked by a company or woods on every shortest route. Reposition the archers or clear a route.';
+ return null;
+}
 export function odds(s,u,v){
  const support=s.units.some(w=>live(w)&&w.side===u.side&&w.id!==u.id&&distance(w.pos,v.pos)===1);
  const cover=['wood','hill'].includes(TERRAIN[v.pos])||(v.type==='pike'&&u.type==='cavalry');
