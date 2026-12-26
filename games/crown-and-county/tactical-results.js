@@ -1,5 +1,5 @@
 // Read-only result interpretation. The authoritative outcome is always state.result.
-import {validate,scenarioFor,goalFor,limitFor,structureName} from './tactical.js?v=R03b';
+import {validate,scenarioFor,goalFor,limitFor,structureName} from './tactical.js?v=R03b-2';
 export function victoryConditions(s){
  const c=scenarioFor(s),goal=goalFor(s),limit=limitFor(s);
  if(!c)return 'Win: reach '+goal+' crossing points, or lead after round '+limit+'. Equal scores use remaining resolve. Each occupied diamond earns one point at round end.';

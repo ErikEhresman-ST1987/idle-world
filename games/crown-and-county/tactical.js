@@ -89,10 +89,14 @@ function walk(s,u){
  }}
  costs.delete(u.pos);return [...costs.keys()];
 }
-// Archers can shoot along an unobstructed shortest orthogonal path; woods/companies block intermediate squares.
+// Tower elevation is determined by the original endpoints.
 function clearShot(s,a,b){
- if(distance(a,b)===1)return true;
- return neighbors(a).some(n=>distance(n,b)<distance(a,b)&&(n===b||(!at(s,n)&&terrainAt(s,n)!=='wood'&&(!scenarioFor(s)||!blocked(s,n))&&clearShot(s,n,b))));
+ const elevated=!!scenarioFor(s)&&(terrainAt(s,a)==='tower'||terrainAt(s,b)==='tower');
+ function path(p){
+  if(distance(p,b)===1)return true;
+  return neighbors(p).some(n=>distance(n,b)<distance(p,b)&&(n===b||(!at(s,n)&&terrainAt(s,n)!=='wood'&&(elevated||!scenarioFor(s)||!blocked(s,n))&&path(n))));
+ }
+ return path(a);
 }
 // Read-only explanation using the same range and obstruction rules as legal().
 export function attackReason(s,u,v){
@@ -105,7 +109,7 @@ export function attackReason(s,u,v){
  if(u.type==='ram')return 'The ram challenges structures, not companies.';
  const d=distance(u.pos,v.pos),r=TYPES[u.type].range;
  if(d>r)return 'Out of range: '+d+' squares away; '+label(u)+' can challenge up to '+r+'.';
- if(u.type==='archer'&&!clearShot(s,u.pos,v.pos))return scenarioFor(s)?'Shot blocked by a company, woods or intact fortification on every shortest route. Reposition the archers or clear a route.':'Shot blocked by a company or woods on every shortest route. Reposition the archers or clear a route.';
+ if(u.type==='archer'&&!clearShot(s,u.pos,v.pos))return scenarioFor(s)?'Shot blocked on every shortest route. Towers allow shots over walls, but companies and woods still obstruct arrows. Ground-level shots require a clear route.':'Shot blocked by a company or woods on every shortest route. Reposition the archers or clear a route.';
  return null;
 }
 export function odds(s,u,v){
