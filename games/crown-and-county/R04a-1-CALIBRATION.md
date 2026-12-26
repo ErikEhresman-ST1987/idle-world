@@ -841,3 +841,685 @@ Results:
 ]
 ```
 This candidate uses per-turn floor rounding for wood/stone, which can exaggerate small penalties or erase bonuses at low staffing; review fractional carry or alternative rounding before production. No production changes or native regression tests. All combinations evaluated independently, not a coupled regional campaign.
+
+## Fractional production correction — approved candidate
+
+3,240 additional matched simulations with integer hundredth carry for dairy, timber and stone; annual harvest and tax retain existing whole-unit event rounding with geographic factor applied before rounding. 484 arithmetic checks (100 turns each) confirm exact cumulative production for fixed inputs and tested factors. Carry is fractional only, never stored as whole output above capacity. Production integration must validate carry 0–99 and preserve it on save/restore; neutral geography must reproduce original behavior. Experimental source:
+```js
+const capacity=s=>({population:150+30*s.levels.cottages,grain:1600+600*s.levels.granary,fields:32+10*s.levels.fields,herd:12+4*s.levels.barn});
+// Labor percentages are fixed 10-point shares. Allocate leftover rounding to idle, never oversubscribe.
+function workforce(s){const total=Math.floor(s.population/2),jobs=Object.fromEntries(JOBS.map(([id])=>[id,Math.floor(total*s.orders[id]/10)]));return {total,jobs,idle:total-Object.values(jobs).reduce((a,b)=>a+b,0)};}
+function projectReason(s,id){const p=PROJECTS[id];if(!p)return 'Unknown project';if(s.project)return 'A project is already underway';if(s.levels[id]>=p.limit)return 'Completed to maximum';if(p.requires&&!s.levels[p.requires])return 'Requires '+PROJECTS[p.requires].name;if(['wood','stone','gold'].some(k=>s.resources[k]<p[k]))return 'Insufficient materials or gold';return '';}
+function marketReason(s,id,side){const m=MARKET[id];if(!m||!['buy','sell'].includes(side))return 'Invalid trade';if(side==='buy'&&s.resources.gold<m.buy*m.lot)return 'Not enough gold';if(side==='sell'&&s.resources[id]<m.lot)return 'Not enough stock';if(side==='buy'&&s.resources[id]+m.lot>(id==='grain'?capacity(s).grain:MAX))return 'Storage full';if(side==='sell'&&s.resources.gold+m.sell*m.lot>MAX)return 'Treasury full';return '';}
+function forecast(s){return advance(s).report;}
+function advance(original){const s=structuredClone(original),c=calendar(s.turn),cap=capacity(s),w=workforce(s).jobs,r=s.resources, before={...r};const lines=[];s.carry??={};const scaled=(k,n,f)=>{const v=n*f+(s.carry[k]??0);s.carry[k]=v%100;return Math.floor(v/100);};let seed=0,harvest=0,spoiled=0;
+ if(c.month===0){if(s.orders.plant&&r.grain>=45){seed=45;r.grain-=seed;s.crop={planted:true,effort:0,weather:null};lines.push('Spring sowing: 45 grain invested.');}else{s.crop={planted:false,effort:0,weather:null};lines.push(s.orders.plant?'Not enough seed grain to plant.':'Fields left fallow this year.');}}
+ if(c.month<6&&s.crop.planted)s.crop.effort+=Math.min(w.farm,cap.fields);
+ if(c.month===3){const next=weatherFrom(s.seed);s.seed=next.seed;s.crop.weather=next.index;lines.push('Summer outlook: '+WEATHER[next.index].name+'.');}
+ if(c.month===6&&s.crop.planted){harvest=Math.floor(s.crop.effort*8*WEATHER[s.crop.weather??2].factor*geo.grain/10000);r.grain+=harvest;lines.push('Harvest gathered: '+harvest+' sacks.');s.crop.planted=false;}
+ const dairy=Math.min(scaled('dairy',w.pasture*(3+s.levels.barn),geo.dairy),cap.herd*3,s.population),need=s.population-dairy,used=Math.min(r.grain,need),short=need-used;r.grain-=used;
+ if(short)lines.push('Food shortage: '+short+' portions. Households need relief.');
+ const wood=Math.min(MAX-r.wood,scaled('wood',w.woods*2,geo.wood)),stone=Math.min(MAX-r.stone,scaled('stone',w.quarry,geo.stone));r.wood+=wood;r.stone+=stone;
+ const tax=Math.min(MAX-r.gold,Math.floor(s.population*s.orders.tax*geo.tax/10000)),upkeep=Math.min(r.gold+tax,6+Math.floor(s.population/25));r.gold+=tax-upkeep;
+ let work=0,finished=null;if(s.project){work=Math.min(s.project.remaining,w.build*2);s.project.remaining-=work;if(!s.project.remaining){finished=s.project.id;s.levels[finished]++;s.project=null;lines.push(PROJECTS[finished].name+' completed.');}}
+ const maxGrain=capacity(s).grain;if(r.grain>maxGrain){spoiled=r.grain-maxGrain;r.grain=maxGrain;lines.push('Grain beyond storage capacity lost: '+spoiled+'.');}
+ let moraleChange=short?-Math.min(20,Math.ceil(short*20/s.population)): (s.orders.tax<=8?2:s.orders.tax<=12?0:-Math.ceil((s.orders.tax-10)/3));if(!short&&r.grain>=s.population*3&&s.orders.tax<=10)moraleChange++;
+ const oldMorale=s.morale;s.morale=Math.max(0,Math.min(100,s.morale+moraleChange));let migration=0;
+ if(c.month%3===2){if(s.morale>=75&&r.grain>=s.population*2)migration=Math.min(capacity(s).population-s.population,Math.max(1,Math.floor(s.population*.025)));else if(s.morale<40||short)migration=-Math.min(s.population-40,Math.max(1,Math.floor(s.population*.035)));s.population+=migration;if(migration)lines.push(migration>0?migration+' new residents settled.':(-migration)+' residents moved away.');}
+ s.turn++;const report={turn:original.turn,seed,harvest,dairy,need,used,short,wood,stone,tax,upkeep,work,finished,spoiled,migration,morale:s.morale-oldMorale,delta:Object.fromEntries(Object.keys(r).map(k=>[k,r[k]-before[k]])),lines};s.lastReport=report;return {state:s,report};}
+
+```
+Results:
+```json
+[
+  {
+    "county": "Briarford",
+    "p": "balanced",
+    "y": 5,
+    "short": 0.13,
+    "pop": 150,
+    "morale": 100,
+    "gold": 975.57,
+    "fort": 0,
+    "buildings": 5.98,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "balanced",
+    "y": 10,
+    "short": 0.13,
+    "pop": 201.73,
+    "morale": 100,
+    "gold": 2423.27,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "balanced",
+    "y": 20,
+    "short": 0.13,
+    "pop": 240,
+    "morale": 100,
+    "gold": 6941.03,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "builder",
+    "y": 5,
+    "short": 0.13,
+    "pop": 150,
+    "morale": 100,
+    "gold": 1147.05,
+    "fort": 1,
+    "buildings": 3,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "builder",
+    "y": 10,
+    "short": 0.13,
+    "pop": 152.95,
+    "morale": 100,
+    "gold": 3461.72,
+    "fort": 2,
+    "buildings": 9.98,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "builder",
+    "y": 20,
+    "short": 0.13,
+    "pop": 240,
+    "morale": 100,
+    "gold": 8452.63,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "merchant",
+    "y": 5,
+    "short": 0,
+    "pop": 158.9,
+    "morale": 100,
+    "gold": 886.28,
+    "fort": 0,
+    "buildings": 5,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "merchant",
+    "y": 10,
+    "short": 0,
+    "pop": 239.52,
+    "morale": 100,
+    "gold": 2922.67,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Briarford",
+    "p": "merchant",
+    "y": 20,
+    "short": 0,
+    "pop": 240,
+    "morale": 100,
+    "gold": 7160.12,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "balanced",
+    "y": 5,
+    "short": 0.13,
+    "pop": 149.98,
+    "morale": 99.98,
+    "gold": 885.82,
+    "fort": 0,
+    "buildings": 5.93,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "balanced",
+    "y": 10,
+    "short": 0.13,
+    "pop": 200.52,
+    "morale": 100,
+    "gold": 2370.17,
+    "fort": 0.98,
+    "buildings": 10.98,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "balanced",
+    "y": 20,
+    "short": 0.22,
+    "pop": 239.87,
+    "morale": 99.37,
+    "gold": 3329.5,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "builder",
+    "y": 5,
+    "short": 0.13,
+    "pop": 149.98,
+    "morale": 99.98,
+    "gold": 1003.32,
+    "fort": 1,
+    "buildings": 3.43,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "builder",
+    "y": 10,
+    "short": 0.13,
+    "pop": 152.65,
+    "morale": 100,
+    "gold": 3330.9,
+    "fort": 2,
+    "buildings": 9.88,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "builder",
+    "y": 20,
+    "short": 0.13,
+    "pop": 240,
+    "morale": 100,
+    "gold": 6262.88,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "merchant",
+    "y": 5,
+    "short": 0.13,
+    "pop": 157.93,
+    "morale": 100,
+    "gold": 889.5,
+    "fort": 0,
+    "buildings": 5,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "merchant",
+    "y": 10,
+    "short": 0.13,
+    "pop": 229.1,
+    "morale": 100,
+    "gold": 1845.37,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Westwood",
+    "p": "merchant",
+    "y": 20,
+    "short": 0.42,
+    "pop": 239.73,
+    "morale": 99.05,
+    "gold": 2684.55,
+    "fort": 1.73,
+    "buildings": 11.73,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "balanced",
+    "y": 5,
+    "short": 0.33,
+    "pop": 149.87,
+    "morale": 99.85,
+    "gold": 854.43,
+    "fort": 0,
+    "buildings": 5.95,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "balanced",
+    "y": 10,
+    "short": 0.33,
+    "pop": 198.73,
+    "morale": 100,
+    "gold": 2180.18,
+    "fort": 0.98,
+    "buildings": 10.98,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "balanced",
+    "y": 20,
+    "short": 0.4,
+    "pop": 239.95,
+    "morale": 99.62,
+    "gold": 3431.1,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "builder",
+    "y": 5,
+    "short": 0.28,
+    "pop": 149.92,
+    "morale": 99.9,
+    "gold": 1033.43,
+    "fort": 1,
+    "buildings": 3.02,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "builder",
+    "y": 10,
+    "short": 0.28,
+    "pop": 152.65,
+    "morale": 100,
+    "gold": 3307.52,
+    "fort": 2,
+    "buildings": 9.88,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "builder",
+    "y": 20,
+    "short": 0.28,
+    "pop": 240,
+    "morale": 100,
+    "gold": 6053.03,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "merchant",
+    "y": 5,
+    "short": 0.15,
+    "pop": 158.02,
+    "morale": 99.97,
+    "gold": 791.25,
+    "fort": 0,
+    "buildings": 5,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "merchant",
+    "y": 10,
+    "short": 0.15,
+    "pop": 229.22,
+    "morale": 100,
+    "gold": 1806.43,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Highmere",
+    "p": "merchant",
+    "y": 20,
+    "short": 0.38,
+    "pop": 239.73,
+    "morale": 99.15,
+    "gold": 2725.73,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "balanced",
+    "y": 5,
+    "short": 0.13,
+    "pop": 150,
+    "morale": 100,
+    "gold": 901.98,
+    "fort": 0,
+    "buildings": 5.97,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "balanced",
+    "y": 10,
+    "short": 0.13,
+    "pop": 201.67,
+    "morale": 100,
+    "gold": 2235.45,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "balanced",
+    "y": 20,
+    "short": 0.13,
+    "pop": 240,
+    "morale": 100,
+    "gold": 6719.4,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "builder",
+    "y": 5,
+    "short": 0.13,
+    "pop": 150,
+    "morale": 100,
+    "gold": 1051.38,
+    "fort": 1,
+    "buildings": 3,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "builder",
+    "y": 10,
+    "short": 0.13,
+    "pop": 152.95,
+    "morale": 100,
+    "gold": 3366.05,
+    "fort": 2,
+    "buildings": 9.98,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "builder",
+    "y": 20,
+    "short": 0.13,
+    "pop": 240,
+    "morale": 100,
+    "gold": 8356.97,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "merchant",
+    "y": 5,
+    "short": 0,
+    "pop": 158.9,
+    "morale": 100,
+    "gold": 818.95,
+    "fort": 0,
+    "buildings": 5,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "merchant",
+    "y": 10,
+    "short": 0,
+    "pop": 239.47,
+    "morale": 100,
+    "gold": 2765.28,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Oakridge",
+    "p": "merchant",
+    "y": 20,
+    "short": 0,
+    "pop": 240,
+    "morale": 100,
+    "gold": 7103.68,
+    "fort": 1.48,
+    "buildings": 11.48,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "balanced",
+    "y": 5,
+    "short": 0,
+    "pop": 150,
+    "morale": 100,
+    "gold": 956.68,
+    "fort": 0,
+    "buildings": 6,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "balanced",
+    "y": 10,
+    "short": 0,
+    "pop": 202,
+    "morale": 100,
+    "gold": 2140.93,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "balanced",
+    "y": 20,
+    "short": 0,
+    "pop": 240,
+    "morale": 100,
+    "gold": 7645.93,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "builder",
+    "y": 5,
+    "short": 0,
+    "pop": 150,
+    "morale": 100,
+    "gold": 1153.27,
+    "fort": 1,
+    "buildings": 3,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "builder",
+    "y": 10,
+    "short": 0,
+    "pop": 153,
+    "morale": 100,
+    "gold": 3303.27,
+    "fort": 2,
+    "buildings": 10,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "builder",
+    "y": 20,
+    "short": 0,
+    "pop": 240,
+    "morale": 100,
+    "gold": 8701.6,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "merchant",
+    "y": 5,
+    "short": 0,
+    "pop": 159,
+    "morale": 100,
+    "gold": 835.6,
+    "fort": 0,
+    "buildings": 5,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "merchant",
+    "y": 10,
+    "short": 0,
+    "pop": 240,
+    "morale": 100,
+    "gold": 2909.93,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Willowbank",
+    "p": "merchant",
+    "y": 20,
+    "short": 0,
+    "pop": 240,
+    "morale": 100,
+    "gold": 8404.6,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "balanced",
+    "y": 5,
+    "short": 0.13,
+    "pop": 150,
+    "morale": 100,
+    "gold": 886.43,
+    "fort": 0,
+    "buildings": 5.97,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "balanced",
+    "y": 10,
+    "short": 0.13,
+    "pop": 201.73,
+    "morale": 100,
+    "gold": 2214.85,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "balanced",
+    "y": 20,
+    "short": 0.13,
+    "pop": 240,
+    "morale": 100,
+    "gold": 7062.73,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "builder",
+    "y": 5,
+    "short": 0.13,
+    "pop": 150,
+    "morale": 100,
+    "gold": 1067.03,
+    "fort": 1,
+    "buildings": 3.02,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "builder",
+    "y": 10,
+    "short": 0.13,
+    "pop": 152.95,
+    "morale": 100,
+    "gold": 3302.45,
+    "fort": 2,
+    "buildings": 9.98,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "builder",
+    "y": 20,
+    "short": 0.13,
+    "pop": 240,
+    "morale": 100,
+    "gold": 8596.65,
+    "fort": 2,
+    "buildings": 12,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "merchant",
+    "y": 5,
+    "short": 0,
+    "pop": 158.9,
+    "morale": 100,
+    "gold": 794.28,
+    "fort": 0,
+    "buildings": 5,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "merchant",
+    "y": 10,
+    "short": 0,
+    "pop": 239.47,
+    "morale": 100,
+    "gold": 2821.42,
+    "fort": 1,
+    "buildings": 11,
+    "keepBy5": 0
+  },
+  {
+    "county": "Eastwatch",
+    "p": "merchant",
+    "y": 20,
+    "short": 0,
+    "pop": 240,
+    "morale": 100,
+    "gold": 7520.37,
+    "fort": 1.48,
+    "buildings": 11.48,
+    "keepBy5": 0
+  }
+]
+```
+No production code changed; native regression and integrated migration remain required.

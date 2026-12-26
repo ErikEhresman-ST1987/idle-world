@@ -93,3 +93,5 @@ Operator approved Alder Vale six-county plan and explicitly endorsed extensible 
 R04a-1 preliminary personality calibration: two controlled passes, 540 runs each, documented in R04a-1-CALIBRATION.md. Initial treasury stagnation identified; revised common fiscal safeguards tested. Geography calibration and final policy acceptance outstanding; no production code changed.
 
 R04a-1 geography candidate: 3,240 crossed simulations recorded; rounding review outstanding before production acceptance. No gameplay changes.
+
+R04a-1 fractional production candidate approved by operator; 3,240 additional simulations and 484 arithmetic checks recorded. Next R04a-2 regional state and migration; production integration and native verification outstanding.
