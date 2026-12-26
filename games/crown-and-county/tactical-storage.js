@@ -1,6 +1,6 @@
-import {fresh,validate,apply} from './tactical.js?v=R03a-1';
-import {opponent} from './tactical-ai.js?v=R03a-1';
-import {resolveOrder,safeReceipt} from './tactical-presentation.js?v=R03a-1';
+import {fresh,validate,apply} from './tactical.js?v=R03a-1.1';
+import {opponent} from './tactical-ai.js?v=R03a-1.1';
+import {resolveOrder,safeReceipt} from './tactical-presentation.js?v=R03a-1.1';
 const DB='idle-world-crown-and-county-tactical';
 export function open(){return new Promise((resolve,reject)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore('encounter');q.onblocked=()=>reject(Error('Encounter database blocked'));q.onerror=()=>reject(q.error);q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();resolve(q.result)}})}
 function tx(db,fn){return new Promise((resolve,reject)=>{const t=db.transaction('encounter','readwrite'),store=t.objectStore('encounter');let result,error;const fail=e=>{error=e;try{t.abort()}catch{}};t.oncomplete=()=>resolve(result);t.onabort=()=>reject(error||t.error||Error('Encounter save aborted'));const q=store.get('current');q.onsuccess=()=>{try{result=fn(store,q.result,fail,v=>result=v)}catch(e){fail(e)}}})}

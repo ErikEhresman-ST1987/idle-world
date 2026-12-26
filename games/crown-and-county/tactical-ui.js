@@ -1,7 +1,7 @@
-import {TYPES,TERRAIN,OBJECTIVES,GOAL,LIMIT,at,legal,odds,coord,label,attackReason} from './tactical.js?v=R03a-1';
-import {open,start,commit,replace,recover,exportData,parseBackup,loadReceipt} from './tactical-storage.js?v=R03a-1';
-import {resolveOrder,stages,sideName} from './tactical-presentation.js?v=R03a-1';
-import {LESSONS,trainingState,matchesLesson} from './tactical-training.js?v=R03a-1';
+import {TYPES,TERRAIN,OBJECTIVES,GOAL,LIMIT,at,legal,odds,coord,label,attackReason} from './tactical.js?v=R03a-1.1';
+import {open,start,commit,replace,recover,exportData,parseBackup,loadReceipt} from './tactical-storage.js?v=R03a-1.1';
+import {resolveOrder,stages,sideName} from './tactical-presentation.js?v=R03a-1.1';
+import {LESSONS,trainingState,matchesLesson} from './tactical-training.js?v=R03a-1.1';
 import {setupOffline} from './offline.js';
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 let s,db,busy=false,selected=null,mode='move',pending=null,notice='',receipt=null,replay=null,timer=null,training=null,practice=null,done=false;
