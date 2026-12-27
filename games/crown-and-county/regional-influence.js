@@ -2,12 +2,13 @@
 import {HOUSES,COUNTIES,neighbors} from './regional-ownership.js';
 import {validateRegion} from './regional-campaign.js';
 import {quote,transfer} from './regional-trade.js';
-import {capacity} from './economy.js';
+import {PROJECTS} from './definitions.js';
+import {capacity,projectReason} from './economy.js';
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const clone=s=>JSON.parse(JSON.stringify(s));
 const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
-export function freshInfluence(){return Object.fromEntries(COUNTIES.map(c=>[c,Object.fromEntries(HOUSES.map(h=>[h,{score:0,lastAid:null,lastCommerce:null,lastDecay:null}]))]))}
-export function validateInfluence(s){check(exact(s,COUNTIES),'Invalid counties');for(const c of COUNTIES){check(exact(s[c],HOUSES),'Invalid houses');for(const h of HOUSES){const v=s[c][h];check(exact(v,['score','lastAid','lastCommerce','lastDecay'])&&Number.isSafeInteger(v.score)&&v.score>=0&&v.score<=100&&['lastAid','lastCommerce','lastDecay'].every(k=>v[k]===null||Number.isSafeInteger(v[k])&&v[k]>=0),'Invalid influence');}}return s}
+export function freshInfluence(){return Object.fromEntries(COUNTIES.map(c=>[c,Object.fromEntries(HOUSES.map(h=>[h,{score:0,lastAid:null,lastCommerce:null,lastDecay:null,lastDevelopment:null}]))]))}
+export function validateInfluence(s){check(exact(s,COUNTIES),'Invalid counties');for(const c of COUNTIES){check(exact(s[c],HOUSES),'Invalid houses');for(const h of HOUSES){const v=s[c][h];check(exact(v,['score','lastAid','lastCommerce','lastDecay','lastDevelopment'])&&Number.isSafeInteger(v.score)&&v.score>=0&&v.score<=100&&['lastAid','lastCommerce','lastDecay','lastDevelopment'].every(k=>v[k]===null||Number.isSafeInteger(v[k])&&v[k]>=0),'Invalid influence');}}return s}
 export function aidQuote(region,influence,house,from,to){validateRegion(region);validateInfluence(influence);check(HOUSES.includes(house)&&COUNTIES.includes(from)&&COUNTIES.includes(to),'Invalid parties');const a=region.counties[from].economy,b=region.counties[to].economy,v=influence[to][house];let reason='';const need=Math.max(0,b.population*2-b.resources.grain),reserve=a.population*4,amount=Math.max(0,Math.min(40,need,a.resources.grain-reserve,capacity(b).grain-b.resources.grain));if(region.ownership.owners[from]!==house||region.ownership.owners[to]!==null||!neighbors(from).includes(to))reason='Requires adjacent independent county';else if(v.lastAid!==null&&region.turn-v.lastAid<3)reason='Recent assistance';else if(b.resources.grain>=b.population*1.5)reason='County has sufficient preventive grain stock';else if(amount<10)reason='No meaningful surplus or shortage';return {house,from,to,amount:reason?0:amount,gain:reason?0:Math.min(100-v.score,Math.floor(amount/5)),reason};}
 export function provideAid(region,influence,house,from,to,expected){const q=aidQuote(region,influence,house,from,to);check(!q.reason&&q.amount===expected,'Aid unavailable or quote changed');const r=clone(region),s=clone(influence);r.counties[from].economy.resources.grain-=q.amount;r.counties[to].economy.resources.grain+=q.amount;s[to][house].score+=q.gain;s[to][house].lastAid=r.turn;return {region:validateRegion(r),influence:validateInfluence(s),report:q};}
 export function aidCandidates(region,influence,house){return COUNTIES.filter(c=>region.ownership.owners[c]===house).flatMap(from=>neighbors(from).filter(to=>region.ownership.owners[to]===null).map(to=>aidQuote(region,influence,house,from,to))).filter(q=>!q.reason&&q.gain>0).sort((a,b)=>b.gain-a.gain||b.amount-a.amount);}
@@ -30,6 +31,29 @@ export function recognizedCommerce(region,influence,house,buyer,seller,resource,
 }
 export function ageInfluence(influence,turn){
  validateInfluence(influence);check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');const s=clone(influence);
- for(const c of COUNTIES)for(const h of HOUSES){const v=s[c][h],last=Math.max(v.lastAid??0,v.lastCommerce??0,v.lastDecay??0);if(turn-last>=24){const steps=Math.floor((turn-last)/24);v.score=Math.max(0,v.score-steps);v.lastDecay=last+steps*24;}}
+ for(const c of COUNTIES)for(const h of HOUSES){const v=s[c][h],last=Math.max(v.lastAid??0,v.lastCommerce??0,v.lastDecay??0,v.lastDevelopment??0);if(turn-last>=24){const steps=Math.floor((turn-last)/24);v.score=Math.max(0,v.score-steps);v.lastDecay=last+steps*24;}}
  return validateInfluence(s);
+}
+
+export const DEVELOPMENT_PREFERENCES=Object.freeze({westwood:'cottages',oakridge:'barn',willowbank:'granary'});
+// County must fund the remainder and perform normal construction labor.
+export function developmentQuote(region,influence,house,from,to){
+ validateRegion(region);validateInfluence(influence);check(HOUSES.includes(house)&&COUNTIES.includes(from)&&COUNTIES.includes(to),'Invalid parties');
+ const a=region.counties[from].economy,b=region.counties[to].economy,v=influence[to][house],id=DEVELOPMENT_PREFERENCES[to],p=PROJECTS[id];let reason='';
+ if(region.ownership.owners[from]!==house||region.ownership.owners[to]!==null||!neighbors(from).includes(to)||!p)reason='Requires adjacent independent county';
+ else if(v.lastDevelopment!==null&&region.turn-v.lastDevelopment<12)reason='Recent development cooperation';
+ else if(b.project||b.levels[id]>=p.limit)reason='Project unavailable';
+ const gift=Object.fromEntries(['wood','stone','gold'].map(k=>[k,p?Math.max(0,p[k]-b.resources[k]):0]));
+ const total=gift.wood+gift.stone+gift.gold;
+ if(!reason&&(total<10||gift.wood>30||gift.stone>30||gift.gold>30))reason='No suitable funding gap';
+ if(!reason&&['wood','stone','gold'].some(k=>gift[k]>0&&a.resources[k]-gift[k]<(k==='gold'?100:150)))reason='Donor reserve protected';
+ if(!reason){const funded=clone(b);for(const k of Object.keys(gift))funded.resources[k]+=gift[k];reason=projectReason(funded,id);}
+ return {house,from,to,project:id,gift,gain:reason?0:Math.min(100-v.score,Math.min(8,Math.floor(total/5))),reason};
+}
+export function supportDevelopment(region,influence,house,from,to,expected){
+ const q=developmentQuote(region,influence,house,from,to);check(!q.reason&&q.gain>0&&expected&&['wood','stone','gold'].every(k=>expected[k]===q.gift[k]),'Development unavailable or quote changed');
+ const r=clone(region),s=clone(influence),a=r.counties[from].economy,b=r.counties[to].economy,p=PROJECTS[q.project];
+ for(const k of ['wood','stone','gold']){a.resources[k]-=q.gift[k];b.resources[k]+=q.gift[k]-p[k];}
+ b.project={id:q.project,remaining:p.work};s[to][house].score+=q.gain;s[to][house].lastDevelopment=r.turn;
+ return {region:validateRegion(r),influence:validateInfluence(s),report:q};
 }
