@@ -1,5 +1,5 @@
 # Crown & County — Project Foundation
-Version 1.3 | Approved competitive diplomacy direction 2026-12-26
+Version 1.4 | Approved strategic personalities and competitive diplomacy 2026-12-26
 [Goal Box](GOAL-BOX.md) governs experience; [Continuity](PROJECT-CONTINUITY.md) governs implementation state; [R01 Research](R01-RESEARCH.md) owns experimental findings. This is a design contract, not evidence of implementation.
 
 ## Direction and environment
@@ -51,3 +51,18 @@ R04a acceptance: graphical selectable region, persistent six economies, differen
 ## R04b-2 — Approved competitive diplomacy direction (2026-12-26)
 All computer houses independently pursue the same ultimate objective as the player: uniting the kingdom under their leadership. They must be capable of winning. Exact victory conditions remain open. Personalities guide preferences, not exclusive abilities; all houses use the same legal economic, diplomatic, territorial and tactical constraints, without hidden resource advantages or privileged information. Builder favors security, infrastructure and connected expansion; Merchant favors prosperity, commerce and negotiated cooperation. Both can use all available strategies.
 Diplomacy distinguishes house-to-house relations from influence with independent counties. Candidate agreements include trade treaties, non-aggression pacts, mutual defense and broader alliances, with clear obligations, termination consequences and proportionate third-party reactions based on rivalries and interests. Computer houses may negotiate independently with each other. Neutrality, mediation, reconciliation, reliability and balance-of-power responses are desired strategic possibilities. Meaningful conduct and fulfilled or broken commitments should outweigh repetitive purchased goodwill. Show foreseeable consequences before player commitment; avoid arbitrary penalties. Establish relationship and treaty domain mechanics in R04b-2; actual military assistance waits for recruitment, movement and integrated territorial encounters. No territorial transfer or tactical integration authorized by this amendment. Exact mechanics, costs, AI thresholds, treaty effects and balance require calibration and acceptance before production integration.
+
+## R04b-2 — Approved strategic personalities (2026-12-26)
+All houses pursue kingdom unity and can win under identical legal rules. Personality is a weighted strategic preference, never an exclusive ability, resource advantage or predetermined outcome.
+
+| Personality | Primary preference | Secondary preference |
+|---|---|---|
+| Diplomat | Relationships, treaties, peaceful allegiance | Economic development |
+| Conqueror | Military strength, territorial expansion | Strategic alliances |
+| Merchant | Commerce, prosperity, economic influence | Diplomacy |
+| Builder | Infrastructure, productive counties, strong defenses | Measured expansion |
+| Opportunist | Favorable circumstances | Adaptation to rival strategies |
+
+Five governing requirements: equal rules; weighted preferences rather than rigid restrictions; situational awareness of geography, economy, relationships and relative strength; strategic consistency across turns; adaptability when circumstances warrant. Evaluate legal actions against longer-term objectives, competing costs and current conditions. A Diplomat may defend militarily; a Conqueror may negotiate; all strategies remain available to every house. Use only information legitimately available to the house. Avoid arbitrary random personality switches or hidden bonuses. Test differentiated choices under identical scenarios, resource constraints, adaptation and competitive viability before production integration.
+
+Retain Builder and Merchant in the six-county Alder Vale test region. Introduce Diplomat, Conqueror and Opportunist when the map expands toward the approved six-house kingdom. No new houses, military mechanics, map expansion or victory thresholds authorized by this documentation amendment. Integrated diplomatic policy should use personality-weighted legal choices and preserve existing domain safeguards; exact weights and planning horizon remain provisional pending calibration.
