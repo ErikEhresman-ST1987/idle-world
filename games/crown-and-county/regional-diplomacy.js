@@ -6,7 +6,7 @@ const pair=(a,b)=>{check(HOUSES.includes(a)&&HOUSES.includes(b)&&a!==b,'Invalid 
 const keys=HOUSES.flatMap((a,i)=>HOUSES.slice(i+1).map(b=>pair(a,b)));
 const clamp=n=>Math.max(-100,Math.min(100,n));
 const clone=s=>JSON.parse(JSON.stringify(s));
-export function freshDiplomacy(){return {relations:Object.fromEntries(keys.map(k=>[k,0])),treaties:[]}}
+export function freshDiplomacy(){return {relations:Object.fromEntries(keys.map(k=>[k,0])),treaties:[],lastOffer:{}}}
 export function snapshot(region){validateOwnership(region.ownership);return Object.fromEntries(HOUSES.map(h=>{const held=COUNTIES.filter(c=>region.ownership.owners[c]===h);return [h,{count:held.length,gold:held.reduce((n,c)=>n+region.counties[c].economy.resources.gold,0),power:held.length*100+held.reduce((n,c)=>n+Math.min(100,region.counties[c].economy.resources.gold/10),0)}]}))}
 export function expire(s,turn){const n=clone(s);n.treaties=n.treaties.filter(t=>t.end>turn);return n}
 export function evaluate(s,world,a,b,type,turn){const k=pair(a,b);check(Object.hasOwn(TERMS,type),'Invalid treaty');check(Number.isInteger(turn)&&turn>=0,'Invalid turn');const n=expire(s,turn),third=HOUSES.find(h=>h!==a&&h!==b),trust=n.relations[k];if(!world[a].count||!world[b].count||n.treaties.some(t=>t.pair===k&&t.type===type))return {accept:false,score:0,reason:'Unavailable'};
@@ -15,3 +15,26 @@ const threat=Math.max(0,world[third].power-world[a].power);const score=trust*.4+
 export function sign(s,world,a,b,type,turn,consent){const k=pair(a,b);check(consent&&consent[a]===true&&consent[b]===true,'Both parties must consent');const n=expire(s,turn);check(Object.hasOwn(TERMS,type)&&Number.isInteger(turn)&&turn>=0,'Invalid treaty');check(world[a].count>0&&world[b].count>0,'Inactive house');check(!n.treaties.some(t=>t.pair===k&&t.type===type),'Duplicate treaty');if(type==='defense'||type==='alliance')check(!n.treaties.some(t=>['defense','alliance'].includes(t.type)&&t.pair!==k),'Conflicting security pact');n.treaties.push({pair:k,type,start:turn,end:turn+TERMS[type]});const third=HOUSES.find(h=>h!==a&&h!==b),strength={trade:1,nonaggression:1,defense:2,alliance:3}[type];for(const [h,partner] of [[a,b],[b,a]]){const rival=s.relations[pair(third,partner)];const p=pair(third,h);n.relations[p]=clamp(n.relations[p]-Math.round(10*strength*Math.min(1,Math.max(0,-rival)/50)/3));}return n}
 export function breach(s,a,b,type,turn){const k=pair(a,b),n=expire(s,turn);check(n.treaties.some(t=>t.pair===k&&t.type===type),'No active treaty');n.treaties=n.treaties.filter(t=>!(t.pair===k&&t.type===type));n.relations[k]=clamp(n.relations[k]-25);return n}
 export function proposals(s,world,turn){const out=[];for(const a of HOUSES.filter(h=>h!=='player'))for(const b of HOUSES.filter(h=>h!==a))for(const type of Object.keys(TERMS)){const first=evaluate(s,world,a,b,type,turn);if(first.accept)out.push({from:a,to:b,type,score:first.score,recipient:b==='player'?null:evaluate(s,world,b,a,type,turn).accept});}return out.sort((a,b)=>b.score-a.score)}
+
+export function validateDiplomacy(s){
+ const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
+ check(exact(s,['relations','treaties','lastOffer'])&&exact(s.relations,keys)&&Array.isArray(s.treaties),'Invalid diplomacy state');
+ for(const v of Object.values(s.relations))check(Number.isInteger(v)&&v>=-100&&v<=100,'Invalid relation');
+ const seen=new Set(),security=new Set();
+ for(const t of s.treaties){check(exact(t,['pair','type','start','end'])&&keys.includes(t.pair)&&Object.hasOwn(TERMS,t.type)&&Number.isSafeInteger(t.start)&&t.start>=0&&Number.isSafeInteger(t.end)&&t.end===t.start+TERMS[t.type],'Invalid treaty');const k=t.pair+':'+t.type;check(!seen.has(k),'Duplicate treaty');seen.add(k);if(['defense','alliance'].includes(t.type))security.add(t.pair);}
+ check(security.size<=1,'Conflicting security commitments');
+ check(s.lastOffer&&typeof s.lastOffer==='object'&&!Array.isArray(s.lastOffer),'Invalid offer history');
+ for(const [k,v] of Object.entries(s.lastOffer))check(keys.includes(k)&&Number.isSafeInteger(v)&&v>=0,'Invalid offer history entry');
+ return s;
+}
+// At most one player-facing offer per turn, six-turn cooldown per bilateral pair.
+// Only an actually delivered offer consumes cooldown; preview is pure.
+export function nextPlayerOffer(s,world,turn){
+ validateDiplomacy(s);check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');
+ if(Object.values(s.lastOffer).includes(turn))return null;
+ return proposals(s,world,turn).find(p=>p.to==='player'&&turn-(s.lastOffer[pair(p.from,p.to)]??-6)>=6)??null;
+}
+export function deliverPlayerOffer(s,world,turn){
+ const offer=nextPlayerOffer(s,world,turn);if(!offer)return {state:s,offer:null};
+ const n=clone(s);n.lastOffer[pair(offer.from,offer.to)]=turn;return {state:validateDiplomacy(n),offer};
+}
