@@ -1,7 +1,7 @@
 import {COUNTIES,HOUSES,neighbors} from './regional-ownership.js';
 import {rankConduct} from './regional-strategy.js';
 import {validateRegion} from './regional-campaign.js';
-import {validateInfluence,provideAid,recognizedCommerce,supportDevelopment} from './regional-influence.js';
+import {validateInfluence,provideAid,supportDevelopment} from './regional-influence.js';
 const preference={builder:{westwood:8,oakridge:4,willowbank:3},merchant:{willowbank:8,oakridge:5,westwood:3}};
 export function planObjective(region,influence,house,previous=null){
  validateRegion(region);validateInfluence(influence);
@@ -19,6 +19,6 @@ export function strategicConduct(region,influence,house,previous=null){
  const ranked=rankConduct(region,influence,house).map(c=>({...c,score:c.score>0&&objective&&(c.quote?.to??c.quote?.seller)===objective.target?c.score*1.5:c.score})).sort((a,b)=>b.score-a.score);
  const choice=ranked[0],q=choice.quote;
  if(choice.kind==='reserve')return {region,influence,objective,choice};
- const result=choice.kind==='aid'?provideAid(region,influence,house,q.from,q.to,q.amount):choice.kind==='development'?supportDevelopment(region,influence,house,q.from,q.to,q.gift):recognizedCommerce(region,influence,house,q.buyer,q.seller,q.resource,q.cost);
+ const result=choice.kind==='aid'?provideAid(region,influence,house,q.from,q.to,q.amount):supportDevelopment(region,influence,house,q.from,q.to,q.gift);
  return {...result,objective,choice};
 }
