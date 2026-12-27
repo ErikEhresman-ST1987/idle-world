@@ -1,7 +1,7 @@
-import {fresh,freshSiege,validate,apply,SCENARIOS} from './tactical.js?v=R03b-3';
-import {opponent} from './tactical-ai.js?v=R03b-3';
-import {resolveOrder,safeReceipt} from './tactical-presentation.js?v=R03b-3';
-import {checkedHistory,archiveResult,historyResults} from './tactical-results.js?v=R03b-3';
+import {fresh,freshSiege,validate,apply,SCENARIOS} from './tactical.js?v=R04b-1d';
+import {opponent} from './tactical-ai.js?v=R04b-1d';
+import {resolveOrder,safeReceipt} from './tactical-presentation.js?v=R04b-1d';
+import {checkedHistory,archiveResult,historyResults} from './tactical-results.js?v=R04b-1d';
 const DB='idle-world-crown-and-county-tactical';
 const slot=db=>db.name===DB?undefined:db.name.slice(DB.length+1);
 const newState=db=>slot(db)?freshSiege(slot(db)):fresh();
@@ -51,7 +51,7 @@ export function recover(db){return tx(db,(store,v)=>{
 export function exportData(s){return JSON.stringify({gameId:'crown-and-county-tactical',formatVersion:1,data:validate(s)},null,2)}
 export function parseBackup(raw){if(raw.length>100000)throw Error('Backup too large');const o=JSON.parse(raw);if(o.gameId!=='crown-and-county-tactical'||o.formatVersion!==1)throw Error('Not an encounter backup');return validate(o.data)}
 export function loadReceipt(db,s){return new Promise((resolve,reject)=>{const t=db.transaction('encounter','readonly'),q=t.objectStore('encounter').get('presentation');q.onsuccess=()=>resolve(safeReceipt(q.result,s));q.onerror=()=>reject(q.error)})}
-// Results from every scenario, including any terminal save still available from before R03b-3.
+// Results from every scenario, including any terminal save still available from before R04b-1d.
 // Unplayed slots are opened without creating an encounter; a damaged slot doesn't hide the other histories.
 export async function loadAllHistory(){
  const groups=await Promise.allSettled([undefined,...Object.keys(SCENARIOS)].map(async scenario=>{

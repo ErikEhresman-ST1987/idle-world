@@ -1,8 +1,8 @@
-import {TYPES,TERRAIN,OBJECTIVES,GOAL,LIMIT,at,legal,odds,coord,label,attackReason,SCENARIOS,scenarioFor,objectivesFor,goalFor,limitFor,terrainAt,structureName,breachOdds,freshSiege,validate} from './tactical.js?v=R03b-3';
-import {open,start,commit,replace,recover,exportData,parseBackup,loadReceipt,loadAllHistory} from './tactical-storage.js?v=R03b-3';
-import {resolveOrder,stages,sideName} from './tactical-presentation.js?v=R03b-3';
-import {LESSONS as FIELD_LESSONS,trainingState as fieldTraining,matchesLesson as fieldMatches,siegeLessons,siegeTraining} from './tactical-training.js?v=R03b-3';
-import {encounterResult,victoryConditions,HISTORY_LIMIT} from './tactical-results.js?v=R03b-3';
+import {TYPES,TERRAIN,OBJECTIVES,GOAL,LIMIT,at,legal,odds,coord,label,attackReason,SCENARIOS,scenarioFor,objectivesFor,goalFor,limitFor,terrainAt,structureName,breachOdds,freshSiege,validate} from './tactical.js?v=R04b-1d';
+import {open,start,commit,replace,recover,exportData,parseBackup,loadReceipt,loadAllHistory} from './tactical-storage.js?v=R04b-1d';
+import {resolveOrder,stages,sideName} from './tactical-presentation.js?v=R04b-1d';
+import {LESSONS as FIELD_LESSONS,trainingState as fieldTraining,matchesLesson as fieldMatches,siegeLessons,siegeTraining} from './tactical-training.js?v=R04b-1d';
+import {encounterResult,victoryConditions,HISTORY_LIMIT} from './tactical-results.js?v=R04b-1d';
 import {setupOffline} from './offline.js';
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const requested=new URLSearchParams(location.search).get('scenario'),scenario=Object.hasOwn(SCENARIOS,requested)?requested:undefined,config=SCENARIOS[scenario];
@@ -39,7 +39,7 @@ function resultMarkup(r,showActions=false){
  const heading=r.result==='victory'?'Victory!':r.result==='defeat'?'Defeat':'Draw';
  const role=r.role==='field'?'Field encounter':r.role==='defend'?'Defending':'Assaulting';
  const scores=r.attacker===null?'<div><span>Crossing points</span><strong>Crown '+r.score[0]+' · Rival '+r.score[1]+'</strong></div>':'<div><span>'+(r.attacker===0?'Your':'Rival')+' capture points</span><strong>'+r.score[r.attacker]+' / '+r.goal+'</strong></div>';
- return '<div class="result-heading"><span class="result-icon" aria-hidden="true">'+(r.result==='victory'?'✓':r.result==='defeat'?'×':'=')+'</span><div><h2 tabindex="-1">'+heading+'</h2><strong>'+esc(r.subtitle)+'</strong><small>'+esc(r.title)+' · '+role+'</small></div></div><p class="result-why">'+esc(r.why)+'</p><div class="result-stats"><div><span>Ended in round</span><strong>'+r.round+' / '+r.limit+'</strong></div>'+scores+'<div><span>Your companies remaining</span><strong>'+r.forces[0].remaining+' · '+r.forces[0].withdrawn+' withdrawn</strong></div><div><span>Rival companies remaining</span><strong>'+r.forces[1].remaining+' · '+r.forces[1].withdrawn+' withdrawn</strong></div>'+(r.attacker!==null?'<div><span>Open breaches</span><strong>'+r.breaches+' · '+r.gates+' gates</strong></div>':'')+'</div>'+(showActions?'<p class="small">Practice encounter — county and calendar unchanged.</p><div class="result-actions"><button id="playAgain">Play again</button><button id="resultHistory">Results history</button><a href="./?v=R03b-3">Return to county</a></div>':'');
+ return '<div class="result-heading"><span class="result-icon" aria-hidden="true">'+(r.result==='victory'?'✓':r.result==='defeat'?'×':'=')+'</span><div><h2 tabindex="-1">'+heading+'</h2><strong>'+esc(r.subtitle)+'</strong><small>'+esc(r.title)+' · '+role+'</small></div></div><p class="result-why">'+esc(r.why)+'</p><div class="result-stats"><div><span>Ended in round</span><strong>'+r.round+' / '+r.limit+'</strong></div>'+scores+'<div><span>Your companies remaining</span><strong>'+r.forces[0].remaining+' · '+r.forces[0].withdrawn+' withdrawn</strong></div><div><span>Rival companies remaining</span><strong>'+r.forces[1].remaining+' · '+r.forces[1].withdrawn+' withdrawn</strong></div>'+(r.attacker!==null?'<div><span>Open breaches</span><strong>'+r.breaches+' · '+r.gates+' gates</strong></div>':'')+'</div>'+(showActions?'<p class="small">Practice encounter — county and calendar unchanged.</p><div class="result-actions"><button id="playAgain">Play again</button><button id="resultHistory">Results history</button><a href="./?v=R04b-1d">Return to county</a></div>':'');
 }
 function showFinal(state){
  const el=$('finalResult'),r=!replay&&training===null&&state.result?encounterResult(state):null;
