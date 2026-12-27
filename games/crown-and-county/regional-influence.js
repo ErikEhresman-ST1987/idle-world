@@ -57,3 +57,6 @@ export function supportDevelopment(region,influence,house,from,to,expected){
  b.project={id:q.project,remaining:p.work};s[to][house].score+=q.gain;s[to][house].lastDevelopment=r.turn;
  return {region:validateRegion(r),influence:validateInfluence(s),report:q};
 }
+
+// Internal receipt consumer; receipts must originate from successful campaign transitions.
+export function recognizeTradeReceipts(region,influence,receipts){validateRegion(region);validateInfluence(influence);const s=clone(influence);for(const q of receipts){const h=region.ownership.owners[q.buyer];if(!HOUSES.includes(h)||region.ownership.owners[q.seller]!==null||q.needed!==true||COUNTY_PREFERENCES[q.seller]!==q.resource||q.turn!==region.turn-1&&q.turn!==region.turn)continue;const v=s[q.seller][h];if(v.lastCommerce!==null&&q.turn-v.lastCommerce<12)continue;v.score=Math.min(100,v.score+2);v.lastCommerce=q.turn;}return validateInfluence(s);}
