@@ -1,5 +1,5 @@
 # Crown & County — Project Foundation
-Version 1.4 | Approved strategic personalities and competitive diplomacy 2026-12-26
+Version 1.5 | Approved strategic personalities and competitive diplomacy 2026-12-26
 [Goal Box](GOAL-BOX.md) governs experience; [Continuity](PROJECT-CONTINUITY.md) governs implementation state; [R01 Research](R01-RESEARCH.md) owns experimental findings. This is a design contract, not evidence of implementation.
 
 ## Direction and environment
@@ -66,3 +66,6 @@ All houses pursue kingdom unity and can win under identical legal rules. Persona
 Five governing requirements: equal rules; weighted preferences rather than rigid restrictions; situational awareness of geography, economy, relationships and relative strength; strategic consistency across turns; adaptability when circumstances warrant. Evaluate legal actions against longer-term objectives, competing costs and current conditions. A Diplomat may defend militarily; a Conqueror may negotiate; all strategies remain available to every house. Use only information legitimately available to the house. Avoid arbitrary random personality switches or hidden bonuses. Test differentiated choices under identical scenarios, resource constraints, adaptation and competitive viability before production integration.
 
 Retain Builder and Merchant in the six-county Alder Vale test region. Introduce Diplomat, Conqueror and Opportunist when the map expands toward the approved six-house kingdom. No new houses, military mechanics, map expansion or victory thresholds authorized by this documentation amendment. Integrated diplomatic policy should use personality-weighted legal choices and preserve existing domain safeguards; exact weights and planning horizon remain provisional pending calibration.
+
+## R04b-2 — Breakable commitments (approved 2026-12-27)
+Treaties are commitments, not inviolable restrictions. Player and computer houses may withdraw or breach under identical rules, with explicit consequences; distinguish natural expiration, mutual termination, withdrawal and breach. Reliability belongs to the responsible house and is distinct from bilateral relations. Personalities and strategic circumstances guide decisions to honor or break commitments. Reconciliation through sustained good conduct is required; no purchased reputation reset. Exact penalties, recovery, obligations and military consequences remain provisional. Show consequences before player commitment; do not enforce nonexistent military mechanics.
