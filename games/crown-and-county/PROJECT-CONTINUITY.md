@@ -103,3 +103,5 @@ R04a-2b test harness diagnosis: concatenating modules into a single function cau
 R04a-2b: fresh regional campaign domain implemented; isolated module V8 verification 12 seeds x 240 turns, 17,280 county advances, duplicate replay checks and JSON round trips. Existing campaign storage untouched. Native regression, regional storage, optional player steward controls and UI outstanding.
 
 R04a-2c storage module committed: separate regional IndexedDB, atomic current/previous, identity/revision guards, new identity on restore/recovery, schema-2 backup. Isolated V8 verified 120-turn backup round trip and four invalid backup rejections. Native tests added but not run; actual IndexedDB transaction/recovery and UI integration remain to verify. PWA preferred when lightweight, not mandatory; existing architecture retained.
+
+R04a-3 regional preview: SVG county map, inspection, player labor/tax/plant/build/market, synchronized reports and independent save controls committed. Preview online only until service-worker release integration; browser and native verification outstanding. Map graphics are first-pass polygons, not final landscape art.
