@@ -26,7 +26,7 @@ export function validateDiplomacy(s){
  check(s.lastOffer&&typeof s.lastOffer==='object'&&!Array.isArray(s.lastOffer),'Invalid offer history');
  for(const [k,v] of Object.entries(s.lastOffer))check(keys.includes(k)&&Number.isSafeInteger(v)&&v>=0,'Invalid offer history entry');
  check(exact(s.reliability,HOUSES)&&Object.values(s.reliability).every(v=>Number.isInteger(v)&&v>=0&&v<=100),'Invalid reliability');
- for(const field of ['history','declined']){check(s[field]&&typeof s[field]==='object'&&!Array.isArray(s[field]),'Invalid treaty history');for(const [k,v] of Object.entries(s[field]))check(keys.some(p=>Object.keys(TERMS).some(t=>k===p+':'+t))&&Number.isSafeInteger(v)&&v>=0,'Invalid treaty history entry');}
+ for(const field of ['history','declined','broken']){check(s[field]&&typeof s[field]==='object'&&!Array.isArray(s[field]),'Invalid treaty history');for(const [k,v] of Object.entries(s[field]))check(keys.some(p=>Object.keys(TERMS).some(t=>k===p+':'+t))&&Number.isSafeInteger(v)&&v>=0,'Invalid treaty history entry');}
  return s;
 }
 // At most one player-facing offer per turn, six-turn cooldown per bilateral pair.

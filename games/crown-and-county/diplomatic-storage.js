@@ -1,7 +1,7 @@
 import {assert} from './campaign.js';
 import {freshDiplomaticCampaign as fresh,validateDiplomaticCampaign as validate,applyDiplomaticCampaign as apply,migrateCampaign} from './diplomatic-campaign.js';
 import {GAME} from './definitions.js';
-const DB='idle-world-crown-and-county-region';
+const DB='idle-world-crown-and-county-region-diplomacy';
 export function open(){return new Promise((resolve,reject)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore('campaign');q.onblocked=()=>reject(Error('Campaign database blocked by another tab'));q.onerror=()=>reject(q.error);q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();resolve(q.result);};});}
 function transaction(db,fn){return new Promise((resolve,reject)=>{const t=db.transaction('campaign','readwrite'),store=t.objectStore('campaign');let result,error;const fail=e=>{error=e;try{t.abort()}catch{}};t.oncomplete=()=>resolve(result);t.onabort=()=>reject(error||t.error||Error('Save aborted'));const q=store.get('current');q.onsuccess=()=>{try{result=fn(store,q.result,fail,v=>{result=v})}catch(e){fail(e)}};});}
 export function start(db){return transaction(db,(store,current)=>{if(current!==undefined){const n=migrateCampaign(current);if(n!==current){store.put(current,'previous');store.put(n,'current');}return n;}const s=validate(fresh());store.put(s,'current');return s;});}
