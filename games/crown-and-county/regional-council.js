@@ -1,7 +1,7 @@
 import {COUNTIES,HOUSES} from './regional-ownership.js';
 import {validateRegion} from './regional-campaign.js';
-import {freshDiplomacy,validateDiplomacy,expire,snapshot,proposals,sign,deliverPlayerOffer,evaluate,TERMS,terminate,recordDecline,reconsiderCommitment} from './regional-diplomacy.js';
-import {freshInfluence,validateInfluence,ageInfluence} from './regional-influence.js';
+import {freshDiplomacy,validateDiplomacy,expire,snapshot,proposals,sign,deliverPlayerOffer,evaluate,TERMS,terminate,recordDecline,reconsiderCommitment,completeTerms} from './regional-diplomacy.js';
+import {freshInfluence,validateInfluence,ageInfluence,recognizeTradeReceipts} from './regional-influence.js';
 import {strategicConduct} from './regional-objectives.js';
 const clone=s=>JSON.parse(JSON.stringify(s));
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -12,13 +12,13 @@ export function validateCouncil(s){
  validateDiplomacy(s.diplomacy);validateInfluence(s.influence);
  for(const o of Object.values(s.objectives))check(o===null||exact(o,['target','since'])&&COUNTIES.includes(o.target)&&Number.isSafeInteger(o.since)&&o.since>=0&&o.since<=s.lastTurn,'Invalid objective');
  for(const t of s.diplomacy.treaties)check(t.start<=s.lastTurn&&t.end>s.lastTurn,'Invalid treaty time');
- for(const t of [...Object.values(s.diplomacy.history),...Object.values(s.diplomacy.declined),...Object.values(s.diplomacy.lastOffer)])check(t<=s.lastTurn,'Future offer history');
+ for(const t of [...Object.values(s.diplomacy.broken),...Object.values(s.diplomacy.history),...Object.values(s.diplomacy.declined),...Object.values(s.diplomacy.lastOffer)])check(t<=s.lastTurn,'Future offer history');
  for(const county of Object.values(s.influence))for(const v of Object.values(county))for(const k of ['lastAid','lastCommerce','lastDevelopment','lastDecay'])check(v[k]===null||v[k]<=s.lastTurn,'Future influence history');
  const o=s.offer;check(o===null||exact(o,['from','type','turn'])&&['builder','merchant'].includes(o.from)&&Object.hasOwn(TERMS,o.type)&&o.turn===s.lastTurn&&s.diplomacy.lastOffer[[o.from,'player'].sort().join(':')]===o.turn,'Invalid pending offer');return s;
 }
-export function councilTurn(region,state){
+export function councilTurn(region,state,tradeReceipts=[]){
  validateRegion(region);validateCouncil(state);check(region.turn===state.lastTurn+1,'Council requires next turn');
- let r=clone(region),s=clone(state);s.lastTurn=r.turn;s.offer=null;s.diplomacy=expire(s.diplomacy,r.turn);s.influence=ageInfluence(s.influence,r.turn);const reports=[];
+ let r=clone(region),s=clone(state);s.lastTurn=r.turn;s.offer=null;s.diplomacy=completeTerms(s.diplomacy,r.turn);s.influence=ageInfluence(recognizeTradeReceipts(r,s.influence,tradeReceipts),r.turn);const reports=[];
  for(const h of r.turn%2?['builder','merchant']:['merchant','builder']){
  const a=strategicConduct(r,s.influence,h,s.objectives[h]);r=a.region;s.influence=a.influence;s.objectives[h]=a.objective;if(a.choice.kind!=='reserve')reports.push({house:h,kind:a.choice.kind,quote:a.choice.quote});
  }
