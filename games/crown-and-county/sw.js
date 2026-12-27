@@ -4,6 +4,6 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.o
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k)})()));
 self.addEventListener('message',e=>{if(e.data?.type==='BUILD_VERSION')e.ports[0]?.postMessage({version:VERSION})});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==base.origin||!u.pathname.startsWith(base.pathname)||u.pathname===new URL('release.json',base).pathname)return;
- if(u.pathname.endsWith('/regional.html')||u.pathname.endsWith('/regional-app.js')||u.pathname.endsWith('/regional.css')||u.pathname.endsWith('/regional-campaign.js')||u.pathname.endsWith('/regional-storage.js')||u.pathname.endsWith('/regional-ownership.js'))return;
+ if(u.pathname.endsWith('/regional.html')||u.pathname.endsWith('/regional-app.js')||u.pathname.endsWith('/regional.css')||u.pathname.endsWith('/regional-campaign.js')||u.pathname.endsWith('/regional-storage.js')||u.pathname.endsWith('/regional-ownership.js')||u.pathname.endsWith('/regional-trade.js'))return;
  if(e.request.mode==='navigate'){e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(new URL(u.pathname.endsWith('/tactical.html')?'tactical.html':'index.html',base))||fetch(e.request)})());return;}
  e.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(e.request)||fetch(e.request)})());});
