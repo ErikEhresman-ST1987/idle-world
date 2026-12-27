@@ -95,3 +95,5 @@ R04a-1 preliminary personality calibration: two controlled passes, 540 runs each
 R04a-1 geography candidate: 3,240 crossed simulations recorded; rounding review outstanding before production acceptance. No gameplay changes.
 
 R04a-1 fractional production candidate approved by operator; 3,240 additional simulations and 484 arithmetic checks recorded. Next R04a-2 regional state and migration; production integration and native verification outstanding.
+
+R04a-2 checkpoint: pure regional ownership module and native test definitions added. V8 exhaustive 4,096 owner assignments with initial capital positions verified settlement validity, idempotence and no unintended ownership transfer. Not wired into live game; regional economic state, migration, storage and native tests remain outstanding. County improvements are outside ownership module and cannot be mutated by it.
