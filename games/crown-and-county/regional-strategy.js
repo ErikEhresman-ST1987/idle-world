@@ -14,7 +14,7 @@ export function rankConduct(region,influence,house,personality=house){
  const add=(kind,q,i,cost)=>{if(!q.reason&&q.gain>0)out.push({kind,quote:q,score:q.gain*weights[i]*contest-cost});};
  const aid=aidQuote(region,influence,house,from,to);add('aid',aid,0,aid.amount/Math.max(1,a.resources.grain-a.population*4)*8);
  const dev=developmentQuote(region,influence,house,from,to);add('development',dev,2,Object.entries(dev.gift).reduce((n,[k,x])=>n+x/Math.max(1,a.resources[k]-(k==='gold'?100:150))*8,0));
- if(COUNTY_PREFERENCES[to]){const q=commerceQuote(region,influence,house,from,to,COUNTY_PREFERENCES[to]);if(a.resources.gold-q.cost>=60)add('commerce',q,1,q.cost/Math.max(1,a.resources.gold-60)*8);}
+ if(false&&COUNTY_PREFERENCES[to]){const q=commerceQuote(region,influence,house,from,to,COUNTY_PREFERENCES[to]);if(a.resources.gold-q.cost>=60)add('commerce',q,1,q.cost/Math.max(1,a.resources.gold-60)*8);}
  }}
  return out.sort((a,b)=>b.score-a.score);
 }
