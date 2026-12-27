@@ -70,14 +70,48 @@ Retain Builder and Merchant in the six-county Alder Vale test region. Introduce 
 ## R04b-2 — Breakable commitments (approved 2026-12-27)
 Treaties are commitments, not inviolable restrictions. Player and computer houses may withdraw or breach under identical rules, with explicit consequences; distinguish natural expiration, mutual termination, withdrawal and breach. Reliability belongs to the responsible house and is distinct from bilateral relations. Personalities and strategic circumstances guide decisions to honor or break commitments. Reconciliation through sustained good conduct is required; no purchased reputation reset. Exact penalties, recovery, obligations and military consequences remain provisional. Show consequences before player commitment; do not enforce nonexistent military mechanics.
 
-## Game personality, atmosphere & presentation — future design direction (2026-12-27)
-User-directed brainstorming; documentation only, not implementation authorization. Establish a recognizable, lightly humorous medieval atmosphere alongside the existing unhurried strategic mechanics. Preserve the game's non-gratuitous, peaceful alternatives and equal rules for all houses.
+## Adding Personality — Medieval Atmosphere & Character (approved 2026-12-27)
 
-- Royal adviser/steward: recurring humorous English-accented voice, performed by Erik himself and processed to distinguish the character from his natural voice. Contextual short remarks about hunger, morale, treasury, harvests, construction, diplomacy, territorial decisions and major milestones. Original-game examples are inspiration, not required scripts. Proposed refinements: dry wit, varied delivery, event priority, repetition limits, subtitles/text equivalent, no speech for every click. Record scripts and test pitch/formant/EQ later; exact voice treatment open.
-- Rival identities: use recognizable medieval characters such as Countess, Bishop, Baron, Guildmaster and Viscount rather than exposing strategic archetypes as character names. Separate public identity from underlying weighted AI personality. Countess/Diplomat, Bishop/Builder or Diplomat, Baron/Conqueror, Guildmaster/Merchant, Viscount/Opportunist are illustrative mappings, not approved assignments. Names, titles, portraits, heraldry, dialogue and final roster remain open. No change to existing AI constraints or map size authorized.
-- Opening premise: the king has died without an heir; nobles vie for the throne. Brief illustrated new-campaign introduction establishes the shared objective of uniting the kingdom. Proposed wording and opening screen design remain provisional; do not replay on routine reopening.
-- Music: gentle atmospheric repeating medieval-style instrumental music, particularly recorder or ocarina, low volume. Proposed additions: lute/harp, occasional percussion, context-specific themes only if useful; start with one loop. Original or appropriately licensed assets, independent music/voice/effects controls, persistent preferences, pause in background, offline assets and iOS playback testing. No audio assets selected or created yet.
-- Diplomatic audiences: formal proposals and explicit acceptance/decline/outcome feedback with reusable Sprite Factory portraits, contextual dialogue, treaty terms and acknowledgement. Avoid requiring player to search for the result of a transaction. Proposed layout improvements: map/control visibility, incoming offers and active treaties prioritized, activity indicators. Existing rules remain authoritative.
-- Additional candidate atmosphere features: heraldic banners, wax seals, parchment correspondence, selective royal chronicle, subtle sound effects, seasonal presentation and character reactions. These are future options, not commitments to implement all of them.
+### Purpose
+Make Crown & County feel like a living medieval kingdom rather than an administrative simulation. Atmosphere, recognizable characters, dry humor and meaningful feedback support the existing unhurried strategic game. User approved the combined direction and all proposed additions; implementation remains deferred to individually scoped increments. Examples are design references, not locked scripts or final asset specifications.
 
-Develop in meaningful increments when explicitly approved; no immediate gameplay or asset work requested. All current campaigns are development test data; backward-compatible migration is not required during this phase, superseding earlier migration requirements for obsolete test saves. Current-version persistence and regression verification remain required.
+### Royal adviser
+A recurring royal steward/adviser with a humorous English accent, dry wit and varied concerned, enthusiastic, sarcastic, solemn and exasperated deliveries. Erik performs the voice work; experiment with pitch, formant adjustment and EQ to distinguish the character from his natural voice. Create an event-based recording script before recording. Use original dialogue, multiple variations, priority and repetition controls; speak at meaningful events, not every click. All spoken information also appears in text. Preserve non-gratuitous encounters and peaceful alternatives.
+
+| Event | Example line |
+|---|---|
+| Hunger | Your people are starving, my lord! |
+| Low morale | The peasants are becoming rather restless, sire. |
+| Low treasury | I'm afraid the royal coffers are looking decidedly empty. |
+| Harvest | A splendid harvest, my lord! Even the granaries are complaining. |
+| Treaty accepted | A most diplomatic achievement, sire. |
+| Treaty broken | Well, there goes that friendship. |
+| Construction | The work is finished, my lord. And remarkably, within budget! |
+| Territorial encounter | The county awaits your decision, sire. |
+| Peaceful surrender | The gates are open, my lord. Not a sword need be drawn. |
+| Victory | The kingdom is yours, Your Majesty! |
+
+### Rival nobles
+Separate public medieval character identity from underlying weighted AI strategy. Approved character concepts and illustrative mappings: Countess (composed, politically astute; Diplomat), Bishop (patient, stability and influence; Builder or Diplomat), Baron (proud, assertive; Conqueror), Guildmaster (shrewd, personable; Merchant), Viscount (charming, adaptable; Opportunist). Each should have a reusable Sprite Factory portrait, heraldic crest, signature color, characteristic vocabulary and contextual diplomatic dialogue. Final names, exact mappings, artwork and roster assignments remain implementation decisions. Personalities guide but do not predetermine behavior; preserve equal rules and shared victory objective. No immediate new houses or map expansion.
+
+### Opening story
+Brief illustrated introduction for a new campaign only, not routine reopening. Approved sample:
+> The king is dead, leaving no heir to the throne.
+>
+> Across the kingdom, the great nobles vie for the crown. Old alliances are tested, new ambitions arise, and the fate of the realm hangs in the balance.
+>
+> Through diplomacy, prosperity, strength and wise leadership, unite the kingdom beneath your banner.
+
+Suggested title: A Kingdom Without a King. Action: Begin your reign.
+
+### Diplomatic audiences and interface
+Reusable formal audience window with counterpart portrait, identity, contextual dialogue, proposal/response, actual treaty terms and acknowledgement. Present acceptance, decline, incoming offers, expiry, broken agreements and important developments explicitly; never require searching for the result of an action. Show success only after committed transaction. Keep map and End Turn accessible while scrolling, prioritize incoming offers and active treaties, provide diplomatic activity indicators. Existing mechanics remain authoritative; presentation does not invent outcomes or obligations.
+
+### Music and sound
+Gentle atmospheric repeating medieval instrumental music, especially recorder or ocarina, with lute, harp and occasional soft percussion. Start with one restrained loop; expand when useful to pastoral county management, courtly diplomacy, restrained territorial tension, reflective winter and brief victory fanfare. Original or appropriately licensed assets, low default volume, independent persistent music/voice/effects controls, fully playable muted, pause when backgrounded. Compressed local/offline audio and real iPad/iPhone Safari playback testing; no external streaming dependency. Subtle effects such as quill writing, wax seals, coins and page turning.
+
+### Visual atmosphere and chronicle
+Heraldic banners identify territories; wax seals formalize treaties; parchment correspondence presents messages; seasonal presentation reflects the agricultural year; character reactions personalize encounters. A selective royal chronicle preserves significant milestones (first alliance, county joining the realm, major improvements), not every transaction. Reuse lightweight modular graphics and audio; prioritize meaningful feedback over decoration.
+
+### Execution and acceptance
+All above are approved future design objectives, not an instruction to implement simultaneously. Resume with meaningful scoped increments, initially leader identities/portraits, diplomatic audience feedback and layout improvements when authorized. Verify actual event-to-feedback correspondence, readable text, accessible dismissal, no repeated reward or action, offline assets, audio controls and device behavior as applicable. Exact scripts, assets, audio processing and final character assignments require implementation validation. All current campaigns are development test data; backward-compatible migration is not required during this phase, superseding earlier migration requirements for obsolete test saves. Current-version persistence and regression verification remain required.
