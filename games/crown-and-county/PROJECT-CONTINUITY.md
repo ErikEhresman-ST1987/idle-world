@@ -113,3 +113,5 @@ R04a device acceptance evidence (2026-12-26): operator screenshots show six-coun
 R04b-1a initial calibration: 270 matched campaigns, conservative trade recommended baseline. See R04b-1-TRADE-CALIBRATION.md. Dynamic pricing, personality thresholds, ordering fairness and player/exploit tests outstanding. No production changes.
 
 R04b-1a second pass: 270 additional campaigns, dynamic conservative baseline recommended, personality threshold candidate ineffective. Price bounds and conservation passed; adversarial/manual transaction tests outstanding. No production changes.
+
+R04b-1b trade domain candidate committed: dynamic quotes, protected AI reserves, manual regional action, AI-only automatic trade on end turn. Isolated tests manual purchase, replay, four invalid actions and 7200 turns passed. UI, trade reports, reverse-trade exploit testing, native regression and worker cache integration outstanding. Rotation uses turn rather than seed+turn. Existing regional receipts may conflict on replay after upgrade due to expanded fingerprint; ordinary new actions remain compatible.
