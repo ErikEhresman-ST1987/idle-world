@@ -119,3 +119,5 @@ R04b-1b trade domain candidate committed: dynamic quotes, protected AI reserves,
 R04b-1c interface: corrected section extraction, syntax and 30 mock DOM render checks passed. Management tabs, neighboring partner selection, lot prices, stock, blocked reasons, confirmation and numeric cost dispatch. Live browser, map art, trade history, exploit checks and full cache lifecycle remain outstanding.
 
 R04b-1d partial: operator screenshots verify two grain purchases (+40 grain/-40 gold, Willowbank -40 grain), turn unchanged. 90 reserve simulations favor 120 for Westwood timber/Highmere stone; availability 6990/7200 vs 6021/7200 at 200. Added player bid/ask spread, clearer confirmation and immediate feedback; reverse-buy/sell grid checked 1392 eligible cases. Full exploit paths, computer reports, map and release lifecycle outstanding.
+
+R04b-1d: computer trade report lines and initial terrain symbols; 7200 isolated turns passed, 2020 matching report lines observed. Release synchronization and visual review pending.
