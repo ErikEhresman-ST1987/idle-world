@@ -7,10 +7,11 @@ export function planObjective(region,influence,house,previous=null){
  validateRegion(region);validateInfluence(influence);
  if(!['builder','merchant'].includes(house))throw Error('Unsupported house');
  const targets=COUNTIES.filter(c=>region.ownership.owners[c]===null&&neighbors(c).some(n=>region.ownership.owners[n]===house));
- const score=c=>{const own=influence[c][house].score,rival=Math.max(...HOUSES.filter(h=>h!==house).map(h=>influence[c][h].score));return (preference[house][c]??0)+own/10-rival/15;};
+ const opportunities=rankConduct(region,influence,house);
+ const score=c=>{const own=influence[c][house].score,rival=Math.max(...HOUSES.filter(h=>h!==house).map(h=>influence[c][h].score));return (preference[house][c]??0)+own/15-Math.max(0,rival-own)/8+Math.min(4,Math.max(0,...opportunities.filter(a=>(a.quote?.to??a.quote?.seller)===c).map(a=>a.score))/2);};
  if(!targets.length)return null;
  targets.sort((a,b)=>score(b)-score(a));
- if(previous&&targets.includes(previous.target)&&Number.isSafeInteger(previous.since)&&previous.since>=0&&previous.since<=region.turn&&(region.turn-previous.since<12||score(targets[0])-score(previous.target)<3))return {...previous};
+ if(previous&&targets.includes(previous.target)&&Number.isSafeInteger(previous.since)&&previous.since>=0&&previous.since<=region.turn&&((region.turn-previous.since<12&&score(targets[0])-score(previous.target)<8)||score(targets[0])-score(previous.target)<3))return {...previous};
  return {target:targets[0],since:region.turn};
 }
 export function strategicConduct(region,influence,house,previous=null){
