@@ -169,3 +169,23 @@ R04b-2 staged integration checkpoints: diplomatic-storage.js 62d578701abeccb40db
 Development policy: user confirmed all campaigns are test data; no migration required. R04b-2 uses a separate diplomacy database, retaining old test database untouched. Coordinated release candidate includes new entrypoint, cache dependencies and synchronized version. Native browser/IndexedDB and remaining controlled resource checks pending; not yet accepted.
 
 2026-12-27: R04b-2 bc57027 deployed successfully (Pages run 52131199697). User reports all buttons functioning and successful treaty formation; screenshots show correct release, turn advancement and autonomous AI agreements. Persistence and treaty-breaking device checks not explicitly confirmed. User paused implementation to brainstorm medieval personality and approved all combined additions. Authoritative PROJECT-FOUNDATION.md section Adding Personality — Medieval Atmosphere & Character records adviser voice work, rival identities, opening story, diplomatic audiences, music/audio, heraldry, chronicle and presentation. Documentation only; resume scoped implementation when requested. No gameplay changes.
+
+## Development roadmap checkpoint — 2026-12-28
+User approved documenting the consolidated roadmap before pausing to address a more foundational topic. This is a planning baseline, not authorization to implement or a fixed release schedule.
+
+Current playable release R04b-2: county economy, independent tactical practice, six-county regional kingdom, regional commerce, and playable diplomacy (treaties, reliability, influence, sponsorship). User confirmed buttons and treaty formation; screenshots show autonomous rival agreements. Device persistence and treaty-breaking acceptance remain unconfirmed. Adding Personality design is approved in PROJECT-FOUNDATION.md, not implemented.
+
+| Sequence | Scope | Intended outcome |
+|---|---|---|
+| R04b-2a | First two medieval rival identities and reusable Sprite Factory portraits | Recognizable counterparts |
+| R04b-2b | Formal diplomatic audiences, contextual dialogue, explicit transaction outcomes | Personal, clear negotiations |
+| R04b-2c | Information placement, map/control accessibility, remaining acceptance checks | Usable complete diplomacy presentation |
+| R04b-3 | Recruitment, upkeep, movement, defenses, meaningful military commitments | Strategic military choices |
+| R04c | Peaceful allegiance, negotiated surrender, integrated tactical encounters, rival territorial competition | Competitive expansion |
+| Later, identifier open | Historical events and opportunities: grain pests, hard winters/dairy, harvest variation, traveling merchants, hireable mercenary companies | Distinct campaign circumstances |
+| Parallel/later, identifier open | Opening story, user-recorded adviser, medieval music, heraldry, parchment, seals, chronicle, seasonal graphics | Distinctive atmosphere |
+| Later, identifier open | Larger kingdom, additional nobles, five strategic personalities, victory/defeat and competitive balance | Complete replayable campaign |
+
+Three parallel tracks: mechanics (economy, diplomacy, military, expansion, victory); engagement (events, opportunities, personalities, consequences, replayability); atmosphere (portraits, voice, music, graphics, story). Historical-event research and Game Asset Workshop support these tracks. Combine increments when they are better served together; preserve meaningful verification boundaries. Exact later sequencing and mechanics remain flexible. All saves are development test data; current-version persistence remains required.
+
+Stopping point: roadmap documented; implementation paused at user's request pending discussion of a foundational concern. Reassess roadmap against that concern before resuming R04b-2a. No gameplay changes.
