@@ -174,3 +174,5 @@ CRG02c1u: update delivery repair after operator remained on CRG02c. Fresh shell 
 G02c1u operator confirmed kitchen recovered but counter blank with active orders. G02c2 explicit SVG and grid sizing, DOM presence check, visible customer/order count and failure diagnostic. Root cause not yet confirmed; syntax passed; physical rendering pending.
 
 G02c3 root cause: customer functions outside kitchen closure referenced closure-local $ helper, including error handler. Use document.getElementById directly. 60 cast/pose and four mocked live DOM checks passed; physical acceptance pending.
+
+CRG02c3 operator accepted live customers and facial animation on iPad. CRG02d adds persistent native SVG oven fire layer with independent CSS motion, existing state binding, pause and reduced-motion support, hides normal customer count while retaining error reporting. SVG-R08 consulted. Syntax, generated markup scope, state boundaries and version references passed; actual visual/performance/offline acceptance pending. No economic or gameplay changes. End shift early remains separate.
