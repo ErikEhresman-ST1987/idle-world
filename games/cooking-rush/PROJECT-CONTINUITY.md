@@ -170,3 +170,5 @@ G02b accepted by operator except illustrative missing controls. G02c integrated 
 G02c failed device acceptance: blank clock, tickets and controls. Isolated customer rendering after core kitchen render with guarded fallback and visible diagnostic. Root cause not reproduced in mocked DOM; 12 normal visual checks and injected missing-child failure passed. G02c1 requires physical verification. Operator proposed end-round-early option; design pending.
 
 CRG02c1u: update delivery repair after operator remained on CRG02c. Fresh shell installation, immediate worker activation, no-store network requests, current-cache-only fallback, launcher version reference and fetched version check. Runtime and localStorage unchanged. Syntax checks passed; device and deployment acceptance pending.
+
+G02c1u operator confirmed kitchen recovered but counter blank with active orders. G02c2 explicit SVG and grid sizing, DOM presence check, visible customer/order count and failure diagnostic. Root cause not yet confirmed; syntax passed; physical rendering pending.
