@@ -1,3 +1,4 @@
+import {pendingOffers,setPendingOffers,recordCorrespondence} from './regional-council.js';
 // Strategic encounter owner: all changes are made on the private transaction candidate.
 import {HOUSES,COUNTIES,neighbors,settleOwnership,validateOwnership} from './regional-ownership.js';
 import {TYPES,armySize,access} from './regional-army.js';
@@ -52,7 +53,7 @@ function settle(s,p,winner,reason,board=null){
  s.encounters.pending=null;s.encounters.history.unshift({turn:s.region.turn,attacker:p.attacker,defender:p.defender,target:p.target,kind:p.kind,winner,reason,withdrawn,released,disbanded,finalLog:board?.log.slice(0,4)??[],finalRoll:board?.lastRoll??null});s.encounters.history=s.encounters.history.slice(0,80);
  // Elimination ends active treaties and pending offers; history/reliability remain.
  const alive=h=>s.region.ownership.capitals[h]!==null;
- s.council.diplomacy.treaties=s.council.diplomacy.treaties.filter(t=>t.pair.split(':').every(alive));if(s.council.offer&&(!alive(s.council.offer.from)||!alive('player')))s.council.offer=null;
+ s.council.diplomacy.treaties=s.council.diplomacy.treaties.filter(t=>t.pair.split(':').every(alive));const retained=[];for(const o of pendingOffers(s.council)){if(alive(o.from)&&alive('player'))retained.push(o);else recordCorrespondence(s.council,o.from,o.type,'offer-withdrawn',s.region.turn);}setPendingOffers(s.council,retained);
 }
 export function beginAssault(s,owner,army,target){
  const a=findArmy(s,army);check(a?.owner===owner,'Army not controlled');const q=assaultQuote(s,a,target);check(!q.reason,q.reason);
