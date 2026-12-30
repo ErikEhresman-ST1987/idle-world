@@ -4,7 +4,7 @@ import {freshCouncil,validateCouncil,recordCorrespondence} from '../regional-cou
 import {fresh,validate} from '../army-campaign.js';
 import {diplomacyPanel} from '../diplomacy-panel.js';
 test('legacy council remains valid and can acquire correspondence',()=>{
- const c=freshCouncil(0);delete c.correspondence;validateCouncil(c);
+ const c=freshCouncil(0);delete c.correspondence;delete c.offers;validateCouncil(c);
  recordCorrespondence(c,'builder','trade','incoming',0);
  assert.deepEqual(validateCouncil(JSON.parse(JSON.stringify(c))).correspondence,[{house:'builder',type:'trade',kind:'incoming',turn:0}]);
 });
@@ -42,4 +42,42 @@ test('directed proposals record acceptance and refusal, but reject unavailable d
  assert.throws(()=>apply(accepted,action(accepted,'duplicate','merchant','trade')),/Proposal unavailable/);
  assert.equal(accepted.council.correspondence.length,2);
  assert.deepEqual(validate(JSON.parse(JSON.stringify(accepted))).council.correspondence,accepted.council.correspondence);
+});
+
+import {pendingOffers,setPendingOffers,councilTurn} from '../regional-council.js';
+import {nextPlayerOffer} from '../regional-diplomacy.js';
+function twoOffers(){
+ const s=fresh(123,'pending-test');
+ const offers=['builder','merchant'].map(from=>({from,type:'nonaggression',turn:s.region.turn}));
+ for(const o of offers)s.council.diplomacy.lastOffer[o.from+':player']=o.turn;
+ setPendingOffers(s.council,offers);return validate(s);
+}
+test('two pending proposals survive serialization and responses address only the sender',()=>{
+ const s=twoOffers(),restored=validate(JSON.parse(JSON.stringify(s)));
+ assert.deepEqual(pendingOffers(restored.council),pendingOffers(s.council));
+ const answer=(state,other,accept,id)=>apply(state,{type:'offer-answer',other,accept,id,revision:state.region.revision});
+ const a=answer(restored,'merchant',false,'decline-merchant');
+ assert.deepEqual(pendingOffers(a.council).map(o=>o.from),['builder']);
+ assert.equal(a.council.correspondence.at(-1).house,'merchant');
+ const b=answer(a,'builder',true,'accept-builder');
+ assert.equal(pendingOffers(b.council).length,0);
+ assert.equal(b.council.correspondence.at(-1).kind,'accepted');
+ assert.equal(pendingOffers(s.council).length,2);
+});
+test('legacy single offer remains actionable',()=>{
+ const s=twoOffers();setPendingOffers(s.council,[s.council.offers[0]]);delete s.council.offers;
+ validate(s);const a=apply(s,{type:'offer-answer',other:'builder',accept:false,id:'legacy-answer',revision:s.region.revision});
+ assert.deepEqual(pendingOffers(a.council),[]);
+});
+test('pending senders are excluded from new delivery',()=>{
+ const s=twoOffers();assert.equal(nextPlayerOffer(s.council.diplomacy,snapshot(s.region),s.region.turn+6,['builder','merchant']),null);
+});
+test('court displays both senders and individual response controls regardless of selection',()=>{
+ const s=twoOffers(),btn=(label,type,attrs)=>'<button data-action="'+type+'" '+attrs+'>'+label+'</button>';
+ for(const h of ['builder','merchant']){const html=diplomacyPanel(s,btn,h);assert.match(html,/Incoming proposals \(2\)/);for(const sender of ['builder','merchant'])for(const accept of ['true','false'])assert.ok(html.includes('data-other="'+sender+'" data-accept="'+accept+'"'));}
+});
+test('valid pending offers remain after advancing a turn',()=>{
+ const s=twoOffers();const a=apply(s,{type:'end',id:'advance',revision:s.region.revision});
+ assert.deepEqual(pendingOffers(a.council),pendingOffers(s.council));
+ assert.equal(a.council.correspondence.some(e=>e.kind==='unanswered'),false);
 });
