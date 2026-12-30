@@ -21,3 +21,17 @@ test('legacy identity selection preserves campaign and survives actions and back
  const s=fresh(42,'legacy');delete s.monarch;delete s.conclusion;const n=migrate(s);assert.equal(n.monarch,null);assert.deepEqual(n.region,s.region);
  const a={type:'choose-monarch',monarch:'queen',id:'choose',revision:n.region.revision};const q=apply(n,a);assert.equal(q.monarch,'queen');assert.equal(apply(q,a),q);assert.throws(()=>apply(q,{...a,id:'again',revision:q.region.revision,monarch:'king'}));const t=apply(q,{type:'end',id:'turn',revision:q.region.revision},{rivals:false,encounters:false});assert.equal(t.monarch,'queen');assert.deepEqual(parseBackup(exportData(t)),t);assert.equal(fresh(42,'king','king').monarch,'king');assert.throws(()=>fresh(42,'bad','other'));validate(t);
 });
+
+test('terminal result persists through migration and backup; strategic actions are blocked',()=>{
+ for(const h of HOUSES){
+  const s=fresh(42,'terminal-'+h);s.region.ownership=territory(h,16).ownership;
+  delete s.conclusion;delete s.monarch;
+  const n=migrate(s);assert.equal(n.conclusion.winner,h);
+  assert.deepEqual(parseBackup(exportData(n)),n);
+  assert.throws(()=>apply(n,{type:'end',id:'blocked',revision:n.region.revision}),/Campaign concluded/);
+  const q=apply(n,{type:'choose-monarch',monarch:'queen',id:'identity',revision:n.region.revision});
+  assert.deepEqual(q.conclusion,n.conclusion);assert.equal(q.monarch,'queen');
+  assert.deepEqual(parseBackup(exportData(q)),q);
+  const bad=structuredClone(q);bad.conclusion.winner=h==='player'?'builder':'player';assert.throws(()=>validate(bad),/Invalid campaign conclusion/);
+ }
+});
