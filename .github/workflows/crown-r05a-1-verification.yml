@@ -1,0 +1,20 @@
+name: Crown R05a-1 native verification
+on:
+  push:
+    branches:
+      - verify/crown-county-r05a-1
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/crown-and-county/r05a-geography
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --version
+      - run: node --test tests/*.test.mjs
