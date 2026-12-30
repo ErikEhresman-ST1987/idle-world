@@ -225,3 +225,5 @@ Operator device report Dec29: installed Idle World entry still displays R04b-2 c
 UX-04 normal entry correction: index integrated campaign, county practice preserved at county-practice.html, regional.html recovery retained. Existing database unchanged. Release/worker/definitions UX-04; legacy practice asset query strings retained and cached. Deployment and device acceptance pending.
 
 Dec29 operator screenshot confirms installed Idle World normal entry now displays UX-04 Kingdom, actual regional state saved turn 11, and operator says “Well done!” Entry activation accepted. Pages run 52652946943 observed completed/success. Full County/Court/Chronicle action and persistence acceptance remains outstanding; no graphics overhaul. Next evaluate existing gameplay then R04b-3.
+
+Dec29 operator confirms UX-04 working fine and requests next increment. UX-04 user acceptance recorded; next R04b-3 planning. Offline and detailed native regression not separately evidenced.
