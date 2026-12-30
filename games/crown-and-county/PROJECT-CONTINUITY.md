@@ -323,3 +323,6 @@ Player requests selection of aspiring king or aspiring queen. Proposed minimal R
 - Candidate `ba6cb711e672b17ab655a2829c4f00aae50c11fc`; native 79 and browser 12 tests passed in run 52858571047. Legacy fixtures corrected to omit new fields; release manifest aligned with version. Strict validation retained.
 - Published `936efa7b3fe0fa19b3b00a7eacd7131b07d3ef96`; all 57 preview blobs independently matched candidate; Pages run 52859059959 completed successfully. Existing preview URL and storage namespace retained. Direct hosted version and physical-device acceptance not independently verified.
 - Next: operator gameplay acceptance of R06, then R07 historical events per approved roadmap. Balance and presentation deferred.
+
+### R06 player acceptance — 2026-12-30
+Player confirmed existing campaign resources intact, king/queen choice available, territorial progress displayed, and identity persisted after closing and reopening. Accepted for continued development. Actual campaign conclusion remains to be evaluated through normal gameplay. Next R07 historical events, then R08 integrated balancing; presentation deferred.
