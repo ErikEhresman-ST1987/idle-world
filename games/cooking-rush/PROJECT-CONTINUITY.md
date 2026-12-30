@@ -200,3 +200,5 @@ CRG07 operator accepted Bakery design and appearance except three small pastries
 CRG07b operator requested equipment-first controls after accepting single pastry. Found inherited .pz-art height 48px and bakery SVG max-height 75px. Scoped CSS gives equipment full available cell width at native 120:100 aspect, removes height caps, reduces label/status typography and padding; five columns above 540px, three on smaller screens. Existing CRG07a JS retained unchanged. Source checks passed; actual Safari layout and deployment pending.
 
 CRG07b operator accepted equipment-first layout as beautiful. CRG07c applies equivalent full-width artwork, compact typography and padding to serving counter only, preserving plate artwork aspect 120:70, five columns above 540px and three on smaller screens. Existing equipment CSS and gameplay JS unchanged; exact scope and release checks passed. Physical acceptance pending.
+
+CRG07c operator accepted Bakery as gorgeous and complete. CRG07b/c image-first equipment and serving counter accepted. Earlier restaurant refinements deferred by operator; next focus CRG08 Crêperie brainstorming. Preserve Bakery.
