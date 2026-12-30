@@ -1,5 +1,5 @@
 // Whole companies, independent cohort origin and position. No tactical or ownership transitions.
-import {COUNTIES,HOUSES,neighbors} from './regional-ownership.js';
+import {COUNTIES,HOUSES,RIVALS,neighbors} from './regional-ownership.js';
 import {MAX} from './definitions.js';
 import {workforce} from './economy.js';
 export const TYPES=Object.freeze({infantry:{size:6,gear:'swords'},archers:{size:4,gear:'bows'},pikes:{size:6,gear:'pikes'},knights:{size:4,gear:'armor'}});
@@ -62,7 +62,7 @@ export function order(s,a,owner='player'){
 }
 export function aiOrders(s){
  const events=[];
- for(const owner of ['builder','merchant']){
+ for(const owner of RIVALS){
   for(const a of [...s.military.armies.filter(x=>x.owner===owner)]){
    const e=s.region.counties[a.county].economy,home=a.companies.every(c=>c.home===a.county);
    if(home&&a.destination===null&&(e.resources.grain<e.population||e.morale<60)){events.push(owner+': '+order(s,{type:'demobilize',army:a.id,companies:a.companies.map(c=>c.id)},owner));continue;}
