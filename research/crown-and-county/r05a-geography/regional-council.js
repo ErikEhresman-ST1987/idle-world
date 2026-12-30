@@ -6,9 +6,15 @@ import {strategicConduct} from './regional-objectives.js';
 const clone=s=>JSON.parse(JSON.stringify(s));
 const check=(x,m)=>{if(!x)throw Error(m)};
 const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
-export function freshCouncil(turn){check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');return {diplomacy:freshDiplomacy(),influence:freshInfluence(),objectives:{builder:null,merchant:null},lastTurn:turn,offer:null};}
+export function recordCorrespondence(s,house,type,kind,turn){
+ const entry={house,type,kind,turn};
+ s.correspondence=[...(s.correspondence??[]),entry];
+ return s;
+}
+export function freshCouncil(turn){check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');return {diplomacy:freshDiplomacy(),influence:freshInfluence(),objectives:{builder:null,merchant:null},lastTurn:turn,offer:null,correspondence:[]};}
 export function validateCouncil(s){
- check(exact(s,['diplomacy','influence','objectives','lastTurn','offer'])&&Number.isSafeInteger(s.lastTurn)&&s.lastTurn>=0&&exact(s.objectives,['builder','merchant']),'Invalid council');
+ check((exact(s,['diplomacy','influence','objectives','lastTurn','offer'])||exact(s,['diplomacy','influence','objectives','lastTurn','offer','correspondence']))&&Number.isSafeInteger(s.lastTurn)&&s.lastTurn>=0&&exact(s.objectives,['builder','merchant']),'Invalid council');
+ if(Object.hasOwn(s,'correspondence'))check(Array.isArray(s.correspondence)&&s.correspondence.every(e=>exact(e,['house','type','kind','turn'])&&['builder','merchant'].includes(e.house)&&Object.hasOwn(TERMS,e.type)&&['incoming','accepted','declined','outgoing-accepted','outgoing-declined','player-withdraw','player-breach','rival-withdraw','rival-breach','expired','unanswered'].includes(e.kind)&&Number.isSafeInteger(e.turn)&&e.turn>=0&&e.turn<=s.lastTurn),'Invalid correspondence');
  validateDiplomacy(s.diplomacy);validateInfluence(s.influence);
  for(const o of Object.values(s.objectives))check(o===null||exact(o,['target','since'])&&COUNTIES.includes(o.target)&&Number.isSafeInteger(o.since)&&o.since>=0&&o.since<=s.lastTurn,'Invalid objective');
  for(const t of s.diplomacy.treaties)check(t.start<=s.lastTurn&&t.end>s.lastTurn,'Invalid treaty time');
@@ -18,15 +24,15 @@ export function validateCouncil(s){
 }
 export function councilTurn(region,state,tradeReceipts=[]){
  validateRegion(region);validateCouncil(state);check(region.turn===state.lastTurn+1,'Council requires next turn');
- let r=clone(region),s=clone(state);s.lastTurn=r.turn;s.offer=null;s.diplomacy=completeTerms(s.diplomacy,r.turn);s.influence=ageInfluence(recognizeTradeReceipts(r,s.influence,tradeReceipts),r.turn);const reports=[];
+ let r=clone(region),s=clone(state);s.lastTurn=r.turn;if(s.offer)recordCorrespondence(s,s.offer.from,s.offer.type,'unanswered',r.turn);s.offer=null;for(const t of s.diplomacy.treaties.filter(t=>t.end<=r.turn&&t.pair.split(':').includes('player')))recordCorrespondence(s,t.pair.split(':').find(h=>h!=='player'),t.type,'expired',r.turn);s.diplomacy=completeTerms(s.diplomacy,r.turn);s.influence=ageInfluence(recognizeTradeReceipts(r,s.influence,tradeReceipts),r.turn);const reports=[];
  for(const h of r.turn%2?['builder','merchant']:['merchant','builder']){
  const a=strategicConduct(r,s.influence,h,s.objectives[h]);r=a.region;s.influence=a.influence;s.objectives[h]=a.objective;if(a.choice.kind!=='reserve')reports.push({house:h,kind:a.choice.kind,quote:a.choice.quote});
  }
  const world=snapshot(r);
- for(const h of ['builder','merchant']){const q=reconsiderCommitment(s.diplomacy,world,h,r.turn);if(q){s.diplomacy=terminate(s.diplomacy,h,q.other,q.type,r.turn,q.mode);reports.push({kind:'termination',...q});}}
+ for(const h of ['builder','merchant']){const q=reconsiderCommitment(s.diplomacy,world,h,r.turn);if(q){s.diplomacy=terminate(s.diplomacy,h,q.other,q.type,r.turn,q.mode);reports.push({kind:'termination',...q});if(q.other==='player')recordCorrespondence(s,h,q.type,'rival-'+q.mode,r.turn);}}
  const p=proposals(s.diplomacy,world,r.turn).find(p=>p.to!=='player'&&p.recipient===true&&(!['defense','alliance'].includes(p.type)||!s.diplomacy.treaties.some(t=>['defense','alliance'].includes(t.type)&&t.pair!==[p.from,p.to].sort().join(':'))));
  if(p){s.diplomacy=sign(s.diplomacy,world,p.from,p.to,p.type,r.turn,{[p.from]:true,[p.to]:true});reports.push({kind:'treaty',from:p.from,to:p.to,type:p.type});}
- const delivery=deliverPlayerOffer(s.diplomacy,world,r.turn);s.diplomacy=delivery.state;if(delivery.offer)s.offer={from:delivery.offer.from,type:delivery.offer.type,turn:r.turn};
+ const delivery=deliverPlayerOffer(s.diplomacy,world,r.turn);s.diplomacy=delivery.state;if(delivery.offer){s.offer={from:delivery.offer.from,type:delivery.offer.type,turn:r.turn};recordCorrespondence(s,s.offer.from,s.offer.type,'incoming',r.turn);}
  return {region:validateRegion(r),council:validateCouncil(s),reports};
 }
 export function answerOffer(region,state,accept){
@@ -34,7 +40,8 @@ export function answerOffer(region,state,accept){
  const s=clone(state),o=s.offer;s.offer=null;
  if(!accept)s.diplomacy=recordDecline(s.diplomacy,o.from,o.type,region.turn);
  if(accept){const w=snapshot(region);check(evaluate(s.diplomacy,w,o.from,'player',o.type,region.turn).accept,'Offer no longer available');s.diplomacy=sign(s.diplomacy,w,o.from,'player',o.type,region.turn,{[o.from]:true,player:true});}
+ recordCorrespondence(s,o.from,o.type,accept?'accepted':'declined',region.turn);
  return validateCouncil(s);
 }
 
-export function endPlayerTreaty(region,state,other,type,mode){validateRegion(region);validateCouncil(state);check(region.turn===state.lastTurn&&['withdraw','breach'].includes(mode),'Invalid player termination');const s=clone(state);s.diplomacy=terminate(s.diplomacy,'player',other,type,region.turn,mode);return validateCouncil(s);}
+export function endPlayerTreaty(region,state,other,type,mode){validateRegion(region);validateCouncil(state);check(region.turn===state.lastTurn&&['withdraw','breach'].includes(mode),'Invalid player termination');const s=clone(state);s.diplomacy=terminate(s.diplomacy,'player',other,type,region.turn,mode);recordCorrespondence(s,other,type,'player-'+mode,region.turn);return validateCouncil(s);}

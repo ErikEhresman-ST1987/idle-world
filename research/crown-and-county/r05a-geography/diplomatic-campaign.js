@@ -1,6 +1,6 @@
 // Staged campaign integration. Storage/UI switch together in the next release.
 import {freshRegion,validateRegion,applyRegion} from './regional-campaign.js';
-import {freshCouncil,validateCouncil,councilTurn,answerOffer,endPlayerTreaty} from './regional-council.js';
+import {freshCouncil,validateCouncil,councilTurn,answerOffer,endPlayerTreaty,recordCorrespondence} from './regional-council.js';
 import {recognizeTradeReceipts,provideAid,supportDevelopment} from './regional-influence.js';
 import {evaluate,sign,snapshot} from './regional-diplomacy.js';
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -17,7 +17,7 @@ export function applyDiplomaticCampaign(s,a,productionHook=null){
  let region=clone(r),council=clone(s.council);
  if(a.type==='offer-answer')council=answerOffer(region,council,a.accept);
  else if(a.type==='treaty-end')council=endPlayerTreaty(region,council,a.other,a.treaty,a.mode);
- else if(a.type==='treaty-propose'){check(['builder','merchant'].includes(a.other),'Invalid counterpart');const w=snapshot(region);check(evaluate(council.diplomacy,w,a.other,'player',a.treaty,region.turn).accept,'Proposal declined');council.diplomacy=sign(council.diplomacy,w,'player',a.other,a.treaty,region.turn,{player:true,[a.other]:true});if(council.offer?.from===a.other&&council.offer.type===a.treaty)council.offer=null;}
+ else if(a.type==='treaty-propose'){check(['builder','merchant'].includes(a.other),'Invalid counterpart');const w=snapshot(region);const q=evaluate(council.diplomacy,w,a.other,'player',a.treaty,region.turn);if(!q.accept){check(q.reason==='Insufficient interest','Proposal unavailable: '+q.reason);recordCorrespondence(council,a.other,a.treaty,'outgoing-declined',region.turn);}else{council.diplomacy=sign(council.diplomacy,w,'player',a.other,a.treaty,region.turn,{player:true,[a.other]:true});recordCorrespondence(council,a.other,a.treaty,'outgoing-accepted',region.turn);if(council.offer?.from===a.other&&council.offer.type===a.treaty)council.offer=null;}}
  else {const z=a.type==='county-aid'?provideAid(region,council.influence,'player',a.from,a.to,a.amount):supportDevelopment(region,council.influence,'player',a.from,a.to,a.gift);region=z.region;council.influence=z.influence;}
  region.revision++;region.lastAction=a.id;region.lastFingerprint=fp;return validateDiplomaticCampaign({schemaVersion:3,region,council});
 }
