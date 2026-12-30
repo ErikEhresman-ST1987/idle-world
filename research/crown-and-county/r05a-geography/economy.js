@@ -11,7 +11,7 @@ export function advance(original,geo=null,carry=null,military=null){const s=stru
  if(c.month===3){const next=weatherFrom(s.seed);s.seed=next.seed;s.crop.weather=next.index;lines.push('Summer outlook: '+WEATHER[next.index].name+'.');}
  if(c.month===6&&s.crop.planted){harvest=Math.floor(s.crop.effort*8*WEATHER[s.crop.weather??2].factor*(geo?.grain??100)/10000);r.grain+=harvest;lines.push('Harvest gathered: '+harvest+' sacks.');s.crop.planted=false;}
  const armyUsed=Math.min(r.grain,local);r.grain-=armyUsed;const normalDairy=Math.min(scaled('dairy',w.pasture*(3+s.levels.barn)),cap.herd*3,civilians),dairy=military?.hardWinter?Math.floor(normalDairy/2):normalDairy,need=civilians-dairy,used=Math.min(r.grain,need),short=need-used;r.grain-=used;
- if(military?.hardWinter)lines.push('Hard winter: dairy output reduced by '+(normalDairy-dairy)+' portions.');
+ if(military?.hardWinter){military.winterLoss?.(normalDairy-dairy);lines.push('Hard winter: dairy output reduced by '+(normalDairy-dairy)+' portions.');}
  if(short)lines.push('Food shortage: '+short+' portions. Households need relief.');
  const wood=Math.min(MAX-r.wood,scaled('wood',w.woods*2)),stone=Math.min(MAX-r.stone,scaled('stone',w.quarry));r.wood+=wood;r.stone+=stone;
  const tax=Math.min(MAX-r.gold,Math.floor(civilians*s.orders.tax*(geo?.tax??100)/10000)),upkeep=Math.min(r.gold+tax,6+Math.floor(s.population/25));r.gold+=tax-upkeep;

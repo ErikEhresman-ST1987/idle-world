@@ -39,8 +39,9 @@ export function apply(s,a,{rivals=true,encounters=true}={}){
  if(battleActions.has(a.type)){
   const n=structuredClone(s);if(a.type==='assault')beginAssault(n,'player',a.army,a.target);else tacticalOrder(n,a);n.region.revision++;n.region.lastAction=a.id;n.region.lastFingerprint=fp(a);if(n.events)expireMerchant(n);return conclude(n);
  }
- const working=structuredClone(s);working.events??=freshEvents();const event=a.type==='end'?eventForTurn(working.region,working.events):null;applyEventBeforeTurn(working,event);const result=coreApply(core(working),a,{rivals,event});const n={...result,schemaVersion:7,encounters:working.encounters,monarch:s.monarch??null,events:working.events};
- if(event?.kind==='winter')recordWinter(n.events,event,n.region.counties[event.county].economy.lastReport.dairy);
+ const working=structuredClone(s);working.events??=freshEvents();const event=a.type==='end'?eventForTurn(working.region,working.events):null;applyEventBeforeTurn(working,event);let winterLoss=0;const result=coreApply(core(working),a,{rivals,event,onWinterLoss:n=>{winterLoss=n;}});const n={...result,schemaVersion:7,encounters:working.encounters,monarch:s.monarch??null,events:working.events};
+ if(event?.kind==='winter')recordWinter(n.events,event,winterLoss);
+ if(event?.kind==='rats'){const q=n.region.counties[event.county].economy.lastReport,loss=n.events.history.at(-1).amount;q.delta.grain-=loss;q.lines=['Rats consumed '+loss+' grain.',...q.lines].slice(0,10);}
  expireMerchant(n);
- if(a.type==='end'&&rivals&&encounters&&!campaignOutcome(n.region))rivalAssault(n);return conclude(n);
+ if(a.type==='end'&&rivals&&encounters&&!campaignOutcome(n.region))rivalAssault(n);expireMerchant(n);return conclude(n);
 }
