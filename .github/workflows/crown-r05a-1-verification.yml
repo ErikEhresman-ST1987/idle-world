@@ -41,7 +41,7 @@ jobs:
             await page.evaluate(async()=>{await navigator.serviceWorker.ready});
             await page.goto('http://localhost:8765/tests/browser-verification.html');
             await page.locator('#run').click();
-            await page.waitForFunction(()=>/\\d+ passed, \\d+ failed\\./.test(document.querySelector('#results').textContent),{},{timeout:120000});
+            try { await page.waitForFunction(()=>document.querySelector('#results').textContent.includes(' failed.'),{},{timeout:120000}); } catch(e) { console.log(await page.locator('#results').innerText()); throw e; }
             const results=await page.locator('#results').innerText();
             console.log(results);
             if(!results.includes('11 passed, 0 failed.'))throw Error('Browser verification failed');
