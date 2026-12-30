@@ -1,4 +1,4 @@
-import {legal,odds,at,TYPES,TERRAIN,OBJECTIVES,distance,other,action,scenarioFor,terrainAt,blocked,breachOdds,neighbors} from './tactical.js?v=R04b-1d';
+import {legal,odds,at,TYPES,TERRAIN,OBJECTIVES,distance,other,action,scenarioFor,terrainAt,blocked,breachOdds,neighbors} from './tactical.js?v=R04b-3a';
 const dGoal=p=>Math.min(...OBJECTIVES.map(q=>distance(p,q)));
 const active=s=>s.units.filter(u=>u.resolve>0);
 function risk(s,u,p){return active(s).filter(v=>v.side!==u.side&&!v.used&&distance(v.pos,p)<=TYPES[v.type].range).length*(TERRAIN[p]==='wood'||TERRAIN[p]==='hill'?.32:.7)}

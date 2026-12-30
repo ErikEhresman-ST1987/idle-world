@@ -1,6 +1,6 @@
 // Presentation is a receipt of already-resolved actions, never a second rules engine.
-import {apply,validate,at,objectivesFor,scenarioFor,structureName,coord,label} from './tactical.js?v=R04b-1d';
-import {opponent} from './tactical-ai.js?v=R04b-1d';
+import {apply,validate,at,objectivesFor,scenarioFor,structureName,coord,label} from './tactical.js?v=R04b-3a';
+import {opponent} from './tactical-ai.js?v=R04b-3a';
 export const sideName=i=>i===0?'Crown':'Rival';
 export function frame(before,a,after){
  const actor=before.units.find(u=>u.id===a.unit),target=before.units.find(u=>u.id===a.target);

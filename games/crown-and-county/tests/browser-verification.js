@@ -1,0 +1,27 @@
+import * as store from '../production-storage.js';
+import {freshDiplomaticCampaign,applyDiplomaticCampaign} from '../diplomatic-campaign.js';
+import {freshRegion} from '../regional-campaign.js';
+import {fresh,validate,migrate} from '../production-campaign.js';
+import {VERSION} from '../definitions.js';
+const result=document.querySelector('#results'),btn=document.querySelector('#run');
+const eq=(a,b)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw Error('Values differ');};
+const ok=(v,m='Assertion failed')=>{if(!v)throw Error(m);};
+const reject=async fn=>{let rejected=false;try{await fn()}catch{rejected=true}ok(rejected,'Unexpected success');};
+const line=s=>{result.textContent+=s+'\n';};
+const openLegacy=name=>new Promise((resolve,reject)=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>q.result.createObjectStore('campaign');q.onerror=()=>reject(q.error);q.onsuccess=()=>resolve(q.result);});
+const write=(db,key,value)=>new Promise((resolve,reject)=>{const t=db.transaction('campaign','readwrite');t.objectStore('campaign').put(value,key);t.oncomplete=resolve;t.onabort=()=>reject(t.error);});
+const read=(db,key)=>new Promise((resolve,reject)=>{const q=db.transaction('campaign').objectStore('campaign').get(key);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
+btn.onclick=async()=>{btn.disabled=true;result.textContent='';const names=[],dbs=[];let failures=0,passes=0;
+const test=async(label,fn)=>{try{await fn();passes++;line('PASS '+label)}catch(e){failures++;line('FAIL '+label+': '+e.message)}};
+const name=()=>{const n='crown-production-verification-'+crypto.randomUUID();names.push(n);return n};
+let db,s,legacy,dbName;
+try{
+ await test('native schema 3 migration and saved previous checkpoint',async()=>{dbName=name();const old=await openLegacy(dbName);dbs.push(old);legacy=applyDiplomaticCampaign(freshDiplomaticCampaign(42,'legacy'),{type:'end',id:'legacy-turn',revision:0});await write(old,'current',legacy);old.onversionchange=()=>old.close();db=await store.open(dbName);dbs.push(db);s=await store.start(db);eq(s.region,legacy.region);eq(s.council,legacy.council);eq(await read(db,'previous'),legacy);eq(s.schemaVersion,4);});
+ await test('old database client blocked from migrating backwards',async()=>{await reject(()=>openLegacy(dbName));});
+ await test('schema 2 migration through native IndexedDB',async()=>{const n=name(),old=await openLegacy(n),r=freshRegion(12,'schema2');await write(old,'current',r);old.close();const d=await store.open(n);dbs.push(d);const z=await store.start(d);eq(z.region,r);eq(z.schemaVersion,4);});
+ await test('committed changes, reload from new connection, duplicate and stale writes',async()=>{const a={type:'labor',county:'briarford',job:'build',value:0,id:'labor',revision:s.region.revision};s=await store.commit(db,a,s.region.id);eq(await store.commit(db,a,s.region.id),s);await reject(()=>store.commit(db,{...a,id:'stale'},s.region.id));db.close();db=await store.open(dbName);dbs.push(db);eq(await store.start(db),s);const p={type:'production',county:'briarford',mine:1,forge:1,recipe:'bows',id:'prod',revision:s.region.revision};s=await store.commit(db,p,s.region.id);eq(s.production.briarford.forge,1);const end={type:'end',id:'end',revision:s.region.revision};s=await store.commit(db,end,s.region.id);ok(s.production.briarford.equipment.bows>0);eq(await store.start(db),s);});
+ await test('backup roundtrip, restore, stale replacement and invalid backup',async()=>{const backup=store.exportData(s);eq(store.parseBackup(backup),s);await reject(()=>Promise.resolve(store.parseBackup('{}')));const old=s;s=await store.replace(db,store.parseBackup(backup),s);ok(s.region.id!==old.region.id);eq(s.production,old.production);await reject(()=>store.replace(db,fresh(),old));eq(await store.start(db),s);});
+ await test('recovery rejects valid save; restores previous after corruption',async()=>{await reject(()=>store.recover(db));const prior=await read(db,'previous');await write(db,'current',{corrupt:true});await reject(()=>store.start(db));s=await store.recover(db);eq(s.production,migrate(prior).production);eq(s.region.turn,migrate(prior).region.turn);validate(await store.start(db));});
+ await test('fresh native database start and restart',async()=>{const n=name(),d=await store.open(n);dbs.push(d);const a=await store.start(d);d.close();const e=await store.open(n);dbs.push(e);eq(await store.start(e),a);});
+ await test('installed cache contains full release shell and production dependencies',async()=>{const cache='crown-and-county-shell-'+VERSION;ok((await caches.keys()).includes(cache),'Release cache not present; open normal game first');const c=await caches.open(cache);for(const file of ['index.html','regional.html','production-app.js','production-campaign.js','production-storage.js','production-recovery.js','regional-production.js','definitions.js','offline.js','ux04-map.js','county-practice.html','tactical.html','tactical-ui.js?v='+VERSION,'tactical.js?v='+VERSION,'icon-192.png','manifest.webmanifest']){const r=await c.match(new URL('../'+file,location.href));ok(r?.ok,'Missing cache entry '+file);if(file==='index.html')ok((await r.text()).includes('production-app.js'),'Old entry cached');}});
+}finally{for(const d of dbs)d.close();for(const n of names)indexedDB.deleteDatabase(n);line(passes+' passed, '+failures+' failed.');btn.disabled=false;}};

@@ -1,7 +1,7 @@
-import {fresh,freshSiege,validate,apply,SCENARIOS} from './tactical.js?v=R04b-1d';
-import {opponent} from './tactical-ai.js?v=R04b-1d';
-import {resolveOrder,safeReceipt} from './tactical-presentation.js?v=R04b-1d';
-import {checkedHistory,archiveResult,historyResults} from './tactical-results.js?v=R04b-1d';
+import {fresh,freshSiege,validate,apply,SCENARIOS} from './tactical.js?v=R04b-3a';
+import {opponent} from './tactical-ai.js?v=R04b-3a';
+import {resolveOrder,safeReceipt} from './tactical-presentation.js?v=R04b-3a';
+import {checkedHistory,archiveResult,historyResults} from './tactical-results.js?v=R04b-3a';
 const DB='idle-world-crown-and-county-tactical';
 const slot=db=>db.name===DB?undefined:db.name.slice(DB.length+1);
 const newState=db=>slot(db)?freshSiege(slot(db)):fresh();
