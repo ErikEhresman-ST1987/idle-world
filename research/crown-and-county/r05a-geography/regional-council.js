@@ -6,9 +6,15 @@ import {strategicConduct} from './regional-objectives.js';
 const clone=s=>JSON.parse(JSON.stringify(s));
 const check=(x,m)=>{if(!x)throw Error(m)};
 const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
-export function freshCouncil(turn){check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');return {diplomacy:freshDiplomacy(),influence:freshInfluence(),objectives:{builder:null,merchant:null},lastTurn:turn,offer:null};}
+export function recordCorrespondence(s,house,type,kind,turn){
+ const entry={house,type,kind,turn};
+ s.correspondence=[...(s.correspondence??[]),entry];
+ return s;
+}
+export function freshCouncil(turn){check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');return {diplomacy:freshDiplomacy(),influence:freshInfluence(),objectives:{builder:null,merchant:null},lastTurn:turn,offer:null,correspondence:[]};}
 export function validateCouncil(s){
- check(exact(s,['diplomacy','influence','objectives','lastTurn','offer'])&&Number.isSafeInteger(s.lastTurn)&&s.lastTurn>=0&&exact(s.objectives,['builder','merchant']),'Invalid council');
+ check((exact(s,['diplomacy','influence','objectives','lastTurn','offer'])||exact(s,['diplomacy','influence','objectives','lastTurn','offer','correspondence']))&&Number.isSafeInteger(s.lastTurn)&&s.lastTurn>=0&&exact(s.objectives,['builder','merchant']),'Invalid council');
+ if(Object.hasOwn(s,'correspondence'))check(Array.isArray(s.correspondence)&&s.correspondence.every(e=>exact(e,['house','type','kind','turn'])&&['builder','merchant'].includes(e.house)&&Object.hasOwn(TERMS,e.type)&&['incoming','accepted','declined','outgoing-accepted','outgoing-declined','player-withdraw','player-breach','rival-withdraw','rival-breach','expired','unanswered'].includes(e.kind)&&Number.isSafeInteger(e.turn)&&e.turn>=0&&e.turn<=s.lastTurn),'Invalid correspondence');
  validateDiplomacy(s.diplomacy);validateInfluence(s.influence);
  for(const o of Object.values(s.objectives))check(o===null||exact(o,['target','since'])&&COUNTIES.includes(o.target)&&Number.isSafeInteger(o.since)&&o.since>=0&&o.since<=s.lastTurn,'Invalid objective');
  for(const t of s.diplomacy.treaties)check(t.start<=s.lastTurn&&t.end>s.lastTurn,'Invalid treaty time');
