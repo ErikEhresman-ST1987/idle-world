@@ -1,6 +1,7 @@
 import {assaultQuote} from './regional-encounters.js';
 import {TYPES,MORALE_COST,recruitLimit,armySize,homeSoldiers,localSoldiers,moveReason,access,resolveMarches} from './regional-army.js';
 import {neighbors} from './regional-ownership.js';
+import {geography} from './geography.js';
 import {workforce} from './economy.js';
 import {claimQuote,support} from './regional-territory.js';
 import {aidQuote,developmentQuote} from './regional-influence.js';
@@ -10,6 +11,15 @@ const basic=a=>{const homes=[...new Set(a.companies.map(c=>c.home))].sort(),kind
 export function armyLabel(s,a){const same=s.military.armies.filter(b=>b.owner===a.owner&&basic(b)===basic(a)).sort((x,y)=>x.id-y.id);return basic(a)+(same.length>1?' · Group '+(same.findIndex(b=>b.id===a.id)+1):'');}
 export function composition(a){return Object.keys(types).map(k=>[a.companies.filter(c=>c.type===k).length,types[k]]).filter(([n])=>n).map(([n,k])=>n+' '+k.toLowerCase()+' '+(n===1?'company':'companies')).join(' · ')}
 export function countyMilitary(s,id){const e=s.region.counties[id].economy,home=homeSoldiers(s.military,id),local=localSoldiers(s.military,id),forecast=structuredClone(s);resolveMarches(forecast);const next=localSoldiers(forecast.military,id);return '<p class="military-note">Population includes '+home+' enlisted · '+workforce(e,home).total+' civilian workers · '+local+' soldiers here · '+next+' army grain needed next turn</p>';}
+// Read-only county overview, shared by Kingdom and County views.
+export function countyRoadSummary(id){
+ const names=neighbors(id).map(title).sort();
+ return '<p class="county-roads"><strong>Road connections: '+names.length+'</strong>'+(names.length?' · '+names.join(', '):' · None')+'</p>';
+}
+export function countyOverview(s,id){
+ const owner=s.region.ownership.owners[id],v=s.region.counties[id].economy;
+ return '<h2>'+title(id)+'</h2><p>'+(owner?title(owner)+' house':'Independent stewardship')+' · '+geography[id].specialty+'</p>'+countyRoadSummary(id)+'<div class="stats">'+Object.entries({population:v.population,morale:v.morale,...v.resources,iron:s.production[id].iron}).map(([k,n])=>'<div>'+title(k)+' <b>'+n+'</b></div>').join('')+'</div>'+countyMilitary(s,id);
+}
 const status=a=>a.destination?'March ordered to '+title(a.destination)+' · arrives on End turn':'Stationed in '+title(a.county);
 export function armySummary(s,a){return '<strong>'+armyLabel(s,a)+'</strong><div class="army-counts"><span><b>'+armySize(a)+'</b> soldiers</span><span><b>'+a.companies.length+'</b> companies</span><span><b>'+armySize(a)+'</b> grain/turn</span></div><p>'+composition(a)+'</p><p class="'+(a.destination?'order-status':'')+'">'+status(a)+'</p>';}
 function armyList(s,activeArmy){const all=s.military.armies.filter(a=>a.owner==='player');return all.length?all.map(a=>'<button class="army-choice" data-army-locate="'+a.id+'" aria-pressed="'+(a.id===activeArmy)+'"><strong>'+armyLabel(s,a)+'</strong><br>'+armySize(a)+' soldiers · '+title(a.county)+(a.destination?' → '+title(a.destination):'')+'</button>').join(''):'<p>No armies yet. Recruit in County → Armies.</p>'}
