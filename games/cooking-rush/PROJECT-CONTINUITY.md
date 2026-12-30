@@ -202,3 +202,5 @@ CRG07b operator requested equipment-first controls after accepting single pastry
 CRG07b operator accepted equipment-first layout as beautiful. CRG07c applies equivalent full-width artwork, compact typography and padding to serving counter only, preserving plate artwork aspect 120:70, five columns above 540px and three on smaller screens. Existing equipment CSS and gameplay JS unchanged; exact scope and release checks passed. Physical acceptance pending.
 
 CRG07c operator accepted Bakery as gorgeous and complete. CRG07b/c image-first equipment and serving counter accepted. Earlier restaurant refinements deferred by operator; next focus CRG08 Crêperie brainstorming. Preserve Bakery.
+
+CRG08 approved and implemented: image-first griddles, ingredients and plates; localized batter pour/spread, rotating T-spreader, spatula-assisted flip and folding flap animation; six richer ingredients; animated customers over existing scenery. Existing gameplay untouched. Syntax and 60 SVG generation checks passed. Animations are stylized state-triggered sequences, not physics simulations; physical Safari acceptance and deployment pending.
