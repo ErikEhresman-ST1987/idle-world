@@ -1,3 +1,4 @@
+import {RIVALS} from '../regional-ownership.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {freshCouncil,validateCouncil,recordCorrespondence} from '../regional-council.js';
@@ -70,7 +71,8 @@ test('legacy single offer remains actionable',()=>{
  assert.deepEqual(pendingOffers(a.council),[]);
 });
 test('pending senders are excluded from new delivery',()=>{
- const s=twoOffers();assert.equal(nextPlayerOffer(s.council.diplomacy,snapshot(s.region),s.region.turn+6,['builder','merchant']),null);
+ const s=twoOffers();assert.equal(nextPlayerOffer(s.council.diplomacy,snapshot(s.region),s.region.turn+6,RIVALS),null);
+ const next=nextPlayerOffer(s.council.diplomacy,snapshot(s.region),s.region.turn+6,['builder','merchant']);assert.ok(next&&!['builder','merchant'].includes(next.from));
 });
 test('court displays both senders and individual response controls regardless of selection',()=>{
  const s=twoOffers(),btn=(label,type,attrs)=>'<button data-action="'+type+'" '+attrs+'>'+label+'</button>';
@@ -78,6 +80,6 @@ test('court displays both senders and individual response controls regardless of
 });
 test('valid pending offers remain after advancing a turn',()=>{
  const s=twoOffers();const a=apply(s,{type:'end',id:'advance',revision:s.region.revision});
- assert.deepEqual(pendingOffers(a.council),pendingOffers(s.council));
+ assert.deepEqual(pendingOffers(a.council).filter(o=>pendingOffers(s.council).some(p=>p.from===o.from)),pendingOffers(s.council));assert.equal(new Set(pendingOffers(a.council).map(o=>o.from)).size,pendingOffers(a.council).length);
  assert.equal(a.council.correspondence.some(e=>e.kind==='unanswered'),false);
 });

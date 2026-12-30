@@ -9,9 +9,9 @@ import {exportData,parseBackup} from '../army-storage.js';
 import {strategicMap} from '../ux04-map.js';
 const act=(s,a)=>apply(s,{id:'geo-'+s.region.revision,revision:s.region.revision,county:'briarford',...a},{rivals:false});
 const canonical=(a,b)=>[a,b].sort().join(':');
-test('24 unique counties, six planned homes, three active houses, 21 independent',()=>{
- assert.equal(new Set(COUNTIES).size,24);assert.equal(counties.length,24);assert.equal(new Set(plannedHomes).size,6);assert.equal(HOUSES.length,3);
- assert.deepEqual(initialOwnership().capitals,activeHomes);assert.equal(Object.values(initialOwnership().owners).filter(x=>x===null).length,21);
+test('24 unique counties, six planned homes, six active houses, 18 independent',()=>{
+ assert.equal(new Set(COUNTIES).size,24);assert.equal(counties.length,24);assert.equal(new Set(plannedHomes).size,6);assert.equal(HOUSES.length,6);
+ assert.deepEqual(initialOwnership().capitals,activeHomes);assert.equal(Object.values(initialOwnership().owners).filter(x=>x===null).length,18);
  for(const id of plannedHomes){assert.ok(neighbors(id).length>=2);assert.ok(new Set(neighbors(id).map(n=>geography[n].specialty)).size>=2);}
 });
 test('roads exactly match shared polygon edges, symmetric, connected, and preserve eight legacy roads',()=>{

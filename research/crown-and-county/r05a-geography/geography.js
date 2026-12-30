@@ -33,7 +33,7 @@ const profiles = {
  sunridge:['Balanced',110,100,100,100,100,1]
 };
 export const plannedHomes=Object.freeze(['briarford','highmere','eastwatch','northhaven','greyhaven','sunridge']);
-export const activeHomes=Object.freeze({player:'briarford',builder:'highmere',merchant:'eastwatch'});
+export const activeHomes=Object.freeze({player:'briarford',builder:'highmere',merchant:'eastwatch',northern:'northhaven',eastern:'greyhaven',southern:'sunridge'});
 export const MAP_WIDTH=1200, MAP_HEIGHT=800;
 const core={
  westwood:[[0,0],[200,0],[210,190],[0,200]],

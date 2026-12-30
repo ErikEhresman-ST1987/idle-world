@@ -1,5 +1,5 @@
 // Peaceful territorial competition. No contested battle is resolved by a hidden roll.
-import {COUNTIES,HOUSES,neighbors,relocateCapital,validateOwnership} from './regional-ownership.js';
+import {COUNTIES,HOUSES,RIVALS,neighbors,relocateCapital,validateOwnership} from './regional-ownership.js';
 import {armySize} from './regional-army.js';
 export const CLAIM_SUPPORT=8, CLAIM_LEAD=2, PROTECTION_SOLDIERS=8;
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};
@@ -13,4 +13,4 @@ function record(s,house,county,type){s.territory.history.unshift({turn:s.region.
 export function claim(s,house,county){const q=claimQuote(s,house,county);check(!q.reason,q.reason);s.region.ownership.owners[county]=house;validateOwnership(s.region.ownership);s.territory.lastClaim[house]=s.region.turn;record(s,house,county,'allegiance');return q;}
 export function moveCapital(s,house,county){check(s.region.ownership.capitals[house]!==county,'Already the capital');s.region.ownership=relocateCapital(s.region.ownership,house,county);record(s,house,county,'capital');}
 // The same qualification and one-claim-per-turn rule applies to computer houses.
-export function rivalClaims(s){for(const house of s.region.turn%2?['builder','merchant']:['merchant','builder']){const choices=COUNTIES.filter(c=>s.region.ownership.owners[c]===null).map(c=>({county:c,...claimQuote(s,house,c)})).filter(q=>!q.reason).sort((a,b)=>(b.total-b.rival)-(a.total-a.rival)||(b.county===s.council.objectives[house]?.target)-(a.county===s.council.objectives[house]?.target));if(choices.length)claim(s,house,choices[0].county);}}
+export function rivalClaims(s){for(const house of [...RIVALS.slice(s.region.turn%RIVALS.length),...RIVALS.slice(0,s.region.turn%RIVALS.length)]){const choices=COUNTIES.filter(c=>s.region.ownership.owners[c]===null).map(c=>({county:c,...claimQuote(s,house,c)})).filter(q=>!q.reason).sort((a,b)=>(b.total-b.rival)-(a.total-a.rival)||(b.county===s.council.objectives[house]?.target)-(a.county===s.council.objectives[house]?.target));if(choices.length)claim(s,house,choices[0].county);}}
