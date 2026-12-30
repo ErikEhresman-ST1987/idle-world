@@ -31,13 +31,13 @@ export function validateDiplomacy(s){
 }
 // At most one player-facing offer per turn, six-turn cooldown per bilateral pair.
 // Only an actually delivered offer consumes cooldown; preview is pure.
-export function nextPlayerOffer(s,world,turn){
+export function nextPlayerOffer(s,world,turn,excluded=[]){
  validateDiplomacy(s);check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');
  if(Object.values(s.lastOffer).includes(turn))return null;
- return proposals(s,world,turn).find(p=>p.to==='player'&&turn-(s.lastOffer[pair(p.from,p.to)]??-6)>=6&&turn-(s.declined[pair(p.from,p.to)+':'+p.type]??-24)>=24)??null;
+ return proposals(s,world,turn).find(p=>p.to==='player'&&!excluded.includes(p.from)&&(!['defense','alliance'].includes(p.type)||!s.treaties.some(t=>['defense','alliance'].includes(t.type)&&t.pair!==pair(p.from,p.to)))&&turn-(s.lastOffer[pair(p.from,p.to)]??-6)>=6&&turn-(s.declined[pair(p.from,p.to)+':'+p.type]??-24)>=24)??null;
 }
-export function deliverPlayerOffer(s,world,turn){
- const offer=nextPlayerOffer(s,world,turn);if(!offer)return {state:s,offer:null};
+export function deliverPlayerOffer(s,world,turn,excluded=[]){
+ const offer=nextPlayerOffer(s,world,turn,excluded);if(!offer)return {state:s,offer:null};
  const n=clone(s);n.lastOffer[pair(offer.from,offer.to)]=turn;return {state:validateDiplomacy(n),offer};
 }
 
