@@ -316,3 +316,10 @@ Shared campaign objective: provisional victory threshold 16 of 24 counties, equa
 
 ### R06 player identity requirement
 Player requests selection of aspiring king or aspiring queen. Proposed minimal R06 implementation: persistent campaign identity choice at new campaign setup and non-destructive choice for existing campaigns; no mechanical differences. Use appropriate monarch title in functional conclusion. Future presentation uses selection for coronation artwork, dialogue and advisor greetings; defer those assets. No configurable kingdom setup or other roadmap change.
+
+
+### R06-preview.1 — published 2026-12-30
+- Campaign objective: 16 of 24 counties for any house; persistent victory/defeat result, strategic action lock, progress display for all six houses. Existing campaigns may choose aspiring king or queen without reset; new campaigns offer identity selection. No mechanical distinction. Future static coronation artwork deferred.
+- Candidate `ba6cb711e672b17ab655a2829c4f00aae50c11fc`; native 79 and browser 12 tests passed in run 52858571047. Legacy fixtures corrected to omit new fields; release manifest aligned with version. Strict validation retained.
+- Published `936efa7b3fe0fa19b3b00a7eacd7131b07d3ef96`; all 57 preview blobs independently matched candidate; Pages run 52859059959 completed successfully. Existing preview URL and storage namespace retained. Direct hosted version and physical-device acceptance not independently verified.
+- Next: operator gameplay acceptance of R06, then R07 historical events per approved roadmap. Balance and presentation deferred.
