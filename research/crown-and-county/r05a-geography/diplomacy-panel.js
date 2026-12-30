@@ -1,8 +1,8 @@
 import {pendingOffers} from './regional-council.js';
 import {TERMS,evaluate,snapshot} from './regional-diplomacy.js';
 import {aidQuote,developmentQuote} from './regional-influence.js';
-import {COUNTIES,neighbors} from './regional-ownership.js';
-const names={trade:'Trade agreement',nonaggression:'Nonaggression pact',defense:'Mutual defense',alliance:'Alliance',player:'Crown',builder:'Builder',merchant:'Merchant'};
+import {COUNTIES,neighbors,RIVALS,HOUSE_NAMES} from './regional-ownership.js';
+const names={trade:'Trade agreement',nonaggression:'Nonaggression pact',defense:'Mutual defense',alliance:'Alliance',...HOUSE_NAMES};
 const name=x=>names[x]??x[0].toUpperCase()+x.slice(1);
 export function diplomacyPanel(s,btn,selectedHouse='builder'){
  const r=s.region,c=s.council,d=c.diplomacy,w=snapshot(r);
@@ -10,7 +10,7 @@ export function diplomacyPanel(s,btn,selectedHouse='builder'){
  const offers=pendingOffers(c);
  let out='<h3>Incoming proposals ('+offers.length+')</h3>'+ (offers.length?offers.map(o=>{const q=evaluate(d,w,o.from,'player',o.type,r.turn),conflict=['defense','alliance'].includes(o.type)&&d.treaties.some(t=>['defense','alliance'].includes(t.type)&&t.pair!==[o.from,'player'].sort().join(':'));return '<div class="line"><span>'+name(o.from)+' proposes '+name(o.type)+' for 12 turns · received turn '+o.turn+'</span>'+control('Accept','offer-answer','data-other="'+o.from+'" data-accept="true"',!q.accept||conflict)+control('Decline','offer-answer','data-other="'+o.from+'" data-accept="false"')+'</div>';}).join(''):'<p>No pending offers.</p>');
  out+='<h3>House relations</h3><p>Trust ranges from −100 to 100. Reliability ranges from 0 to 100.</p><p>Your reliability: '+d.reliability.player+'</p>';
- out+='<nav aria-label="Choose rival house">'+['builder','merchant'].map(h=>'<button data-court-house="'+h+'" aria-pressed="'+(h===selectedHouse)+'">'+name(h)+(offers.some(o=>o.from===h)?' · New offer':'')+'</button>').join('')+'</nav>';
+ out+='<nav aria-label="Choose rival house">'+RIVALS.map(h=>'<button data-court-house="'+h+'" aria-pressed="'+(h===selectedHouse)+'">'+name(h)+(offers.some(o=>o.from===h)?' · New offer':'')+'</button>').join('')+'</nav>';
  for(const h of [selectedHouse]){const pair=h+':player';out+='<h4>'+name(h)+'</h4><p>Trust: '+d.relations[pair]+' · Reliability: '+d.reliability[h]+'</p>';for(const type of Object.keys(TERMS)){const q=evaluate(d,w,h,'player',type,r.turn),conflict=['defense','alliance'].includes(type)&&d.treaties.some(t=>['defense','alliance'].includes(t.type)&&t.pair!==pair);out+='<div class="line"><span>'+name(type)+' · '+(conflict?'Conflicting security pact':q.reason)+'</span>'+control('Propose to '+name(h),'treaty-propose','data-other="'+h+'" data-treaty="'+type+'"',(!q.accept&&q.reason!=='Insufficient interest')||conflict)+'</div>';}}
  const labels={incoming:'Proposal received',accepted:'You accepted',declined:'You declined','outgoing-accepted':'Rival accepted','outgoing-declined':'Rival declined','player-withdraw':'You withdrew','player-breach':'You broke treaty','rival-withdraw':'Rival withdrew','rival-breach':'Rival broke treaty',expired:'Treaty expired',unanswered:'Offer expired unanswered','offer-withdrawn':'Rival withdrew proposal'};
  const history=(c.correspondence??[]).filter(e=>e.house===selectedHouse).slice().reverse();out+='<h3>Correspondence with '+name(selectedHouse)+'</h3>'+ (history.length?history.map(e=>'<p>Turn '+e.turn+' · '+labels[e.kind]+' · '+name(e.type)+'</p>').join(''):'<p>No recorded correspondence yet.</p>');
