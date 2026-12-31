@@ -13,8 +13,8 @@ export const ROSTER_LIMIT=16;
 export const freshEncounters=()=>({pending:null,lastAssault:Object.fromEntries(HOUSES.map(h=>[h,null])),history:[]});
 const findArmy=(s,id)=>s.military.armies.find(a=>a.id===id);
 const defenders=(s,h,c)=>s.military.armies.filter(a=>a.owner===h&&a.county===c);
-// Local militia is derived, not a recruitable strategic army. Negative IDs cannot collide with regular companies.
-export function localMilitia(s,c){const e=s.region.counties[c].economy;return Array.from({length:Math.max(1,Math.min(8,Math.floor(e.population/24)))},(_,i)=>({id:-(i+1),type:i%3===2?'archers':'infantry'}));}
+// Local militia is derived, not a recruitable strategic army. Reserved tactical IDs are never discharged as strategic companies.
+export function localMilitia(s,c){const e=s.region.counties[c].economy;return Array.from({length:Math.max(1,Math.min(8,Math.floor(e.population/24)))},(_,i)=>({id:900000000+i,type:i%3===2?'archers':'infantry'}));}
 export function assaultQuote(s,a,target){
  const r=s.region,host=r.ownership.owners[target],count=a?armySize(a):0,def=host===null?localMilitia(s,target).length*4:defenders(s,host,target).reduce((n,x)=>n+armySize(x),0);let reason='';
  if(!a||!COUNTIES.includes(target)||(host!==null&&!HOUSES.includes(host))||host===a.owner)reason='Assault requires an independent or rival-held county';
@@ -44,9 +44,9 @@ export function validateEncounters(s){
 function discharge(s,ids){let n=0;for(const a of s.military.armies){a.companies=a.companies.filter(c=>{if(!ids.has(c.id))return true;const t=TYPES[c.type],e=s.production[c.home].equipment;check(e[t.gear]+t.size<=MAX,'Equipment storage full');e[t.gear]+=t.size;n++;return false;});}s.military.armies=s.military.armies.filter(a=>a.companies.length);return n;}
 function retreat(s,a,target){const possible=neighbors(target).filter(c=>access(s,a.owner,c)).sort((x,y)=>Number(s.region.ownership.owners[y]===a.owner)-Number(s.region.ownership.owners[x]===a.owner));if(possible.length){a.county=possible[0];a.destination=null;return 0;}return discharge(s,new Set(a.companies.map(c=>c.id)));}
 function settle(s,p,winner,reason,board=null){
- const removed=new Set(board?.units.filter(u=>!u.resolve).map(u=>Number(u.id.slice(1)))??[]),withdrawn=discharge(s,removed);let disbanded=0,released=[];
+ const removed=new Set(board?.units.filter(u=>!u.resolve).filter(u=>p.defender!==null||u.side===0).map(u=>Number(u.id.slice(1)))??[]),withdrawn=discharge(s,removed);let disbanded=0,released=[];
  const won=winner===p.attacker;
- if(won){s.region.ownership.owners[p.target]=p.attacker;const z=settleOwnership(s.region.ownership);s.region.ownership=z.state;released=z.released;validateOwnership(s.region.ownership);
+ if(won){if(p.defender===null){const e=s.region.counties[p.target].economy;e.morale=Math.max(0,e.morale-10);}s.region.ownership.owners[p.target]=p.attacker;const z=settleOwnership(s.region.ownership);s.region.ownership=z.state;released=z.released;validateOwnership(s.region.ownership);
  // All soldiers whose homes have left their house return to civilian life there.
  const lost=new Set(s.military.armies.flatMap(a=>a.companies.filter(c=>s.region.ownership.owners[c.home]!==a.owner).map(c=>c.id)));disbanded+=discharge(s,lost);
  for(const a of [...defenders(s,p.defender,p.target)])disbanded+=retreat(s,a,p.target);
