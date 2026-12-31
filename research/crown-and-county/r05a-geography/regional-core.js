@@ -28,5 +28,5 @@ export function apply(s,a,{rivals=true,event=null,onWinterLoss=null}={}){
  for(const id of COUNTIES)if(reports[id].short)n.military.report.events.push(id+': '+reports[id].short+' soldiers lacked grain.');
  for(const army of n.military.armies)if(!access({...next,military:n.military},army.owner,army.county))n.military.report.events.push('Army '+army.id+' must withdraw from '+army.county+'; access ended.');
  n.military.report.events=n.military.report.events.slice(0,360);
- const result={...next,schemaVersion:6,military:n.military,territory:n.territory};if(rivals)rivalClaims(result);return validate(result);
+ const result={...next,schemaVersion:6,military:n.military,territory:n.territory};if(rivals&&r.turn>=12)rivalClaims(result);return validate(result);
 }
