@@ -3,6 +3,8 @@ import {counties,geography,borders} from './geography.js';
 const ink='#67513b', gold='#f2d48b', paper='#f5e8c5';
 const colors={Crown:'#315b77',Builder:'#874638',Merchant:'#41674e',Northern:'#586479',Eastern:'#795887',Southern:'#9b783c'};
 const arms={Crown:'<path d="M-11 -6L-6 0L0 -10L6 0L11 -6L8 9H-8Z" fill="#e8c46d"/>',Builder:'<path d="M-8 10V-5H-11V-12H-5V-8H0V-12H6V-8H11V-5H8V10Z" fill="#ddd9ca"/>',Merchant:'<path d="M0 -12V11M-8 11H8M-12 -7H12M-8 -7L-14 5H-2ZM8 -7L2 5H14Z" stroke="#e8c46d" stroke-width="2" fill="none"/>',Northern:'<path d="M0 -12L12 10H-12Z" fill="#e5d9bc"/>',Eastern:'<path d="M0 -12L10 0L0 12L-10 0Z" fill="#e5d9bc"/>',Southern:'<circle r="9" fill="#e5d9bc"/>'};
+// Display titles are aliases; preserve the accepted map palette and heraldry.
+for(const [title,legacy] of Object.entries({'The Baron':'Builder','The Merchant':'Merchant','The Knight':'Northern','The Countess':'Eastern','The Duchess':'Southern'})){colors[title]=colors[legacy];arms[title]=arms[legacy];}
 const use=(id,x,y,k=1)=>`<use href="#ms-${id}" transform="translate(${x} ${y}) scale(${k})"/>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=`<defs>

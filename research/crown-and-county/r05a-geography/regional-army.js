@@ -1,3 +1,4 @@
+import {rivalPriority} from './rival-personalities.js';
 // Whole companies, independent cohort origin and position. No tactical or ownership transitions.
 import {COUNTIES,HOUSES,RIVALS,neighbors} from './regional-ownership.js';
 import {MAX} from './definitions.js';
@@ -72,13 +73,13 @@ export function aiOrders(s){
   }
   for(const county of COUNTIES.filter(c=>s.region.ownership.owners[c]===owner)){
    const e=s.region.counties[county].economy;
-   if(e.morale<75||e.resources.grain<e.population*4||homeSoldiers(s.military,county)>=Math.floor(e.population*.1))continue;
+   if(e.morale<75||e.resources.grain<e.population*4||homeSoldiers(s.military,county)>=Math.floor(e.population*(.1+(rivalPriority(owner,'military')-3)*.015)))continue;
    const kind=(owner==='builder'?['infantry','pikes','archers','knights']:['archers','infantry','pikes','knights']).find(k=>recruitLimit(s,county,k,owner).max>0);
    if(kind){const target=s.military.armies.find(a=>a.owner===owner&&a.county===county&&a.destination===null);events.push(owner+': '+order(s,{type:'recruit',county,kind,count:1,army:target?.id??null},owner));}
   }
   // A cautious patrol toward an independent county only when it can feed both populations.
   for(const a of s.military.armies.filter(x=>x.owner===owner&&x.destination===null&&s.region.ownership.owners[x.county]===owner)){
-   if(s.region.turn%6!==0||armySize(a)<8)continue;
+   if(s.region.turn%(9-rivalPriority(owner,'expansion'))!==0||armySize(a)<8)continue;
    const target=neighbors(a.county).find(c=>s.region.ownership.owners[c]===null&&s.region.counties[c].economy.resources.grain>=s.region.counties[c].economy.population*4+armySize(a)&&localSoldiers(s.military,c)===0);
    if(target&&!moveReason(s,a,target))events.push(owner+': '+order(s,{type:'march',army:a.id,target},owner));
   }

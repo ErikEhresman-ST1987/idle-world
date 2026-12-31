@@ -1,9 +1,10 @@
+import {RIVAL_PERSONALITIES} from './rival-personalities.js';
 import {counties,borders,activeHomes} from './geography.js';
 // Pure regional geography and ownership rules. No storage or UI side effects.
 export const COUNTIES=Object.freeze(['briarford','westwood','highmere','oakridge','willowbank','eastwatch',...counties.map(c=>c.id).filter(id=>!['briarford','westwood','highmere','oakridge','willowbank','eastwatch'].includes(id))]);
 export const HOUSES=Object.freeze(Object.keys(activeHomes));
 export const RIVALS=Object.freeze(HOUSES.filter(h=>h!=='player'));
-export const HOUSE_NAMES=Object.freeze({player:'Crown',builder:'Builder',merchant:'Merchant',northern:'Northern',eastern:'Eastern',southern:'Southern'});
+export const HOUSE_NAMES=Object.freeze({player:'Crown',...Object.fromEntries(RIVALS.map(h=>[h,RIVAL_PERSONALITIES[h].title]))});
 export const BORDERS=borders;
 export const neighbors=id=>BORDERS.filter(e=>e.includes(id)).map(e=>e[0]===id?e[1]:e[0]);
 const check=(ok,msg)=>{if(!ok)throw Error(msg)};

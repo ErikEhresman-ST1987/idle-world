@@ -1,3 +1,4 @@
+import {rivalPriority} from './rival-personalities.js';
 import {COUNTIES,HOUSES,neighbors} from './regional-ownership.js';
 import {aidQuote,developmentQuote,provideAid,supportDevelopment,validateInfluence} from './regional-influence.js';
 import {validateRegion} from './regional-campaign.js';
@@ -5,7 +6,7 @@ export const PERSONALITIES=Object.freeze(Object.fromEntries(Object.entries({buil
 export function rankConduct(region,influence,house,personality=Object.hasOwn(PERSONALITIES,house)?house:'opportunist'){
  validateRegion(region);validateInfluence(influence);
  if(!HOUSES.includes(house)||!Object.hasOwn(PERSONALITIES,personality))throw Error('Invalid house or personality');
- const weights=PERSONALITIES[personality],out=[{kind:'reserve',score:0}];
+ const base=PERSONALITIES[personality],weights=arguments.length<4?[base[0]*(1+(rivalPriority(house,'diplomacy')-3)*.15),base[1],base[2]*(1+(rivalPriority(house,'development')-3)*.15)]:base,out=[{kind:'reserve',score:0}];
  for(const from of COUNTIES.filter(c=>region.ownership.owners[c]===house)){
  const a=region.counties[from].economy;
  for(const to of neighbors(from).filter(c=>region.ownership.owners[c]===null)){
@@ -18,7 +19,7 @@ export function rankConduct(region,influence,house,personality=Object.hasOwn(PER
  return out.sort((a,b)=>b.score-a.score);
 }
 export function chooseConduct(region,influence,house,personality=Object.hasOwn(PERSONALITIES,house)?house:'opportunist'){
- const choice=rankConduct(region,influence,house,personality)[0],q=choice.quote;
+ const choice=rankConduct(region,influence,house,...(arguments.length<4?[]:[personality]))[0],q=choice.quote;
  if(choice.kind==='reserve')return {region,influence,choice};
  const result=choice.kind==='aid'?provideAid(region,influence,house,q.from,q.to,q.amount):supportDevelopment(region,influence,house,q.from,q.to,q.gift);
  return {...result,choice};
