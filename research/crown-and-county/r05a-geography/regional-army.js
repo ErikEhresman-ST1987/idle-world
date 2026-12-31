@@ -77,6 +77,8 @@ export function aiOrders(s){
    const kind=(owner==='builder'?['infantry','pikes','archers','knights']:['archers','infantry','pikes','knights']).find(k=>recruitLimit(s,county,k,owner).max>0);
    if(kind){const target=s.military.armies.find(a=>a.owner===owner&&a.county===county&&a.destination===null);events.push(owner+': '+order(s,{type:'recruit',county,kind,count:1,army:target?.id??null},owner));}
   }
+  // First twelve completed months are reserved for player preparation.
+  if(s.region.turn<12)continue;
   // A cautious patrol toward an independent county only when it can feed both populations.
   for(const a of s.military.armies.filter(x=>x.owner===owner&&x.destination===null&&s.region.ownership.owners[x.county]===owner)){
    if(s.region.turn%(9-rivalPriority(owner,'expansion'))!==0||armySize(a)<8)continue;
