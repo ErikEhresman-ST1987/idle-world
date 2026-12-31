@@ -43,5 +43,5 @@ export function apply(s,a,{rivals=true,encounters=true}={}){
  if(event?.kind==='winter')recordWinter(n.events,event,winterLoss);
  if(event?.kind==='rats'){const q=n.region.counties[event.county].economy.lastReport,loss=n.events.history.at(-1).amount;q.delta.grain-=loss;q.lines=['Rats consumed '+loss+' grain.',...q.lines].slice(0,10);}
  expireMerchant(n);
- if(a.type==='end'&&rivals&&encounters&&!campaignOutcome(n.region))rivalAssault(n);expireMerchant(n);return conclude(n);
+ if(a.type==='end'&&r.turn>=12&&rivals&&encounters&&!campaignOutcome(n.region))rivalAssault(n);expireMerchant(n);return conclude(n);
 }
