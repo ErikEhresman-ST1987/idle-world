@@ -77,7 +77,7 @@ jobs:
               const db=await store.open(),n=await store.start(db),fixture=fresh(42,'ui-fixture','king');
               const home=fixture.region.ownership.capitals.player;
               fixture.production[home].equipment.pikes=18;
-              fixture.region.counties[home].economy.population=180;
+              // Preserve the valid starting population and housing capacity.
               fixture.region.counties[home].economy.morale=90;
               await store.replace(db,fixture,n);db.close();
             });
