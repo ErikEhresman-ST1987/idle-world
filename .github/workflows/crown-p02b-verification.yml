@@ -76,6 +76,6 @@ jobs:
             try { await page.waitForFunction(()=>document.querySelector('#results').textContent.includes(' failed.'),{},{timeout:120000}); } catch(e) { console.log(await page.locator('#results').innerText()); throw e; }
             const results=await page.locator('#results').innerText();
             console.log(results);
-            if(!results.includes('13 passed, 0 failed.'))throw Error('Browser verification failed');
+            if(!results.includes('14 passed, 0 failed.'))throw Error('Browser verification failed');
           } finally {await browser.close();}
           JS
