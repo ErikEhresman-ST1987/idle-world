@@ -43,6 +43,33 @@ jobs:
             if(await page.locator('#map [data-county]').count()!==24)throw Error('County targets');
             if(await page.locator('#map [data-road]').count()!==39)throw Error('Road count');
             if(await page.locator('#map #ms-cattle').count()!==1)throw Error('Missing cattle');
+            const profiles={builder:['baron','#874638'],merchant:['merchant','#41674e'],northern:['knight','#586479'],eastern:['countess','#795887'],southern:['duchess','#9b783c']};
+            await page.locator('[data-view="Court"]').first().click();
+            for(const width of [1024,390]){
+              await page.setViewportSize({width,height:900});
+              for(const [house,[file,color]] of Object.entries(profiles)){
+                await page.locator('[data-court-house="'+house+'"]').click();
+                const portrait=page.locator('.court-portrait .heraldic-portrait');
+                await portrait.locator('img').evaluate(img=>img.decode());
+                const info=await portrait.evaluate(el=>({src:el.querySelector('img').getAttribute('src'),width:el.querySelector('img').naturalWidth,color:el.style.getPropertyValue('--house-color'),crest:el.querySelector('.portrait-crest path').getAttribute('fill'),bounds:el.getBoundingClientRect().width}));
+                if(info.src!=='assets/portraits/'+file+'.webp'||info.width!==512||info.color!==color||info.crest!==color||info.bounds<50)throw Error('Portrait identity '+house+' '+JSON.stringify(info));
+                if(await page.locator('[data-action="treaty-propose"]').count()!==4)throw Error('Missing treaty controls');
+              }
+            }
+            await page.context().setOffline(true);
+            await page.reload();
+            await page.locator('[data-view="Court"]').first().click();
+            for(const [house,[file]] of Object.entries(profiles)){
+              await page.locator('[data-court-house="'+house+'"]').click();
+              await page.locator('.court-portrait img').evaluate(img=>img.decode());
+              if(!await page.evaluate(async file=>!!await caches.match(new URL('assets/portraits/'+file+'.webp',location.href)),file))throw Error('Missing cached portrait '+file);
+            }
+            await page.context().setOffline(false);
+            await page.locator('[data-view="Chronicle"]').first().click();
+            if(!await page.locator('#panel').innerText().then(t=>t.includes('Diplomatic records')))throw Error('Missing diplomatic records');
+            await page.locator('[data-view="Kingdom"]').first().click();
+            if(await page.locator('#map [data-crest]').count()!==6)throw Error('Missing house crests');
+            console.log('P02 portrait identity, responsive selection, treaty controls, offline reload, Chronicle and map crests PASS');
             await page.goto('http://localhost:8765/tests/browser-verification.html');
             await page.locator('#run').click();
             try { await page.waitForFunction(()=>document.querySelector('#results').textContent.includes(' failed.'),{},{timeout:120000}); } catch(e) { console.log(await page.locator('#results').innerText()); throw e; }
