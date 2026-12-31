@@ -42,3 +42,6 @@ Active 18-month strategic campaign test (production, recruitment, peaceful march
 
 ## Historical evidence
 Complete previous continuity preserved in linked archive, including R01–R07, P01/P02, original decisions, detailed tests and deployment evidence. Historical “current checkpoint” labels are obsolete. Active document above is authoritative. Update this concise checkpoint after meaningful verified increments; append detailed historical evidence separately only when useful.
+
+## P02-preview.2 ongoing player evaluation — 2026-12-31
+Player screenshots on iPad Chrome confirm P02-preview.2, Mid Winter Year 1 with two preparation turns remaining, all six houses at one county, active rival recruitment and incoming diplomacy. Player continues testing; no final acceptance yet. Presentation observation: browser-native confirmation for accepting treaties displays GitHub hosting address and breaks immersion. Defer to P03 royal correspondence: replace generic browser confirmations with themed in-game parchment confirmation, relevant portrait/heraldry, clear terms/consequences and accept/cancel, preserving existing safeguards. No gameplay or UI implementation authorized now; hold for further player feedback.
