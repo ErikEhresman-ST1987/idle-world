@@ -64,7 +64,7 @@ test('protected independent defense uses real companies and withdraws protectors
  const rivalHome=neighbors(target).find(c=>s.region.ownership.owners[c]===rival);
  assert.ok(rivalHome,'fixture needs a rival neighbor');
  const attacker=recruit(s,rival,rivalHome,6);
- assert.equal(assaultQuote(s,attacker,target).defenders,20);
+ assert.equal(assaultQuote(s,attacker,target).defenders,12);
  beginAssault(s,rival,attacker.id,target);
  assert.equal(s.encounters.pending.protector,'player');
  assert.equal(sideHouse(s.encounters.pending,0),'player');

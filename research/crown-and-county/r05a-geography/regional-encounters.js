@@ -15,12 +15,13 @@ export const freshEncounters=()=>({pending:null,lastAssault:Object.fromEntries(H
 const findArmy=(s,id)=>s.military.armies.find(a=>a.id===id);
 const defenders=(s,h,c)=>s.military.armies.filter(a=>a.owner===h&&a.county===c);
 // Local militia is derived, not a recruitable strategic army. Reserved tactical IDs are never discharged as strategic companies.
-export function localMilitia(s,c){const e=s.region.counties[c].economy;return Array.from({length:Math.max(1,Math.min(8,Math.floor(e.population/24)))},(_,i)=>({id:900000000+i,type:i%3===2?'archers':'infantry'}));}
+export function localMilitia(s,c){const e=s.region.counties[c].economy;return Array.from({length:Math.max(1,Math.min(8,Math.floor(e.population/48)))},(_,i)=>({id:900000000+i,type:i%3===2?'archers':'infantry'}));}
+const localContest=(r,owner,origin,target)=>origin===target&&r.ownership.owners[target]===null&&neighbors(target).some(id=>r.ownership.owners[id]===owner);
 export function assaultQuote(s,a,target){
  const r=s.region,host=r.ownership.owners[target],count=a?armySize(a):0,def=host===null?localMilitia(s,target).length*4+protectionCompanies(s,target).reduce((n,c)=>n+TYPES[c.type].size,0):defenders(s,host,target).reduce((n,x)=>n+armySize(x),0);let reason='';
  if(!a||!COUNTIES.includes(target)||(host!==null&&!HOUSES.includes(host))||host===a.owner)reason='Assault requires an independent or rival-held county';
  else if(host===null&&activeProtector(s,target)===a.owner)reason='Cannot assault a county under your protection';
- else if(!neighbors(a.county).includes(target)||r.ownership.owners[a.county]!==a.owner)reason='Assault from an adjacent county held by your house';
+ else if(!localContest(r,a.owner,a.county,target)&&(!neighbors(a.county).includes(target)||r.ownership.owners[a.county]!==a.owner))reason='Assault from an adjacent county held by your house';
  else if(a.destination)reason='Cancel the march first';
  else if(s.encounters?.pending)reason='Resolve the current encounter first';
  else if(s.encounters?.lastAssault[a.owner]===r.turn)reason='One assault per house per strategic turn';
@@ -38,7 +39,7 @@ export function validateEncounters(s){
  for(const t of Object.values(e.lastAssault))check(t===null||Number.isSafeInteger(t)&&t>=0&&t<=r.turn,'Invalid assault turn');
  for(const h of e.history)check(exact(h,['turn','attacker','defender','target','kind','winner','reason','withdrawn','released','disbanded','finalLog','finalRoll'])&&Number.isSafeInteger(h.turn)&&h.turn>=0&&h.turn<=r.turn&&HOUSES.includes(h.attacker)&&(h.defender===null||HOUSES.includes(h.defender))&&h.attacker!==h.defender&&COUNTIES.includes(h.target)&&['field','palisade','keep'].includes(h.kind)&&(h.winner===null||[h.attacker,h.defender].includes(h.winner))&&['objectives','withdrawal','round limit','concession','undefended','negotiated surrender'].includes(h.reason)&&[h.withdrawn,h.disbanded].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2160)&&Array.isArray(h.finalLog)&&h.finalLog.length<=4&&h.finalLog.every(x=>typeof x==='string'&&x.length<=250)&&(h.finalRoll===null||h.finalRoll&&Array.isArray(h.finalRoll.dice)&&h.finalRoll.dice.length>=2&&h.finalRoll.dice.length<=3&&h.finalRoll.dice.every(d=>Number.isInteger(d)&&d>=1&&d<=6)&&[3,4,5].includes(h.finalRoll.threshold)&&h.finalRoll.hits===h.finalRoll.dice.filter(d=>d>=h.finalRoll.threshold).length&&typeof h.finalRoll.attacker==='string'&&typeof h.finalRoll.defender==='string')&&Array.isArray(h.released)&&h.released.every(c=>COUNTIES.includes(c)),'Invalid encounter history');
  const p=e.pending;if(p===null)return e;
- check((exact(p,['army','attacker','defender','origin','target','kind','board'])||exact(p,['army','attacker','defender','origin','target','kind','board','protector'])&&p.defender===null&&p.protector===activeProtector(s,p.target)&&HOUSES.includes(p.protector)&&p.protector!==p.attacker)&&HOUSES.includes(p.attacker)&&(p.defender===null||HOUSES.includes(p.defender))&&p.attacker!==p.defender&&r.ownership.owners[p.origin]===p.attacker&&r.ownership.owners[p.target]===p.defender&&neighbors(p.origin).includes(p.target)&&findArmy(s,p.army)?.owner===p.attacker&&findArmy(s,p.army)?.county===p.origin&&findArmy(s,p.army)?.destination===null&&e.lastAssault[p.attacker]===r.turn,'Invalid pending encounter');
+ check((exact(p,['army','attacker','defender','origin','target','kind','board'])||exact(p,['army','attacker','defender','origin','target','kind','board','protector'])&&p.defender===null&&p.protector===activeProtector(s,p.target)&&HOUSES.includes(p.protector)&&p.protector!==p.attacker)&&HOUSES.includes(p.attacker)&&(p.defender===null||HOUSES.includes(p.defender))&&p.attacker!==p.defender&&(localContest(r,p.attacker,p.origin,p.target)||(r.ownership.owners[p.origin]===p.attacker&&neighbors(p.origin).includes(p.target)))&&r.ownership.owners[p.target]===p.defender&&findArmy(s,p.army)?.owner===p.attacker&&findArmy(s,p.army)?.county===p.origin&&findArmy(s,p.army)?.destination===null&&e.lastAssault[p.attacker]===r.turn,'Invalid pending encounter');
  const lv=r.counties[p.target].economy.levels;check(p.kind===(lv.keep?'keep':lv.palisade?'palisade':'field')&&p.board.schemaVersion===2&&!p.board.result,'Invalid pending board');validateBoard(p.board);
  const roster=rosters(s,p);check(roster.every((list,side)=>list.length===p.board.units.filter(u=>u.side===side).length&&list.every(c=>p.board.units.some(u=>u.id==='c'+c.id&&u.side===side&&u.type===c.type))),'Board does not match strategic companies');
  const expected=p.kind==='field'?null:p.kind+'-'+((p.protector??p.defender)==='player'?'defend':'attack');check((p.board.scenario??null)===expected,'Invalid encounter terrain');return e;
@@ -54,7 +55,8 @@ function settle(s,p,winner,reason,board=null){
  for(const a of [...s.military.armies.filter(a=>a.county===p.target&&a.owner!==p.attacker&&!access(s,a.owner,p.target))])disbanded+=retreat(s,a,p.target);
  const a=findArmy(s,p.army);if(a){a.county=p.target;a.destination=null;}
  }
- // The attack began from its origin, so an unsuccessful attacker remains there.
+ // A failed local contest requires withdrawal; adjacent assaults remain at their origin.
+ if(!won&&p.origin===p.target){const a=findArmy(s,p.army);if(a)disbanded+=retreat(s,a,p.target);}
  s.encounters.pending=null;s.encounters.history.unshift({turn:s.region.turn,attacker:p.attacker,defender:p.defender,target:p.target,kind:p.kind,winner,reason,withdrawn,released,disbanded,finalLog:board?.log.slice(0,4)??[],finalRoll:board?.lastRoll??null});s.encounters.history=s.encounters.history.slice(0,80);
  // Elimination ends active treaties and pending offers; history/reliability remain.
  const alive=h=>s.region.ownership.capitals[h]!==null;
@@ -91,7 +93,7 @@ export function tacticalOrder(s,a){
 }
 export function rivalAssault(s){
  if(s.region.turn%6!==0||s.encounters.pending||!s.region.ownership.capitals.player)return;
- const choices=s.military.armies.filter(a=>a.owner!=='player').flatMap(a=>neighbors(a.county).map(target=>({a,target,q:assaultQuote(s,a,target)}))).filter(x=>!x.q.reason&&x.q.attackers>=Math.max(8,x.q.defenders*(x.a.owner==='builder'?1.25:1.4-(rivalPriority(x.a.owner,'expansion')-3)*.08))).sort((x,y)=>(y.q.attackers-y.q.defenders)-(x.q.attackers-x.q.defenders)||x.a.id-y.a.id);
+ const choices=s.military.armies.filter(a=>a.owner!=='player').flatMap(a=>[a.county,...neighbors(a.county)].map(target=>({a,target,q:assaultQuote(s,a,target)}))).filter(x=>!x.q.reason&&x.q.attackers>=Math.max(8,x.q.defenders*(x.a.owner==='builder'?1.25:1.4-(rivalPriority(x.a.owner,'expansion')-3)*.08))).sort((x,y)=>(y.q.attackers-y.q.defenders)-(x.q.attackers-x.q.defenders)||x.a.id-y.a.id);
  if(!choices.length)return;const {a,target}=choices[0];if(!surrenderQuote(s,a,target).reason){demandSurrender(s,a.owner,a.id,target);return;}beginAssault(s,a.owner,a.id,target);
  // Rival-only encounter uses exactly the same board and legal policy for both houses.
  if(s.encounters.pending&&![s.encounters.pending.attacker,s.encounters.pending.protector??s.encounters.pending.defender].includes('player')){let i=0;while(s.encounters.pending&&i++<150)tacticalOrder(s,{type:'rival-order'});check(!s.encounters.pending,'Rival encounter did not finish');}

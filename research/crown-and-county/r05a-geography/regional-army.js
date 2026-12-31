@@ -73,16 +73,25 @@ export function aiOrders(s){
   }
   for(const county of COUNTIES.filter(c=>s.region.ownership.owners[c]===owner)){
    const e=s.region.counties[county].economy;
-   if(e.morale<75||e.resources.grain<e.population*4||homeSoldiers(s.military,county)>=Math.floor(e.population*(.1+(rivalPriority(owner,'military')-3)*.015)))continue;
+   if(e.morale<75||e.resources.grain<e.population*4||homeSoldiers(s.military,county)>=Math.floor(e.population*Math.min(RECRUIT_CAP,.18+(rivalPriority(owner,'military')-3)*.01)))continue;
    const kind=(owner==='builder'?['infantry','pikes','archers','knights']:['archers','infantry','pikes','knights']).find(k=>recruitLimit(s,county,k,owner).max>0);
    if(kind){const target=s.military.armies.find(a=>a.owner===owner&&a.county===county&&a.destination===null);events.push(owner+': '+order(s,{type:'recruit',county,kind,count:1,army:target?.id??null},owner));}
   }
   // First twelve completed months are reserved for player preparation.
   if(s.region.turn<12)continue;
-  // A cautious patrol toward an independent county only when it can feed both populations.
-  for(const a of s.military.armies.filter(x=>x.owner===owner&&x.destination===null&&s.region.ownership.owners[x.county]===owner)){
+  // Keep an expansion force at home unless a connected county has genuine goodwill
+  // and a viable protection mission. Recall unsupported visitors for consolidation.
+  for(const a of s.military.armies.filter(x=>x.owner===owner&&x.destination===null)){
+   if(s.region.ownership.owners[a.county]!==owner){
+    const active=s.territory?.history.some(h=>h.type==='protection'&&h.house===owner&&h.county===a.county&&s.region.turn-h.turn<12);
+    const goodwill=s.council.influence[a.county][owner].score;
+    if(active||goodwill>=2&&neighbors(a.county).some(c=>s.region.ownership.owners[c]===owner)&&armySize(a)>=8)continue;
+    const home=neighbors(a.county).find(c=>s.region.ownership.owners[c]===owner);
+    if(home&&!moveReason(s,a,home))events.push(owner+': '+order(s,{type:'march',army:a.id,target:home},owner));
+    continue;
+   }
    if(s.region.turn%(9-rivalPriority(owner,'expansion'))!==0||armySize(a)<8)continue;
-   const target=neighbors(a.county).find(c=>s.region.ownership.owners[c]===null&&s.region.counties[c].economy.resources.grain>=s.region.counties[c].economy.population*4+armySize(a)&&localSoldiers(s.military,c)===0);
+   const target=neighbors(a.county).filter(c=>s.region.ownership.owners[c]===null&&s.council.influence[c][owner].score>=2&&s.region.counties[c].economy.resources.grain>=s.region.counties[c].economy.population*4+armySize(a)&&localSoldiers(s.military,c)===0).sort((x,y)=>s.council.influence[y][owner].score-s.council.influence[x][owner].score)[0];
    if(target&&!moveReason(s,a,target))events.push(owner+': '+order(s,{type:'march',army:a.id,target},owner));
   }
  }

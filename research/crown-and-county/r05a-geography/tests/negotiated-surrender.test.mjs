@@ -25,6 +25,7 @@ function fixture(owner='player'){
 }
 test('surrender thresholds distinguish goodwill, strength and fortification',()=>{
  const {s,army,target}=fixture();
+ s.region.counties[target].economy.population=144;
  let q=surrenderQuote(s,army,target);
  assert.equal(q.defenders,12);assert.equal(q.attackers,24);assert.equal(q.required,24);assert.equal(q.reason,'');
  s.council.influence[target].player.score=3;
@@ -66,7 +67,7 @@ test('rejected demand leaves original campaign unchanged',()=>{
 test('rival demand uses identical eligibility and settlement',()=>{
  const {s,army,target}=fixture('builder');
  const morale=s.region.counties[target].economy.morale;
- assert.equal(surrenderQuote(s,army,target).required,24);
+ assert.equal(surrenderQuote(s,army,target).required,8);
  s.council.influence[target].builder.score=3;
  assert.throws(()=>demandSurrender(s,'builder',army.id,target),/goodwill/);
  s.council.influence[target].builder.score=4;
