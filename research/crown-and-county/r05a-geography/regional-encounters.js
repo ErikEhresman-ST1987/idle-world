@@ -89,7 +89,7 @@ export function tacticalOrder(s,a){
 export function rivalAssault(s){
  if(s.region.turn%6!==0||s.encounters.pending||!s.region.ownership.capitals.player)return;
  const choices=s.military.armies.filter(a=>a.owner!=='player').flatMap(a=>neighbors(a.county).map(target=>({a,target,q:assaultQuote(s,a,target)}))).filter(x=>!x.q.reason&&x.q.attackers>=Math.max(8,x.q.defenders*(x.a.owner==='builder'?1.25:1.4-(rivalPriority(x.a.owner,'expansion')-3)*.08))).sort((x,y)=>(y.q.attackers-y.q.defenders)-(x.q.attackers-x.q.defenders)||x.a.id-y.a.id);
- if(!choices.length)return;const {a,target}=choices[0];beginAssault(s,a.owner,a.id,target);
+ if(!choices.length)return;const {a,target}=choices[0];if(!surrenderQuote(s,a,target).reason){demandSurrender(s,a.owner,a.id,target);return;}beginAssault(s,a.owner,a.id,target);
  // Rival-only encounter uses exactly the same board and legal policy for both houses.
  if(s.encounters.pending&&![s.encounters.pending.attacker,s.encounters.pending.defender].includes('player')){let i=0;while(s.encounters.pending&&i++<150)tacticalOrder(s,{type:'rival-order'});check(!s.encounters.pending,'Rival encounter did not finish');}
 }
