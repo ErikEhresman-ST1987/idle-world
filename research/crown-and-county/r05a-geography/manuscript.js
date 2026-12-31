@@ -31,7 +31,7 @@ export function roadGeometry(a,b){
  const nx=-dy/len,ny=dx/len,bend=sign*13;
  return `M${x} ${y} C${(x+dx*.29+nx*bend).toFixed(1)} ${(y+dy*.29+ny*bend).toFixed(1)} ${(x+dx*.72-nx*bend*.8).toFixed(1)} ${(y+dy*.72-ny*bend*.8).toFixed(1)} ${u} ${v}`;
 }
-export function manuscript(rows,selected,forts={},development={}){
+export function manuscript(rows,selected,forts={},development={},interactive=true){
  const byId=new Map(rows.map(r=>[r[0],r]));
  let s=art+'<rect width="1200" height="800" fill="url(#ms-paper)"/><rect width="1200" height="800" fill="url(#ms-flecks)"/>';
  // Ownership is an independent translucent wash; unclaimed boundaries use thin ink.
@@ -65,6 +65,6 @@ export function manuscript(rows,selected,forts={},development={}){
    s+=`<text x="${x}" y="${y+51}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="21" fill="#4a3426" stroke="${paper}" stroke-width="3.6" paint-order="stroke">${esc(row?.[1]||c.id)}</text><text x="${x}" y="${y+68}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="14" fill="#67513b" stroke="${paper}" stroke-width="2.5" paint-order="stroke">${c.specialty}</text>`;
  }
  s+='<rect x="2" y="2" width="1196" height="796" fill="none" stroke="#8d6d45" stroke-width="3" pointer-events="none"/><rect x="7" y="7" width="1186" height="786" fill="none" stroke="#b69862" stroke-width="1" pointer-events="none"/>';
- for(const c of counties){const row=byId.get(c.id);s+=`<g role="button" tabindex="0" data-county="${c.id}" aria-label="${esc(row?.[1]||c.id)}, ${esc(row?.[2]||'Independent')}" aria-pressed="${selected===c.id}"><polygon points="${c.polygon}" fill="transparent" stroke="${selected===c.id?'#fef7d0':'transparent'}" stroke-width="6"/>${selected===c.id?`<polygon points="${c.polygon}" fill="none" stroke="#765328" stroke-width="1.4" pointer-events="none"/>`:''}</g>`;}
+ if(interactive)for(const c of counties){const row=byId.get(c.id);s+=`<g role="button" tabindex="0" data-county="${c.id}" aria-label="${esc(row?.[1]||c.id)}, ${esc(row?.[2]||'Independent')}" aria-pressed="${selected===c.id}"><polygon points="${c.polygon}" fill="transparent" stroke="${selected===c.id?'#fef7d0':'transparent'}" stroke-width="6"/>${selected===c.id?`<polygon points="${c.polygon}" fill="none" stroke="#765328" stroke-width="1.4" pointer-events="none"/>`:''}</g>`;}
  return s;
 }
