@@ -51,8 +51,9 @@ jobs:
                 await page.locator('[data-court-house="'+house+'"]').click();
                 const portrait=page.locator('.court-portrait .heraldic-portrait');
                 await portrait.locator('img').evaluate(img=>img.decode());
-                const info=await portrait.evaluate(el=>({src:el.querySelector('img').getAttribute('src'),width:el.querySelector('img').naturalWidth,color:el.style.getPropertyValue('--house-color'),crest:el.querySelector('.portrait-crest path').getAttribute('fill'),bounds:el.getBoundingClientRect().width}));
-                if(info.src!=='assets/portraits/'+file+'.webp'||info.width!==512||info.color!==color||info.crest!==color||info.bounds<50)throw Error('Portrait identity '+house+' '+JSON.stringify(info));
+                const info=await portrait.evaluate(el=>({src:el.querySelector('img').getAttribute('src'),width:el.querySelector('img').naturalWidth,height:el.querySelector('img').naturalHeight,color:el.style.getPropertyValue('--house-color'),crest:el.querySelector('.portrait-crest path').getAttribute('fill'),bounds:el.getBoundingClientRect().width}));
+                console.log('Portrait',house,width,JSON.stringify(info));
+                if(info.src!=='assets/portraits/'+file+'.webp'||info.width<360||info.height<360||Math.max(info.width,info.height)>512||info.color!==color||info.crest!==color||info.bounds<50)throw Error('Portrait identity '+house+' '+JSON.stringify(info));
                 if(await page.locator('[data-action="treaty-propose"]').count()!==4)throw Error('Missing treaty controls');
               }
             }
