@@ -27,15 +27,16 @@ test('independent militia uses existing tactical board and survives backup round
  assert.equal(s.encounters.pending,null);validate(s);
 });
 test('independent conquest settles once and applies morale cost without creating militia armies',()=>{
- let wins=0;
+ let wins=0;const outcomes=[];
  for(let seed=1;seed<=12;seed++){
   let s=fixture(seed);const a=s.military.armies[0],target='westwood',morale=s.region.counties[target].economy.morale;
   s=go(s,{type:'assault',army:a.id,target});
   for(let i=0;s.encounters.pending&&i<150;i++){
-   const b=s.encounters.pending.board,o=choose(b);
+   const b=s.encounters.pending.board,o=choose(b,b.turn===0?(seed%3===0?'rush':seed%3===1?'attack':'balanced'):'balanced');
    s=go(s,b.turn===0?{type:'tactical-order',order:o.type,unit:o.unit,pos:o.pos,target:o.target}:{type:'rival-order'});
   }
   assert.equal(s.encounters.pending,null);validate(s);
+  outcomes.push({seed,militia:localMilitia(s,target).length,winner:s.encounters.history[0].winner,reason:s.encounters.history[0].reason,log:s.encounters.history[0].finalLog});
   if(s.encounters.history[0].winner==='player'){
    wins++;assert.equal(s.region.ownership.owners[target],'player');
    assert.equal(s.region.counties[target].economy.morale,Math.max(0,morale-10));
@@ -43,5 +44,6 @@ test('independent conquest settles once and applies morale cost without creating
   assert.ok(s.military.armies.every(a=>a.owner==='player'));
   assert.deepEqual(parseBackup(exportData(s)),s);
  }
+ console.log('MILITIA DIAGNOSTICS',JSON.stringify(outcomes));
  assert.ok(wins>0,'At least one conquest must succeed');
 });
