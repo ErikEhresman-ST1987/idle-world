@@ -1,0 +1,4 @@
+# P01b — visual comparison
+Research only. A uses the published P01a renderer; B uses a continuous native SVG landscape; C uses original generated illustrated terrain, compressed to 1200 × 800 WebP (382,608 bytes), with the identical interactive B overlay. The source art was generated at 1536 × 1024; this is a candidate, not accepted production art. All use the existing 24 counties and 39 road connections, shared example ownership and development, no campaign or storage APIs. Terrain is not a movement rule. No audio.
+
+Use A/B/C, select counties and toggle example development. C falls back to B on failed image loading with an explicit message. The visual study is intentionally isolated and does not replace the existing game preview. Run `node --test study.test.mjs` from this directory. Four tests passed against exact published renderer/dependencies locally on Node 24.24.0. Physical device and visual preference acceptance remain open.
