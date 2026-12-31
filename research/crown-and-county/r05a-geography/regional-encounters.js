@@ -34,7 +34,7 @@ export const sideHouse=(p,side)=>side===0?(p.defender==='player'?p.defender:p.at
 export function validateEncounters(s){
  const e=s.encounters,r=s.region;check(exact(e,['pending','lastAssault','history'])&&exact(e.lastAssault,HOUSES)&&Array.isArray(e.history)&&e.history.length<=80,'Invalid encounter ledger');
  for(const t of Object.values(e.lastAssault))check(t===null||Number.isSafeInteger(t)&&t>=0&&t<=r.turn,'Invalid assault turn');
- for(const h of e.history)check(exact(h,['turn','attacker','defender','target','kind','winner','reason','withdrawn','released','disbanded','finalLog','finalRoll'])&&Number.isSafeInteger(h.turn)&&h.turn>=0&&h.turn<=r.turn&&HOUSES.includes(h.attacker)&&(h.defender===null||HOUSES.includes(h.defender))&&h.attacker!==h.defender&&COUNTIES.includes(h.target)&&['field','palisade','keep'].includes(h.kind)&&(h.winner===null||[h.attacker,h.defender].includes(h.winner))&&['objectives','withdrawal','round limit','concession','undefended'].includes(h.reason)&&[h.withdrawn,h.disbanded].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2160)&&Array.isArray(h.finalLog)&&h.finalLog.length<=4&&h.finalLog.every(x=>typeof x==='string'&&x.length<=250)&&(h.finalRoll===null||h.finalRoll&&Array.isArray(h.finalRoll.dice)&&h.finalRoll.dice.length>=2&&h.finalRoll.dice.length<=3&&h.finalRoll.dice.every(d=>Number.isInteger(d)&&d>=1&&d<=6)&&[3,4,5].includes(h.finalRoll.threshold)&&h.finalRoll.hits===h.finalRoll.dice.filter(d=>d>=h.finalRoll.threshold).length&&typeof h.finalRoll.attacker==='string'&&typeof h.finalRoll.defender==='string')&&Array.isArray(h.released)&&h.released.every(c=>COUNTIES.includes(c)),'Invalid encounter history');
+ for(const h of e.history)check(exact(h,['turn','attacker','defender','target','kind','winner','reason','withdrawn','released','disbanded','finalLog','finalRoll'])&&Number.isSafeInteger(h.turn)&&h.turn>=0&&h.turn<=r.turn&&HOUSES.includes(h.attacker)&&(h.defender===null||HOUSES.includes(h.defender))&&h.attacker!==h.defender&&COUNTIES.includes(h.target)&&['field','palisade','keep'].includes(h.kind)&&(h.winner===null||[h.attacker,h.defender].includes(h.winner))&&['objectives','withdrawal','round limit','concession','undefended','negotiated surrender'].includes(h.reason)&&[h.withdrawn,h.disbanded].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2160)&&Array.isArray(h.finalLog)&&h.finalLog.length<=4&&h.finalLog.every(x=>typeof x==='string'&&x.length<=250)&&(h.finalRoll===null||h.finalRoll&&Array.isArray(h.finalRoll.dice)&&h.finalRoll.dice.length>=2&&h.finalRoll.dice.length<=3&&h.finalRoll.dice.every(d=>Number.isInteger(d)&&d>=1&&d<=6)&&[3,4,5].includes(h.finalRoll.threshold)&&h.finalRoll.hits===h.finalRoll.dice.filter(d=>d>=h.finalRoll.threshold).length&&typeof h.finalRoll.attacker==='string'&&typeof h.finalRoll.defender==='string')&&Array.isArray(h.released)&&h.released.every(c=>COUNTIES.includes(c)),'Invalid encounter history');
  const p=e.pending;if(p===null)return e;
  check(exact(p,['army','attacker','defender','origin','target','kind','board'])&&HOUSES.includes(p.attacker)&&(p.defender===null||HOUSES.includes(p.defender))&&p.attacker!==p.defender&&r.ownership.owners[p.origin]===p.attacker&&r.ownership.owners[p.target]===p.defender&&neighbors(p.origin).includes(p.target)&&findArmy(s,p.army)?.owner===p.attacker&&findArmy(s,p.army)?.county===p.origin&&findArmy(s,p.army)?.destination===null&&e.lastAssault[p.attacker]===r.turn,'Invalid pending encounter');
  const lv=r.counties[p.target].economy.levels;check(p.kind===(lv.keep?'keep':lv.palisade?'palisade':'field')&&p.board.schemaVersion===2&&!p.board.result,'Invalid pending board');validateBoard(p.board);
@@ -46,7 +46,7 @@ function retreat(s,a,target){const possible=neighbors(target).filter(c=>access(s
 function settle(s,p,winner,reason,board=null){
  const removed=new Set(board?.units.filter(u=>!u.resolve).filter(u=>p.defender!==null||u.side===0).map(u=>Number(u.id.slice(1)))??[]),withdrawn=discharge(s,removed);let disbanded=0,released=[];
  const won=winner===p.attacker;
- if(won){if(p.defender===null){const e=s.region.counties[p.target].economy;e.morale=Math.max(0,e.morale-10);}s.region.ownership.owners[p.target]=p.attacker;const z=settleOwnership(s.region.ownership);s.region.ownership=z.state;released=z.released;validateOwnership(s.region.ownership);
+ if(won){if(p.defender===null){const e=s.region.counties[p.target].economy;e.morale=Math.max(0,e.morale-(reason==='negotiated surrender'?5:10));}s.region.ownership.owners[p.target]=p.attacker;const z=settleOwnership(s.region.ownership);s.region.ownership=z.state;released=z.released;validateOwnership(s.region.ownership);
  // All soldiers whose homes have left their house return to civilian life there.
  const lost=new Set(s.military.armies.flatMap(a=>a.companies.filter(c=>s.region.ownership.owners[c.home]!==a.owner).map(c=>c.id)));disbanded+=discharge(s,lost);
  for(const a of [...defenders(s,p.defender,p.target)])disbanded+=retreat(s,a,p.target);
@@ -57,6 +57,20 @@ function settle(s,p,winner,reason,board=null){
  // Elimination ends active treaties and pending offers; history/reliability remain.
  const alive=h=>s.region.ownership.capitals[h]!==null;
  s.council.diplomacy.treaties=s.council.diplomacy.treaties.filter(t=>t.pair.split(':').every(alive));const retained=[];for(const o of pendingOffers(s.council)){if(alive(o.from)&&alive('player'))retained.push(o);else recordCorrespondence(s.council,o.from,o.type,'offer-withdrawn',s.region.turn);}setPendingOffers(s.council,retained);
+}
+// A demand is explicit, consumes the same assault allowance, and never follows merely from marching.
+export function surrenderQuote(s,a,target){
+ const q=assaultQuote(s,a,target);
+ const goodwill=a&&COUNTIES.includes(target)?s.council.influence[target][a.owner].score:0;
+ const required=Math.ceil(q.defenders*(q.kind==='keep'?3:q.kind==='palisade'?2.5:2));
+ const reason=q.reason||(q.host!==null?'Only independent counties negotiate local surrender':q.attackers<required?'Requires at least '+required+' soldiers to negotiate surrender':goodwill<4?'Requires at least 4 goodwill for a negotiated surrender':'');
+ return {...q,required,goodwill,reason};
+}
+export function demandSurrender(s,owner,army,target){
+ const a=findArmy(s,army);check(a?.owner===owner,'Army not controlled');
+ const q=surrenderQuote(s,a,target);check(!q.reason,q.reason);
+ s.encounters.lastAssault[owner]=s.region.turn;
+ settle(s,{army,attacker:owner,defender:null,origin:a.county,target,kind:q.kind},owner,'negotiated surrender');
 }
 export function beginAssault(s,owner,army,target){
  const a=findArmy(s,army);check(a?.owner===owner,'Army not controlled');const q=assaultQuote(s,a,target);check(!q.reason,q.reason);
