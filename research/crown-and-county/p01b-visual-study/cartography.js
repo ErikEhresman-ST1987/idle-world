@@ -1,0 +1,21 @@
+import {counties,geography,borders} from '../r05a-geography/geography.js';
+import {landscape} from './landscape.js';
+const colors={Crown:'#315b77',Builder:'#874638',Merchant:'#41674e',Northern:'#586479',Eastern:'#795887',Southern:'#9b783c'};
+const use=(id,x,y,k=1)=>`<use href="#p01-${id}" transform="translate(${x} ${y}) scale(${k})"/>`;
+const art=`<defs>
+<g id="p01-house"><ellipse cx="5" cy="13" rx="19" ry="5" fill="#3d4730" opacity=".25"/><path d="M-14 -7L0 -19L14 -7V13H-14Z" fill="#e1c99a" stroke="#796143"/><path d="M14 -7L26 -15V5L14 13Z" fill="#a58a65"/><path d="M-18 -7L0 -25L18 -7L30 -15L12 -33L0 -25Z" fill="#985a3e" stroke="#684632"/><path d="M0 -25L18 -7L30 -15L12 -33Z" fill="#75452f"/><path d="M-12 -5V12M12 -5V12M-13 0H13M-13 0L-5 12M13 0L5 12" stroke="#806143" stroke-width="1.4"/><path d="M-4 13V3H4V13" fill="#5e4935"/><rect x="-10" y="3" width="4" height="5" fill="#50665b"/><rect x="6" y="3" width="4" height="5" fill="#50665b"/><path d="M16 -23V-34H21V-19" fill="#a3937a" stroke="#685d4c"/></g>
+<g id="p01-keep"><ellipse cy="22" rx="39" ry="9" fill="#424735" opacity=".25"/><path d="M-26 -12H26V21H-26Z" fill="#c3b79c" stroke="#776c58"/><path d="M-26 0H26M-26 10H26" stroke="#938771"/><path d="M-8 21V9Q0 -4 8 9V21" fill="#584c3d"/><g id="p01-turret"><path d="M-10 21V-25H-13V-35H-7V-29H-3V-35H3V-29H7V-35H13V-25H10V21Z" fill="url(#p01-rock)" stroke="#706654"/><path d="M-2 -21V-11M-10 1H10M-10 12H10" stroke="#81745e" stroke-width="2"/></g><use href="#p01-turret" x="-25"/><use href="#p01-turret" x="25"/></g>
+<g id="p01-crop"><path d="M-28 -12L24 -15L30 13L-32 16Z" fill="#c6ac65" stroke="#97814a"/><path d="M-23 -10L-27 13M-15 -11L-18 13M-7 -12L-9 12M1 -12V12M9 -13L10 11M17 -13L20 10" stroke="#8c783d" stroke-width="2"/><path d="M-24 -8L-28 12M-16 -9L-19 12M-8 -10L-10 11M0 -10V11M8 -11L9 10M16 -11L19 9" stroke="#e5cf8b"/></g>
+</defs>`;
+export function cartography(rows,selected,forts={},development={},background=null){
+ let s=(background??landscape())+art;
+ for(const c of counties){const owner=rows.find(r=>r[0]===c.id)?.[2],color=colors[owner];s+=`<polygon points="${c.polygon}" fill="${color||'none'}" fill-opacity=".16" stroke="${color||'#776b50'}" stroke-width="${color?4:1.5}" stroke-dasharray="${color?'none':'5 4'}" stroke-linejoin="round"/>`;}
+ for(const [a,b] of borders){const [x,y]=geography[a].center,[u,v]=geography[b].center,dx=u-x,dy=v-y;const d=`M${x} ${y} C${x+dx*.3-dy*.13} ${y+dy*.3+dx*.13} ${x+dx*.7+dy*.13} ${y+dy*.7-dx*.13} ${u} ${v}`;s+=`<g data-road="${a}:${b}"><path d="${d}" fill="none" stroke="#86724e" stroke-width="7"/><path d="${d}" fill="none" stroke="#e4cf9d" stroke-width="4"/></g>`;}
+ for(const c of counties){const [x,y]=c.center,d=development[c.id]||{},row=rows.find(r=>r[0]===c.id),color=colors[row?.[2]];if(c.specialty==='Grain'||c.specialty==='Balanced')s+=use('crop',x-57,y+22,.85);for(let i=0;i<(d.fields||0);i++)s+=use('crop',x-65+i*27,y-50,.43);
+ if(forts[c.id]===2)s+=use('keep',x,y,.9);else{if(forts[c.id]===1)s+=`<ellipse cx="${x}" cy="${y}" rx="43" ry="30" fill="#b9a67b" stroke="#78563a" stroke-width="6" stroke-dasharray="3 2"/>`;s+=use('house',x,y,1)+use('house',x-27,y+13,.65)+use('house',x+28,y+12,.62);}
+ for(let i=0;i<(d.cottages||0);i++)s+=use('house',x-42+i*25,y-30,.58);
+ if(color)s+=`<g transform="translate(${x+58} ${y-47})"><path d="M-15 -16H15V4Q15 17 0 23Q-15 17 -15 4Z" fill="${color}" stroke="#ead49d" stroke-width="2"/><text y="7" text-anchor="middle" fill="#f6e2ad" font-size="17">${({Crown:'♛',Builder:'♜',Merchant:'⚖',Northern:'▲',Eastern:'◆',Southern:'●'})[row[2]]}</text></g>`;
+ s+=`<text x="${x}" y="${y+49}" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="19" fill="#403621" stroke="#e8dab1" stroke-width="4" paint-order="stroke">${row?.[1]||c.id}</text><text x="${x}" y="${y+66}" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#51462e" stroke="#e8dab1" stroke-width="3" paint-order="stroke">${c.specialty}</text>`;}
+ for(const c of counties)s+=`<g role="button" tabindex="0" data-county="${c.id}" aria-label="${c.id}" aria-pressed="${selected===c.id}"><polygon points="${c.polygon}" fill="transparent" stroke="${selected===c.id?'#fff0b4':'transparent'}" stroke-width="5"/></g>`;
+ return s;
+}
