@@ -71,6 +71,44 @@ jobs:
             await page.locator('[data-view="Kingdom"]').first().click();
             if(await page.locator('#map [data-crest]').count()!==6)throw Error('Missing house crests');
             console.log('P02 portrait identity, responsive selection, treaty controls, offline reload, Chronicle and map crests PASS');
+            // Isolated fixture in the browser's own temporary profile, never a player save.
+            await page.evaluate(async()=>{
+              const store=await import('./army-storage.js'),{fresh}=await import('./army-campaign.js');
+              const db=await store.open(),n=await store.start(db),fixture=fresh(42,'ui-fixture','king');
+              const home=fixture.region.ownership.capitals.player;
+              fixture.production[home].equipment.pikes=18;
+              fixture.region.counties[home].economy.population=180;
+              fixture.region.counties[home].economy.morale=90;
+              await store.replace(db,fixture,n);db.close();
+            });
+            await page.reload();
+            await page.locator('#map [data-county]').first().waitFor();
+            const identity=page.locator('#identity [data-monarch="king"]');
+            if(await identity.isVisible())await identity.click();
+            await page.locator('[data-view="County"]').first().click();
+            await page.locator('[data-tab="Armies"]').click();
+            await page.locator('#company-kind').selectOption('pikes');
+            const plus=page.locator('[data-recruit-step="1"]'),minus=page.locator('[data-recruit-step="-1"]');
+            if(await page.locator('#company-count').inputValue()!=='1')throw Error('Initial recruitment count');
+            await plus.click();
+            if(await page.locator('#company-count').inputValue()!=='2'||!(await page.locator('#recruit-cost').innerText()).includes('12 soldiers'))throw Error('Increment recruitment count');
+            await plus.click();
+            if(!await plus.isDisabled())throw Error('Maximum recruitment count');
+            await minus.click();await minus.click();
+            if(!await minus.isDisabled()||await page.locator('#company-count').inputValue()!=='1')throw Error('Minimum recruitment count');
+            page.once('dialog',async d=>{if(!d.message().includes('Recruit 1 pikes'))throw Error('Recruitment confirmation');await d.accept();});
+            await page.locator('[data-action="recruit"]').click();
+            await page.waitForFunction(()=>document.querySelector('#tradeFeedback').textContent.includes('Companies recruited'));
+            await page.reload();
+            await page.locator('#map [data-county]').first().waitFor();
+            const saved=await page.evaluate(async()=>{const store=await import('./army-storage.js'),db=await store.open(),n=await store.start(db);db.close();return {gear:n.production[n.region.ownership.capitals.player].equipment.pikes,companies:n.military.armies.flatMap(a=>a.companies).length};});
+            if(saved.gear!==12||saved.companies!==1)throw Error('Recruitment persistence '+JSON.stringify(saved));
+            await page.locator('[data-view="Kingdom"]').first().click();
+            await page.locator('#map [data-county="westwood"]').click();
+            await page.locator('[data-view="County"]').first().click();
+            await page.locator('[data-tab="Relations"]').first().click();
+            if(!await page.locator('#panel').innerText().then(t=>t.includes('Regional commerce')))throw Error('Independent relations navigation');
+            console.log('Recruitment stepper, confirmed recruitment, reload and independent Relations navigation PASS');
             await page.goto('http://localhost:8765/tests/browser-verification.html');
             await page.locator('#run').click();
             try { await page.waitForFunction(()=>document.querySelector('#results').textContent.includes(' failed.'),{},{timeout:120000}); } catch(e) { console.log(await page.locator('#results').innerText()); throw e; }
