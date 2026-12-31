@@ -21,7 +21,7 @@ const art=`<defs>
 <g id="ms-granary" stroke="${ink}" stroke-width="1.1"><path d="M-16 -10H16V11H-16Z" fill="#d9bd82"/><path d="M-21 -10L0 -27L21 -10Z" fill="#a76b3d"/><path d="M-11 11V19M11 11V19M-11 -7V9M0 -7V9M11 -7V9" stroke="#8d6740" stroke-width="2"/></g>
 <g id="ms-mine" stroke="${ink}" stroke-width="1.2"><path d="M-28 13L-18 -12L2 -23L20 -10L28 13Z" fill="#a99a80"/><path d="M-12 13V0Q0 -16 12 0V13Z" fill="#554637" stroke="#936b42" stroke-width="3"/><path d="M-4 13L-8 24M4 13L8 24M-7 17H7M-8 22H8" stroke="#765637"/><path d="M-17 -8L-7 -13M11 -12L20 -3" fill="none"/></g>
 <g id="ms-quarry" stroke="${ink}" stroke-width="1.1"><path d="M-24 9L-17 -12L0 -20L24 -8L28 13Z" fill="#b9a98d"/><path d="M-17 -12L0 -4L0 -20M0 -4L-8 11M0 -4L17 0L24 -8" fill="none"/><path d="M-17 10H-3V19H-17ZM3 6H17V16H3Z" fill="#d6c4a2"/></g>
-<g id="ms-sheep" stroke="${ink}" stroke-width=".9"><path d="M-10 1Q-15 -7 -7 -9Q-1 -14 6 -8Q14 -8 12 2Q10 9 0 8Q-10 10 -10 1Z" fill="#f8edcd"/><circle cx="13" cy="0" r="4" fill="#786049"/><path d="M-6 6V13M6 6V13" stroke-width="1.5"/></g>
+<g id="ms-cattle" stroke="${ink}" stroke-width=".9" stroke-linejoin="round"><path d="M-13 -6Q-7 -10 4 -8L10 -5L15 -7L19 -3L18 3L12 4L8 1L7 7H-10L-14 2Z" fill="#f5e6c5"/><path d="M-9 -7L-3 -8L1 -2L-4 3L-10 0ZM5 -7L10 -5L8 1L4 0Z" fill="#927052" stroke="none"/><path d="M-10 5L-11 13H-8L-6 6M4 6L5 13H8L9 2M-13 -4Q-18 -1 -16 6M13 -6L11 -10L15 -8M17 -6L20 -9L19 -5" fill="none" stroke-width="1.3"/><circle cx="16" cy="-2" r=".8" fill="${ink}"/><path d="M15 2L19 1" stroke="#b68c73"/></g>
 <g id="ms-market" stroke="${ink}" stroke-width="1.1"><path d="M-23 0H23V13H-23Z" fill="#bc9259"/><path d="M-27 0L-18 -16H18L27 0Z" fill="#e7c987"/><path d="M-18 -16H-9L-13 0H-27ZM0 -16H9L13 0H0ZM18 -16L27 0H13L9 -16Z" fill="#a75a3d"/><path d="M-18 0V13M18 0V13M-17 5H17" fill="none" stroke-width="2"/></g>
 </defs>`;
 const river='M25 -4C52 73 16 121 30 197S52 280 28 350S17 463 33 527S53 616 25 680S19 760 35 804';
@@ -48,9 +48,9 @@ export function manuscript(rows,selected,forts={},development={}){
  }
  for(const [a,b] of borders){const d=roadGeometry(a,b);s+=`<g data-road="${a}:${b}" fill="none" stroke-linecap="round"><path d="${d}" stroke="#9d7949" stroke-width="6"/><path d="${d}" stroke="#e4c68a" stroke-width="3.5"/></g>`;}
  for(const c of counties){const [x,y]=c.center,d=development[c.id]||{},row=byId.get(c.id),owner=row?.[2],color=colors[owner],level=forts[c.id]||0;
-   const specialty={Grain:'crop',Balanced:'crop',Timber:'pine',Iron:'mine',Stone:'quarry',Dairy:'sheep',Commerce:'market'}[c.specialty];
+   const specialty={Grain:'crop',Balanced:'crop',Timber:'pine',Iron:'mine',Stone:'quarry',Dairy:'cattle',Commerce:'market'}[c.specialty];
    const west=x<200;
-   s+=`<g data-specialty="${c.id}">${use(specialty,x-(west?37:58),y+(west?24:17),west?.56:.76)}${c.specialty==='Dairy'?use('sheep',x-78,y+26,.52):''}</g>`;
+   s+=`<g data-specialty="${c.id}">${use(specialty,x-(west?37:58),y+(west?24:17),west?.56:.76)}${c.specialty==='Dairy'?use('cattle',x-78,y+26,.52):''}</g>`;
    s+=`<g data-settlement="${c.id}" data-fort="${level}">`;
    if(level===2)s+=use('castle',x,y,.91);
    else if(level===1)s+=use('fort',x,y,1);
