@@ -15,3 +15,5 @@
 @media(prefers-reduced-motion:reduce){#map.kingdom-map .cc-smoke{animation:none;opacity:.45}}
 
 #map.kingdom-map g[data-army-county] text{fill:#30291d;font-weight:bold}
+
+.court-portrait{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:1rem;align-items:center;border:1px solid var(--house-color);border-left:5px solid var(--house-color);border-radius:8px;padding:12px;margin:12px 0}.court-portrait img{display:block;width:100%;height:auto;border-radius:4px}.court-portrait h4{margin:0 0 .4rem}.court-portrait p{margin:0;overflow-wrap:anywhere}@media(max-width:480px){.court-portrait{grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:8px;padding:8px}}
