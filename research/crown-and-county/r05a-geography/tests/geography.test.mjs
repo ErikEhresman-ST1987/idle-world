@@ -30,7 +30,7 @@ test('new counties advance production, road trade conserves stocks and non-neigh
 });
 test('expanded territory can be marched into and claimed, disconnected holdings release',()=>{
  let s=fresh(42,'geo-claim');s.production.briarford.equipment.swords=12;s=act(s,{type:'recruit',kind:'infantry',count:2});const army=s.military.armies[0].id;
- assert.throws(()=>act(s,{type:'march',army,target:'southport'}));for(const target of ['greenford','southport']){s=act(s,{type:'march',army,target});s=act(s,{type:'end'});assert.equal(s.military.armies[0].county,target);s=act(s,{type:'allegiance',county:target});assert.equal(s.region.ownership.owners[target],'player');}
+ assert.throws(()=>act(s,{type:'march',army,target:'southport'}));for(const target of ['greenford','southport']){s=act(s,{type:'march',army,target});s=act(s,{type:'end'});assert.equal(s.military.armies[0].county,target);assert.throws(()=>act(s,{type:'allegiance',county:target}));s.council.influence[target].player.score=8;s=act(s,{type:'allegiance',county:target});assert.equal(s.region.ownership.owners[target],'player');}
  const ownership=structuredClone(s.region.ownership);ownership.owners.greenford=null;assert.equal(settleOwnership(ownership).state.owners.southport,null);
  assert.deepEqual(parseBackup(exportData(s)),s);const old=JSON.parse(exportData(s));for(const id of COUNTIES.slice(6))delete old.data.region.ownership.owners[id];assert.throws(()=>parseBackup(JSON.stringify(old)),/24-county backup/);
 });
