@@ -1,3 +1,4 @@
+import {rivalPriority} from './rival-personalities.js';
 import {pendingOffers,setPendingOffers,recordCorrespondence} from './regional-council.js';
 // Strategic encounter owner: all changes are made on the private transaction candidate.
 import {HOUSES,COUNTIES,neighbors,settleOwnership,validateOwnership} from './regional-ownership.js';
@@ -71,7 +72,7 @@ export function tacticalOrder(s,a){
 }
 export function rivalAssault(s){
  if(s.region.turn%6!==0||s.encounters.pending||!s.region.ownership.capitals.player)return;
- const choices=s.military.armies.filter(a=>a.owner!=='player').flatMap(a=>neighbors(a.county).map(target=>({a,target,q:assaultQuote(s,a,target)}))).filter(x=>!x.q.reason&&x.q.attackers>=Math.max(8,x.q.defenders*(x.a.owner==='builder'?1.25:1.4))).sort((x,y)=>(y.q.attackers-y.q.defenders)-(x.q.attackers-x.q.defenders)||x.a.id-y.a.id);
+ const choices=s.military.armies.filter(a=>a.owner!=='player').flatMap(a=>neighbors(a.county).map(target=>({a,target,q:assaultQuote(s,a,target)}))).filter(x=>!x.q.reason&&x.q.attackers>=Math.max(8,x.q.defenders*(x.a.owner==='builder'?1.25:1.4-(rivalPriority(x.a.owner,'expansion')-3)*.08))).sort((x,y)=>(y.q.attackers-y.q.defenders)-(x.q.attackers-x.q.defenders)||x.a.id-y.a.id);
  if(!choices.length)return;const {a,target}=choices[0];beginAssault(s,a.owner,a.id,target);
  // Rival-only encounter uses exactly the same board and legal policy for both houses.
  if(s.encounters.pending&&![s.encounters.pending.attacker,s.encounters.pending.defender].includes('player')){let i=0;while(s.encounters.pending&&i++<150)tacticalOrder(s,{type:'rival-order'});check(!s.encounters.pending,'Rival encounter did not finish');}
