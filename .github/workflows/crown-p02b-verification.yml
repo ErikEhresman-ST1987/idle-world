@@ -79,6 +79,10 @@ jobs:
               fixture.production[home].equipment.pikes=18;
               // Preserve the valid starting population and housing capacity.
               fixture.region.counties[home].economy.morale=90;
+              const {COUNTY_PREFERENCES}=await import('./regional-influence.js'),target='westwood',resource=COUNTY_PREFERENCES[target];
+              fixture.region.counties[home].economy.resources[resource]=0;
+              fixture.region.counties[home].economy.resources.gold=500;
+              fixture.region.counties[target].economy.resources[resource]=resource==='grain'?fixture.region.counties[target].economy.population*4+100:350;
               await store.replace(db,fixture,n);db.close();
             });
             await page.reload();
@@ -109,6 +113,18 @@ jobs:
             await page.locator('[data-tab="Relations"]').first().click();
             if(!await page.locator('#panel').innerText().then(t=>t.includes('Regional commerce')))throw Error('Independent relations navigation');
             console.log('Recruitment stepper, confirmed recruitment, reload and independent Relations navigation PASS');
+            const trade=page.locator('[data-action="regional-trade"][data-seller="westwood"]').first();
+            if(await trade.isDisabled())throw Error('Trade unavailable');
+            let confirmation='';
+            page.once('dialog',async d=>{confirmation=d.message();await d.accept();});
+            await trade.click();
+            await page.waitForFunction(()=>document.querySelector('#tradeFeedback').textContent.includes('Bought'));
+            if(!/Buy .* from Westwood/i.test(confirmation))throw Error('Trade confirmation: '+confirmation);
+            await page.reload();
+            await page.locator('#map [data-county]').first().waitFor();
+            const goodwill=await page.evaluate(async()=>{const store=await import('./army-storage.js'),db=await store.open(),n=await store.start(db);db.close();return n.council.influence.westwood.player.score;});
+            if(goodwill!==2)throw Error('Trade goodwill persistence '+goodwill);
+            console.log('Independent trade confirmation, feedback and persistent goodwill PASS');
             await page.goto('http://localhost:8765/tests/browser-verification.html');
             await page.locator('#run').click();
             try { await page.waitForFunction(()=>document.querySelector('#results').textContent.includes(' failed.'),{},{timeout:120000}); } catch(e) { console.log(await page.locator('#results').innerText()); throw e; }
