@@ -44,3 +44,17 @@ export function rivalProtection(s){
   if(q)acceptProtection(s,house,q.county);
  }
 }
+
+// Protection is active only while the agreed patrol remains present.
+// Derive from existing history so older saves need no new mandatory fields.
+export function activeProtector(s,county){
+ if(s.region.ownership.owners[county]!==null)return null;
+ const request=s.territory.history.find(e=>e.type==='protection'&&e.county===county);
+ if(!request||s.region.turn-request.turn>=12)return null;
+ if(!neighbors(county).some(c=>s.region.ownership.owners[c]===request.house))return null;
+ return stationed(s,request.house,county)>=PROTECTION_SOLDIERS?request.house:null;
+}
+export function protectionCompanies(s,county){
+ const house=activeProtector(s,county);
+ return house===null?[]:s.military.armies.filter(a=>a.owner===house&&a.county===county&&a.destination===null).flatMap(a=>a.companies);
+}
