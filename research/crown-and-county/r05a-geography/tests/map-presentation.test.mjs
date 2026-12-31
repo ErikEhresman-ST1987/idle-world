@@ -17,12 +17,21 @@ test('completed improvements change map symbols without changing input',()=>{
  const before=JSON.stringify(d);
  const a=strategicMap(rows,'briarford',{}),b=strategicMap(rows,'briarford',{briarford:2},[],null,d);
  const count=(s,id)=>s.split('href="#'+id+'"').length-1;
- assert.equal(count(b,'barn')-count(a,'barn'),1);
- assert.equal(count(b,'granary')-count(a,'granary'),1);
- assert.equal(count(b,'field')-count(a,'field'),2);
- assert.ok(count(b,'tower')>count(a,'tower'));
+ assert.equal(count(b,'ms-barn')-count(a,'ms-barn'),1);
+ assert.equal(count(b,'ms-granary')-count(a,'ms-granary'),1);
+ assert.equal(count(b,'ms-crop')-count(a,'ms-crop'),2);
+ assert.ok(count(b,'ms-castle')>count(a,'ms-castle'));
  assert.equal(JSON.stringify(d),before);
 });
 test('legend identifies all five approved rivals',()=>{
  for(const name of ['The Countess','The Duchess','The Baron','The Knight','The Merchant','Your house','Independent'])assert.ok(ownershipLegend().includes(name));
+});
+
+test('manuscript cattle and command destinations remain available',()=>{
+ const html=strategicMap(rows,'briarford',{},[],{legal:['westwood'],hostile:['highmere']});
+ assert.ok(html.includes('href="#ms-cattle"'));
+ assert.ok(!html.includes('sheep'));
+ assert.match(html,/aria-label="westwood, Independent, march destination"/);
+ assert.match(html,/aria-label="highmere, Independent, assault available"/);
+ assert.equal((html.match(/data-county="/g)||[]).length,24);
 });
