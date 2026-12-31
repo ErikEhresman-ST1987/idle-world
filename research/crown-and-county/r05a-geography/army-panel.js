@@ -1,7 +1,8 @@
 import {assaultQuote,surrenderQuote} from './regional-encounters.js';
 import {TYPES,MORALE_COST,recruitLimit,armySize,homeSoldiers,localSoldiers,moveReason,access,resolveMarches} from './regional-army.js';
 import {neighbors,HOUSES,HOUSE_NAMES} from './regional-ownership.js';
-import {workforce} from './economy.js';
+import {workforce,advance} from './economy.js';
+import {GEOGRAPHY} from './regional-campaign.js';
 import {claimQuote,support,protectionQuote,activeProtector} from './regional-territory.js';
 import {aidQuote,developmentQuote} from './regional-influence.js';
 export const title=x=>x[0].toUpperCase()+x.slice(1),ownerName=x=>x===null?'Independent militia':HOUSE_NAMES[x];
@@ -39,3 +40,5 @@ export function territoryPanel(s,county,btn){const r=s.region,owner=r.ownership.
 }
 export function territoryReport(s){const counts=HOUSES.map(h=>ownerName(h)+': '+Object.values(s.region.ownership.owners).filter(v=>v===h).length).join(' · ');return '<h3>Territorial competition</h3><p>'+counts+' counties</p>'+(s.territory.history.length?s.territory.history.slice(0,16).map(e=>'<p>Turn '+e.turn+' · '+title(e.county)+(e.type==='allegiance'?' joined '+ownerName(e.house):e.type==='protection'?' accepted protection from '+ownerName(e.house):' became '+ownerName(e.house)+' capital')+'.</p>').join(''):'<p>No territorial changes yet.</p>');}
 export function militaryReport(s){const r=s.military.report;if(!r)return '<p>No military turn report yet.</p>';return '<h3>Army provisioning</h3>'+Object.entries(r.counties).filter(([,q])=>q.need||q.home).map(([id,q])=>'<p><b>'+title(id)+'</b> · '+q.used+'/'+q.need+' army grain issued'+(q.short?' · '+q.short+' unfed':'')+' · '+q.home+' residents enlisted · '+q.workers+' civilian workers</p>').join('')+r.events.map(x=>'<p>'+x.replace(/Army (\d+)/g,(m,id)=>{const a=s.military.armies.find(a=>a.id===Number(id));return a?armyLabel(s,a):'A company group'})+'</p>').join('');}
+
+export function foodForecast(s,id){if(s.region.ownership.owners[id]!=='player')return null;const c=s.region.counties[id],copy=structuredClone(s);resolveMarches(copy);return advance(c.economy,GEOGRAPHY[id],{...c.carry},{home:homeSoldiers(copy.military,id),local:localSoldiers(copy.military,id)});}
