@@ -15,7 +15,7 @@ export const freshEncounters=()=>({pending:null,lastAssault:Object.fromEntries(H
 const findArmy=(s,id)=>s.military.armies.find(a=>a.id===id);
 const defenders=(s,h,c)=>s.military.armies.filter(a=>a.owner===h&&a.county===c);
 // Local militia is derived, not a recruitable strategic army. Reserved tactical IDs are never discharged as strategic companies.
-export function localMilitia(s,c){const e=s.region.counties[c].economy;return Array.from({length:Math.max(1,Math.min(8,Math.floor(e.population/24)))},(_,i)=>({id:900000000+i,type:i%3===2?'archers':'infantry'}));}
+export function localMilitia(s,c){const e=s.region.counties[c].economy;return Array.from({length:Math.max(1,Math.min(8,Math.floor(e.population/48)))},(_,i)=>({id:900000000+i,type:i%3===2?'archers':'infantry'}));}
 export function assaultQuote(s,a,target){
  const r=s.region,host=r.ownership.owners[target],count=a?armySize(a):0,def=host===null?localMilitia(s,target).length*4+protectionCompanies(s,target).reduce((n,c)=>n+TYPES[c.type].size,0):defenders(s,host,target).reduce((n,x)=>n+armySize(x),0);let reason='';
  if(!a||!COUNTIES.includes(target)||(host!==null&&!HOUSES.includes(host))||host===a.owner)reason='Assault requires an independent or rival-held county';
