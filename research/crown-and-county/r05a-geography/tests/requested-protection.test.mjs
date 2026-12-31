@@ -79,3 +79,26 @@ test('protected independent defense uses real companies and withdraws protectors
  assert.equal(s.region.ownership.owners[target],rival);
  assert.ok(s.military.armies.filter(x=>x.owner==='player').every(x=>x.county!==target));
 });
+
+test('successful protected defense preserves independence and survives backup',()=>{
+ const {s,target,a}=fixture('builder');a.county=target;
+ acceptProtection(s,'builder',target);
+ const origin=neighbors(target).find(c=>s.region.ownership.owners[c]==='player');
+ assert.ok(origin,'fixture needs a player neighbor');
+ const attacker=recruit(s,'player',origin,6);
+ const before=s.region.counties[target].economy.morale;
+ const ids=a.companies.map(c=>c.id);
+ beginAssault(s,'player',attacker.id,target);
+ assert.equal(s.encounters.pending.protector,'builder');
+ assert.equal(sideHouse(s.encounters.pending,0),'player');
+ assert.equal(sideHouse(s.encounters.pending,1),'builder');
+ tacticalOrder(s,{type:'tactical-order',order:'concede'});
+ assert.equal(s.encounters.pending,null);
+ assert.equal(s.region.ownership.owners[target],null);
+ assert.equal(s.region.counties[target].economy.morale,before);
+ assert.equal(activeProtector(s,target),'builder');
+ assert.ok(ids.every(id=>s.military.armies.some(x=>x.county===target&&x.owner==='builder'&&x.companies.some(c=>c.id===id))));
+ assert.equal(s.encounters.history[0].winner,null);
+ assert.equal(s.encounters.history[0].reason,'concession');
+ validate(s);assert.deepEqual(parseBackup(exportData(s)),s);
+});
