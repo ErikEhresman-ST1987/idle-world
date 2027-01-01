@@ -2,7 +2,7 @@ import {freshEvents,validateEvents,eventForTurn,applyEventBeforeTurn,recordWinte
 import {campaignOutcome} from './campaign-objective.js';
 import {HOUSES} from './regional-ownership.js';
 import {activeHomes} from './geography.js';
-import {freshCouncil} from './regional-council.js';
+import {freshCouncil,applyGesture} from './regional-council.js';
 import {fresh as coreFresh,migrate as coreMigrate,validate as coreValidate,apply as coreApply,quoteIron} from './regional-core.js';
 import {freshEncounters,validateEncounters,beginAssault,demandSurrender,tacticalOrder,rivalAssault} from './regional-encounters.js';
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -30,11 +30,12 @@ const battleActions=new Set(['assault','demand-surrender','tactical-order','riva
 const fp=a=>JSON.stringify([a.type,a.revision,a.army??null,a.target??null,a.order??null,a.unit??null,a.pos??null]);
 export function apply(s,a,{rivals=true,encounters=true}={}){
  validate(s);const r=s.region;check(a&&typeof a.id==='string'&&a.id.length>0&&a.id.length<=128&&Number.isSafeInteger(a.revision),'Invalid action');
- if(a.id===r.lastAction){if(a.type==='merchant-response')check(JSON.stringify([a.type,a.revision,a.accept])===r.lastFingerprint,'Conflicting action');else if(a.type==='choose-monarch')check(JSON.stringify([a.type,a.revision,a.monarch])===r.lastFingerprint,'Conflicting action');else if(battleActions.has(a.type))check(fp(a)===r.lastFingerprint,'Conflicting action');else coreApply(core(s),a,{rivals});return s;}
+ if(a.id===r.lastAction){if(a.type==='diplomatic-gesture')check(JSON.stringify([a.type,a.revision,a.other,a.kind])===r.lastFingerprint,'Conflicting action');else if(a.type==='merchant-response')check(JSON.stringify([a.type,a.revision,a.accept])===r.lastFingerprint,'Conflicting action');else if(a.type==='choose-monarch')check(JSON.stringify([a.type,a.revision,a.monarch])===r.lastFingerprint,'Conflicting action');else if(battleActions.has(a.type))check(fp(a)===r.lastFingerprint,'Conflicting action');else coreApply(core(s),a,{rivals});return s;}
  check(a.revision===r.revision,'Stale action');
  if(a.type==='choose-monarch'){check([null,undefined].includes(s.monarch)&&['king','queen'].includes(a.monarch),'Choose a valid unselected monarch');const n=structuredClone(s);n.monarch=a.monarch;n.region.revision++;n.region.lastAction=a.id;n.region.lastFingerprint=JSON.stringify([a.type,a.revision,a.monarch]);return conclude(n);}
  check(!s.conclusion,'Campaign concluded');
  if(s.encounters.pending)check(['tactical-order','rival-order'].includes(a.type),'Resolve the encounter before other actions');
+ if(a.type==='diplomatic-gesture'){const n=structuredClone(s),z=applyGesture(n.region,n.council,a.other,a.kind);n.region=z.region;n.council=z.council;n.region.revision++;n.region.lastAction=a.id;n.region.lastFingerprint=JSON.stringify([a.type,a.revision,a.other,a.kind]);return conclude(n);}
  if(a.type==='merchant-response'){check(typeof a.accept==='boolean','Invalid merchant response');const n=structuredClone(s);resolveMerchant(n,a.accept);n.region.revision++;n.region.lastAction=a.id;n.region.lastFingerprint=JSON.stringify([a.type,a.revision,a.accept]);return conclude(n);}
  if(battleActions.has(a.type)){
   const n=structuredClone(s);if(a.type==='assault')beginAssault(n,'player',a.army,a.target);else if(a.type==='demand-surrender')demandSurrender(n,'player',a.army,a.target);else tacticalOrder(n,a);n.region.revision++;n.region.lastAction=a.id;n.region.lastFingerprint=fp(a);if(n.events)expireMerchant(n);return conclude(n);

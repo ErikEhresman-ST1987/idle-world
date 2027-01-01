@@ -1,3 +1,4 @@
+import {rivalPriority} from './rival-personalities.js';
 import {COUNTIES,HOUSES,RIVALS} from './regional-ownership.js';
 import {validateRegion} from './regional-campaign.js';
 import {freshDiplomacy,validateDiplomacy,expire,snapshot,proposals,sign,deliverPlayerOffer,evaluate,TERMS,terminate,recordDecline,reconsiderCommitment,completeTerms} from './regional-diplomacy.js';
@@ -17,7 +18,7 @@ export function setPendingOffers(s,offers){s.correspondence??=[];s.offers=offers
 export function freshCouncil(turn){check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');return {diplomacy:freshDiplomacy(),influence:freshInfluence(),objectives:Object.fromEntries(RIVALS.map(h=>[h,null])),lastTurn:turn,offer:null,offers:[],correspondence:[]};}
 export function validateCouncil(s){
  check((exact(s,['diplomacy','influence','objectives','lastTurn','offer'])||exact(s,['diplomacy','influence','objectives','lastTurn','offer','correspondence'])||exact(s,['diplomacy','influence','objectives','lastTurn','offer','offers','correspondence']))&&Number.isSafeInteger(s.lastTurn)&&s.lastTurn>=0&&exact(s.objectives,RIVALS),'Invalid council');
- if(Object.hasOwn(s,'correspondence'))check(Array.isArray(s.correspondence)&&s.correspondence.every(e=>exact(e,['house','type','kind','turn'])&&RIVALS.includes(e.house)&&Object.hasOwn(TERMS,e.type)&&['incoming','accepted','declined','outgoing-accepted','outgoing-declined','player-withdraw','player-breach','rival-withdraw','rival-breach','expired','unanswered','offer-withdrawn'].includes(e.kind)&&Number.isSafeInteger(e.turn)&&e.turn>=0&&e.turn<=s.lastTurn),'Invalid correspondence');
+ if(Object.hasOwn(s,'correspondence'))check(Array.isArray(s.correspondence)&&s.correspondence.every(e=>exact(e,['house','type','kind','turn'])&&RIVALS.includes(e.house)&&(Object.hasOwn(TERMS,e.type)||['letter','gift','goodwill-trade'].includes(e.type))&&['gesture','incoming','accepted','declined','outgoing-accepted','outgoing-declined','player-withdraw','player-breach','rival-withdraw','rival-breach','expired','unanswered','offer-withdrawn'].includes(e.kind)&&Number.isSafeInteger(e.turn)&&e.turn>=0&&e.turn<=s.lastTurn),'Invalid correspondence');
  validateDiplomacy(s.diplomacy);validateInfluence(s.influence);
  for(const o of Object.values(s.objectives))check(o===null||exact(o,['target','since'])&&COUNTIES.includes(o.target)&&Number.isSafeInteger(o.since)&&o.since>=0&&o.since<=s.lastTurn,'Invalid objective');
  for(const t of s.diplomacy.treaties)check(t.start<=s.lastTurn&&t.end>s.lastTurn,'Invalid treaty time');
@@ -49,3 +50,21 @@ export function answerOffer(region,state,accept,from=state.offer?.from){
 }
 
 export function endPlayerTreaty(region,state,other,type,mode){validateRegion(region);validateCouncil(state);check(region.turn===state.lastTurn&&['withdraw','breach'].includes(mode),'Invalid player termination');const s=clone(state);s.diplomacy=terminate(s.diplomacy,'player',other,type,region.turn,mode);recordCorrespondence(s,other,type,'player-'+mode,region.turn);return validateCouncil(s);}
+
+// Gestures reuse correspondence for persistent per-house cooldowns.
+export function gestureQuote(region,council,house,kind){
+ check(RIVALS.includes(house)&&['letter','gift','goodwill-trade'].includes(kind),'Invalid gesture');
+ const from=region.ownership.capitals.player,to=region.ownership.capitals[house],cost=kind==='letter'?0:kind==='gift'?30:20;
+ const gain=kind==='letter'?(rivalPriority(house,'diplomacy')>=4?2:1):kind==='gift'?(house==='southern'?5:house==='merchant'?3:4):rivalPriority(house,'commerce')>=4?4:2;
+ const last=(council.correspondence??[]).filter(e=>e.house===house&&e.kind==='gesture').at(-1)?.turn??-6;
+ const wait=Math.max(0,6-(region.turn-last));
+ const reason=!from||!to?'Inactive house':wait?'Available in '+wait+' turns':region.counties[from].economy.resources.gold<cost?'Insufficient capital treasury':'';
+ return {from,to,cost,gain,wait,reason};
+}
+export function applyGesture(region,council,house,kind){
+ validateRegion(region);validateCouncil(council);const q=gestureQuote(region,council,house,kind);check(!q.reason,q.reason);
+ const r=clone(region),c=clone(council),key=[house,'player'].sort().join(':');
+ r.counties[q.from].economy.resources.gold-=q.cost;r.counties[q.to].economy.resources.gold+=q.cost;
+ c.diplomacy.relations[key]=Math.min(100,c.diplomacy.relations[key]+q.gain);recordCorrespondence(c,house,kind,'gesture',r.turn);
+ return {region:validateRegion(r),council:validateCouncil(c)};
+}
