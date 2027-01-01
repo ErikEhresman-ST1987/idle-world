@@ -90,6 +90,13 @@ jobs:
             const identity=page.locator('#identity [data-monarch="king"]');
             if(await identity.isVisible())await identity.click();
             await page.locator('[data-view="Kingdom"]').first().click();
+            if(await page.locator('#nav [data-view]').count()!==3)throw Error('Primary navigation count');
+            for(const [tab,heading] of [['Labor','Labor'],['Production','Iron and equipment'],['Build','Improvements'],['Market','Local market'],['Regional Trade','Regional trade'],['Armies','Recruit whole companies'],['Overview','Recruit whole companies']]){
+              await page.locator('[data-tab="'+tab+'"]').first().click();
+              if(!(await page.locator('#panel').innerText()).includes(heading))throw Error('Missing activity '+tab);
+              if(await page.locator('#map [data-county]').count()!==24)throw Error('Map lost in '+tab);
+            }
+            console.log('All Crown county activities accessible with map retained PASS');
             await page.locator('#company-kind').selectOption('pikes');
             const plus=page.locator('[data-recruit-step="1"]'),minus=page.locator('[data-recruit-step="-1"]');
             if(await page.locator('#company-count').inputValue()!=='1')throw Error('Initial recruitment count');
@@ -126,7 +133,6 @@ jobs:
             console.log('Kingdom recruitment, reinforcement and visible combination PASS');
             await page.locator('[data-inspect]').click();
             await page.locator('#map [data-county="westwood"]').click();
-            await page.locator('[data-view="County"]').first().click();
             await page.locator('[data-tab="Relations"]').first().click();
             if(!await page.locator('#panel').innerText().then(t=>t.includes('Regional commerce')))throw Error('Independent relations navigation');
             console.log('Recruitment stepper, confirmed recruitment, reload and independent Relations navigation PASS');
