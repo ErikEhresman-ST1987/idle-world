@@ -19,6 +19,7 @@ jobs:
       - run: node --version
       - run: node --test tests/*.test.mjs
   browser:
+    timeout-minutes: 8
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -37,8 +38,10 @@ jobs:
           const browser=await chromium.launch({headless:true});
           try {
             const page=await browser.newPage();
+            page.setDefaultTimeout(15000);
+            page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
             await page.goto('http://localhost:8765/index.html');
-            await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+            await page.evaluate(async()=>{await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timeout')),15000))]);});
             await page.locator('#map [data-county]').first().waitFor();
             if(await page.locator('#map [data-county]').count()!==24)throw Error('County targets');
             if(await page.locator('#map [data-road]').count()!==39)throw Error('Road count');
