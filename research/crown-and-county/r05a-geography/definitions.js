@@ -1,4 +1,4 @@
-export const VERSION='P02-preview.3';
+export const VERSION='P02-preview.4';
 export const GAME='crown-and-county';
 export const SEASONS=['Spring','Summer','Autumn','Winter'];
 export const PERIODS=['Early','Mid','Late'];
