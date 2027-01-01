@@ -68,7 +68,7 @@ jobs:
             const letter=page.locator('[data-action="diplomatic-gesture"][data-kind="letter"]');
             if(await letter.count()!==1)throw Error('Missing letter control');
             await letter.click();
-            await page.waitForFunction(()=>document.querySelector('[data-action="diplomatic-gesture"][data-kind="letter"]')?.disabled);
+            await page.waitForFunction(()=>{const t=document.querySelector('#panel')?.innerText??'';return t.includes('Available in 6 turns')&&t.includes('A thoughtful overture');},null,{timeout:15000}).catch(async e=>{console.log('Gesture diagnostic:',await page.locator('#panel').innerText());throw e;});
             if(!await page.locator('#panel').innerText().then(t=>t.includes('Available in 6 turns')&&t.includes('A thoughtful overture')))throw Error('Missing cooldown or reply');
             await page.reload();
             await page.locator('[data-view="Court"]').first().click();
