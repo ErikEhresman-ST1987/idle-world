@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {fresh} from '../campaign.js';
+import {PROJECTS} from '../definitions.js';
+import {workforce,projectReason} from '../economy.js';
+const source=readFileSync(new URL('../army-app.js',import.meta.url),'utf8');
+const block=source.slice(source.indexOf('const buildRate='),source.indexOf('\nconst labor='));
+const render=new Function('v','held','session','selected','btn','workforce','homeSoldiers','PROJECTS','projectReason','name',block+'\nreturn build;');
+const panel=(v,held=true,soldiers=0)=>render(v,held,{military:{}},'briarford',(label,type,attrs,disabled)=>'<button '+attrs+(disabled?' disabled':'')+'>'+label+'</button>',workforce,()=>soldiers,PROJECTS,projectReason,k=>k[0].toUpperCase()+k.slice(1));
+test('construction panel shows exact costs, shortages and prerequisite',()=>{const v=fresh();v.resources={...v.resources,wood:271,stone:254,gold:60};v.levels.palisade=1;const html=panel(v);assert.match(html,/Wood 85 · Stone 150 · Gold 120/);assert.match(html,/Requires 60 more gold/);assert.match(html,/Requires Timber palisade — met/);assert.match(html,/data-project="keep" disabled/);assert.match(html,/Fully developed/);v.resources.gold=120;assert.doesNotMatch(panel(v),/data-project="keep" disabled/);});
+test('construction panel estimates actual labor and explains paused work',()=>{const v=fresh();v.population=150;v.orders.build=2;assert.match(panel(v,true,5),/13 turns estimated at current labor/);v.orders.build=0;assert.match(panel(v),/No builders assigned/);v.project={id:'fields',remaining:40};assert.match(panel(v),/40 work remaining/);assert.match(panel(v),/A project is already underway/);assert.doesNotMatch(panel(v,false),/data-project=/);});
