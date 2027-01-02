@@ -3,7 +3,7 @@ on:
   push:
     branches: [verify/crown-ai-audit]
 jobs:
-  audit:
+  regression:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,8 +12,5 @@ jobs:
           node-version: '24'
       - run: |
           cd games/crown-and-county
-          echo BASELINE
-          node audit-simulation.mjs
-          echo ALTERNATIVE
-          cp audit-encounters.txt regional-encounters.js
+          node --test tests/*.test.mjs
           node audit-simulation.mjs
