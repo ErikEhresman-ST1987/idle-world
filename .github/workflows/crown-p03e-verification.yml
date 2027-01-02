@@ -128,6 +128,10 @@ jobs:
               fixture.region.counties[home].economy.resources[resource]=0;
               fixture.region.counties[home].economy.resources.gold=500;
               fixture.region.counties[target].economy.resources[resource]=resource==='grain'?fixture.region.counties[target].economy.population*4+100:350;
+              const supply=resource==='wood'?'stone':'wood';
+              fixture.region.counties[home].economy.resources[supply]=100;
+              fixture.region.counties[target].economy.resources[supply]=0;
+              fixture.region.counties[target].economy.resources.gold=500;
               await store.replace(db,fixture,n);db.close();
             });
             await page.reload();
@@ -146,6 +150,10 @@ jobs:
             const preferred=await page.evaluate(async()=>{const {COUNTY_PREFERENCES}=await import('./regional-influence.js');return COUNTY_PREFERENCES.westwood;});
             const buyControl=page.locator('[data-action="regional-trade"][data-seller="westwood"][data-resource="'+preferred+'"]');
             if(await buyControl.isDisabled()||!(await page.locator('#panel').innerText()).includes('+2 goodwill · Preferred export'))throw Error('Missing preferred export opportunity');
+            const supply=preferred==='wood'?'stone':'wood';
+            const sellControl=page.locator('[data-action="regional-trade"][data-buyer="westwood"][data-resource="'+supply+'"]');
+            if(await sellControl.isDisabled()||!(await page.locator('#panel').innerText()).includes('+2 goodwill · County needs supplies'))throw Error('Missing needed supply opportunity');
+            console.log('P03e needed supply indicator and enabled sale PASS');
             console.log('P03e preferred export indicator and enabled trade PASS');
             await page.locator('[data-tab="Overview"]').first().click();
             console.log('All Crown county activities accessible with map retained PASS');
