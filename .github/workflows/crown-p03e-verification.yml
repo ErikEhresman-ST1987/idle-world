@@ -147,6 +147,7 @@ jobs:
             const buyControl=page.locator('[data-action="regional-trade"][data-seller="westwood"][data-resource="'+preferred+'"]');
             if(await buyControl.isDisabled()||!(await page.locator('#panel').innerText()).includes('+2 goodwill · Preferred export'))throw Error('Missing preferred export opportunity');
             console.log('P03e preferred export indicator and enabled trade PASS');
+            await page.locator('[data-tab="Overview"]').first().click();
             console.log('All Crown county activities accessible with map retained PASS');
             await page.locator('#company-kind').selectOption('pikes');
             const plus=page.locator('[data-recruit-step="1"]'),minus=page.locator('[data-recruit-step="-1"]');
