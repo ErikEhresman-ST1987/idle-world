@@ -23,7 +23,7 @@ export function validateCouncil(s){
  for(const o of Object.values(s.objectives))check(o===null||exact(o,['target','since'])&&COUNTIES.includes(o.target)&&Number.isSafeInteger(o.since)&&o.since>=0&&o.since<=s.lastTurn,'Invalid objective');
  for(const t of s.diplomacy.treaties)check(t.start<=s.lastTurn&&t.end>s.lastTurn,'Invalid treaty time');
  for(const t of [...Object.values(s.diplomacy.broken),...Object.values(s.diplomacy.history),...Object.values(s.diplomacy.declined),...Object.values(s.diplomacy.lastOffer)])check(t<=s.lastTurn,'Future offer history');
- for(const county of Object.values(s.influence))for(const v of Object.values(county))for(const k of ['lastAid','lastCommerce','lastDevelopment','lastDecay'])check(v[k]===null||v[k]<=s.lastTurn,'Future influence history');
+ for(const county of Object.values(s.influence))for(const v of Object.values(county))for(const k of ['lastAid','lastCommerce','lastDevelopment','lastDecay','lastGift'])check(v[k]==null||v[k]<=s.lastTurn,'Future influence history');
  const offers=pendingOffers(s);check(Array.isArray(offers)&&offers.every(o=>exact(o,['from','type','turn'])&&RIVALS.includes(o.from)&&Object.hasOwn(TERMS,o.type)&&Number.isSafeInteger(o.turn)&&o.turn>=0&&o.turn<=s.lastTurn&&s.diplomacy.lastOffer[[o.from,'player'].sort().join(':')]===o.turn)&&new Set(offers.map(o=>o.from)).size===offers.length,'Invalid pending offers');check(JSON.stringify(s.offer)===JSON.stringify(offers[0]??null),'Invalid legacy offer mirror');return s;
 }
 export function councilTurn(region,state,tradeReceipts=[]){
