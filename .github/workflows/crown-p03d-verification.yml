@@ -1,0 +1,217 @@
+name: Crown P03d verification
+on:
+  push:
+    branches:
+      - verify/crown-county-p03d
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/crown-and-county/r05a-geography
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --version
+      - run: find . -type f \( -name '*.js' -o -name '*.mjs' \) -not -path './node_modules/*' -print0 | xargs -0 -n 1 node --check
+      - run: node --test tests/*.test.mjs
+  browser:
+    timeout-minutes: 8
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/crown-and-county/r05a-geography
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check army-app.js && node --check army-panel.js
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/crown-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser=await chromium.launch({headless:true});
+          try {
+            const page=await browser.newPage();
+            page.setDefaultTimeout(15000);
+            page.on('pageerror',e=>console.log('PAGE ERROR',e.message));
+            await page.goto('http://localhost:8765/index.html');
+            await page.evaluate(async()=>{await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker readiness timeout')),15000))]);});
+            await page.locator('#map [data-county]').first().waitFor();
+            if(await page.locator('#map [data-county]').count()!==24)throw Error('County targets');
+            if(await page.locator('#map [data-road]').count()!==39)throw Error('Road count');
+            if(await page.locator('#map #ms-cattle').count()!==1)throw Error('Missing cattle');
+            const profiles={builder:['baron','#874638'],merchant:['merchant','#41674e'],northern:['knight','#586479'],eastern:['countess','#795887'],southern:['duchess','#9b783c']};
+            await page.locator('[data-view="Court"]').first().click();
+            for(const width of [1024,390]){
+              await page.setViewportSize({width,height:900});
+              if(await page.locator('#courtOverview [data-court-summary]:visible').count()!==5)throw Error('Five visible court summaries required');
+              for(const [house,[file,color]] of Object.entries(profiles)){
+                await page.locator('[data-court-summary="'+house+'"]').click();
+                if(await page.locator('[data-court-summary="'+house+'"]').getAttribute('aria-pressed')!=='true')throw Error('Court selection failed');
+                const portrait=page.locator('.court-portrait .heraldic-portrait');
+                await portrait.locator('img').evaluate(img=>img.decode());
+                const info=await portrait.evaluate(el=>({src:el.querySelector('img').getAttribute('src'),width:el.querySelector('img').naturalWidth,height:el.querySelector('img').naturalHeight,color:el.style.getPropertyValue('--house-color'),crest:el.querySelector('.portrait-crest path').getAttribute('fill'),bounds:el.getBoundingClientRect().width}));
+                console.log('Portrait',house,width,JSON.stringify(info));
+                if(info.src!=='assets/portraits/'+file+'.webp'||info.width<360||info.height<360||Math.max(info.width,info.height)>512||info.color!==color||info.crest!==color||info.bounds<50)throw Error('Portrait identity '+house+' '+JSON.stringify(info));
+                if(await page.locator('[data-action="treaty-propose"]').count()!==4)throw Error('Missing treaty controls');
+              }
+            }
+            await page.locator('[data-court-summary="eastern"]').click();
+            const letter=page.locator('[data-action="diplomatic-gesture"][data-kind="letter"]');
+            if(await letter.count()!==1)throw Error('Missing letter control');
+            await letter.click();
+            await page.waitForFunction(()=>{const t=document.querySelector('#panel')?.innerText??'';return t.includes('Available in 6 turns')&&t.includes('A thoughtful overture');},null,{timeout:15000}).catch(async e=>{console.log('Gesture diagnostic:',await page.locator('#panel').innerText());throw e;});
+            if(!await page.locator('#panel').innerText().then(t=>t.includes('Available in 6 turns')&&t.includes('A thoughtful overture')))throw Error('Missing cooldown or reply');
+            await page.reload();
+            await page.locator('[data-view="Court"]').first().click();
+            await page.locator('[data-court-summary="eastern"]').click();
+            if(!await letter.isDisabled())throw Error('Gesture cooldown lost on reload');
+            console.log('P03c gesture action and persistent cooldown PASS');
+            await page.locator('[data-court-summary="southern"]').click();
+            const gift=page.locator('[data-action="diplomatic-gesture"][data-kind="gift"]');
+            for(const width of [1024,390]){
+              await page.setViewportSize({width,height:900});
+              await gift.click();
+              const modal=page.locator('dialog.royal-confirm[open]');
+              await modal.waitFor();
+              const terms=await modal.innerText();
+              const remark=await modal.locator('.royal-remark').innerText();
+              if(!remark.includes('proper courtesies')&&!remark.includes('refinement'))throw Error('Incorrect Duchess gift remark '+remark);
+              if(await modal.locator('.royal-remark').evaluate(el=>getComputedStyle(el).fontStyle)!=='italic')throw Error('Remark styling missing');
+
+              if(!terms.includes('30 gold')||!terms.includes('5 trust')||!terms.includes('six turns'))throw Error('Missing gift terms '+terms);
+              if(!await modal.evaluate(el=>{const b=el.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight;}))throw Error('Modal outside viewport');
+              await modal.locator('img').evaluate(img=>img.decode());
+              await modal.locator('[value="cancel"]').click();
+              await modal.waitFor({state:'detached'});
+              if(await gift.isDisabled())throw Error('Cancelled gift changed availability');
+            }
+            await gift.click();
+            await page.locator('dialog.royal-confirm [value="accept"]').click();
+            await page.waitForFunction(()=>document.querySelector('#panel').innerText.includes('Available in 6 turns'));
+            await page.reload();
+            await page.locator('[data-view="Court"]').first().click();
+            await page.locator('[data-court-summary="southern"]').click();
+            if(!await gift.isDisabled())throw Error('Confirmed gift cooldown lost');
+            console.log('P03c royal modal responsive cancel and confirmed gift persistence PASS');
+            await page.context().setOffline(true);
+            await page.reload();
+            await page.locator('[data-view="Court"]').first().click();
+            for(const [house,[file]] of Object.entries(profiles)){
+              await page.locator('[data-court-house="'+house+'"]').click();
+              await page.locator('.court-portrait img').evaluate(img=>img.decode());
+              if(!await page.evaluate(async file=>!!await caches.match(new URL('assets/portraits/'+file+'.webp',location.href)),file))throw Error('Missing cached portrait '+file);
+            }
+            await page.context().setOffline(false);
+            await page.locator('[data-view="Chronicle"]').first().click();
+            if(!await page.locator('#panel').innerText().then(t=>t.includes('Diplomatic records')))throw Error('Missing diplomatic records');
+            await page.locator('[data-view="Kingdom"]').first().click();
+            if(await page.locator('#map [data-crest]').count()!==6)throw Error('Missing house crests');
+            console.log('P02 portrait identity, responsive selection, treaty controls, offline reload, Chronicle and map crests PASS');
+            // Isolated fixture in the browser's own temporary profile, never a player save.
+            await page.evaluate(async()=>{
+              const store=await import('./army-storage.js'),{fresh}=await import('./army-campaign.js');
+              const db=await store.open(),n=await store.start(db),fixture=fresh(42,'ui-fixture','king');
+              const home=fixture.region.ownership.capitals.player;
+              fixture.production[home].equipment.pikes=18;
+              // Preserve the valid starting population and housing capacity.
+              fixture.region.counties[home].economy.morale=90;
+              const {COUNTY_PREFERENCES}=await import('./regional-influence.js'),target='westwood',resource=COUNTY_PREFERENCES[target];
+              fixture.region.counties[home].economy.resources[resource]=0;
+              fixture.region.counties[home].economy.resources.gold=500;
+              fixture.region.counties[target].economy.resources[resource]=resource==='grain'?fixture.region.counties[target].economy.population*4+100:350;
+              await store.replace(db,fixture,n);db.close();
+            });
+            await page.reload();
+            await page.locator('#map [data-county]').first().waitFor();
+            const identity=page.locator('#identity [data-monarch="king"]');
+            if(await identity.isVisible())await identity.click();
+            await page.locator('[data-view="Kingdom"]').first().click();
+            if(await page.locator('#nav [data-view]').count()!==3)throw Error('Primary navigation count');
+            for(const [tab,heading] of [['Labor','Labor'],['Production','Iron and equipment'],['Build','Improvements'],['Market','Local market'],['Regional Trade','Regional trade'],['Armies','Recruit whole companies'],['Overview','Recruit whole companies']]){
+              await page.locator('[data-tab="'+tab+'"]').first().click();
+              if(!(await page.locator('#panel').innerText()).includes(heading))throw Error('Missing activity '+tab);
+              if(await page.locator('#map [data-county]').count()!==24)throw Error('Map lost in '+tab);
+            }
+            console.log('All Crown county activities accessible with map retained PASS');
+            await page.locator('#company-kind').selectOption('pikes');
+            const plus=page.locator('[data-recruit-step="1"]'),minus=page.locator('[data-recruit-step="-1"]');
+            if(await page.locator('#company-count').inputValue()!=='1')throw Error('Initial recruitment count');
+            await plus.click();
+            if(await page.locator('#company-count').inputValue()!=='2'||!(await page.locator('#recruit-cost').innerText()).includes('12 soldiers'))throw Error('Increment recruitment count');
+            await plus.click();
+            if(!await plus.isDisabled())throw Error('Maximum recruitment count');
+            await minus.click();await minus.click();
+            if(!await minus.isDisabled()||await page.locator('#company-count').inputValue()!=='1')throw Error('Minimum recruitment count');
+            page.once('dialog',async d=>{if(!d.message().includes('Recruit 1 pikes'))throw Error('Recruitment confirmation');await d.accept();});
+            await page.locator('[data-action="recruit"]').click();
+            await page.waitForFunction(()=>document.querySelector('#tradeFeedback').textContent.includes('Companies recruited'));
+            await page.reload();
+            await page.locator('#map [data-county]').first().waitFor();
+            const saved=await page.evaluate(async()=>{const store=await import('./army-storage.js'),db=await store.open(),n=await store.start(db);db.close();return {gear:n.production[n.region.ownership.capitals.player].equipment.pikes,companies:n.military.armies.flatMap(a=>a.companies).length};});
+            if(saved.gear!==12||saved.companies!==1)throw Error('Recruitment persistence '+JSON.stringify(saved));
+            await page.locator('[data-army-locate]').first().click();
+            if(!(await page.locator('[data-action="recruit"]').innerText()).includes('Add to'))throw Error('Reinforcement target');
+            await page.locator('#company-kind').selectOption('pikes');
+            page.once('dialog',d=>d.accept());
+            await page.locator('[data-action="recruit"]').click();
+            await page.waitForFunction(()=>document.querySelector('#tradeFeedback').textContent.includes('Companies recruited')&&document.querySelector('[data-action="recruit"]')&&!document.querySelector('[data-action="recruit"]').disabled);
+            await page.locator('[data-inspect]').click();
+            page.once('dialog',d=>d.accept());
+            await page.locator('[data-action="recruit"]').click();
+            await page.waitForFunction(()=>document.querySelectorAll('[data-army-locate]').length===2);
+            await page.locator('[data-army-locate]').first().click();
+            const merge=page.locator('[data-action="merge"]');
+            if(!await merge.isVisible())throw Error('Merge hidden');
+            await merge.click();
+            await page.waitForFunction(()=>document.querySelector('#tradeFeedback').textContent.includes('Armies combined')&&document.querySelectorAll('[data-army-locate]').length===1);
+            const merged=await page.evaluate(async()=>{const store=await import('./army-storage.js'),db=await store.open(),n=await store.start(db);db.close();return n.military.armies.filter(a=>a.owner==='player').map(a=>a.companies.length);});
+            if(merged.length!==1||merged[0]!==3)throw Error('Merged persistence '+JSON.stringify(merged));
+            console.log('Kingdom recruitment, reinforcement and visible combination PASS');
+            await page.locator('[data-inspect]').click();
+            await page.locator('#map [data-county="westwood"]').click();
+            await page.locator('[data-tab="Relations"]').first().click();
+            if(!await page.locator('#panel').innerText().then(t=>t.includes('Regional commerce')))throw Error('Independent relations navigation');
+            console.log('Recruitment stepper, confirmed recruitment, reload and independent Relations navigation PASS');
+            const trade=page.locator('[data-action="regional-trade"][data-seller="westwood"]').first();
+            if(await trade.isDisabled())throw Error('Trade unavailable');
+            let confirmation='';
+            page.once('dialog',async d=>{confirmation=d.message();await d.accept();});
+            await trade.click();
+            await page.waitForFunction(()=>document.querySelector('#tradeFeedback').textContent.includes('Bought'));
+            if(!/Buy .* from Westwood/i.test(confirmation))throw Error('Trade confirmation: '+confirmation);
+            await page.reload();
+            await page.locator('#map [data-county]').first().waitFor();
+            const goodwill=await page.evaluate(async()=>{const store=await import('./army-storage.js'),db=await store.open(),n=await store.start(db);db.close();return n.council.influence.westwood.player.score;});
+            if(goodwill!==2)throw Error('Trade goodwill persistence '+goodwill);
+            console.log('Independent trade confirmation, feedback and persistent goodwill PASS');
+            await page.locator('#map [data-county="westwood"]').click();
+            await page.locator('[data-tab="Relations"]').first().click();
+            const giftCounty=page.locator('[data-action="county-gift"]').first();
+            const snapshot=()=>page.evaluate(async()=>{const store=await import('./army-storage.js'),db=await store.open(),n=await store.start(db);db.close();return {revision:n.region.revision,score:n.council.influence.westwood.player.score,from:n.region.counties.briarford.economy.resources.gold,to:n.region.counties.westwood.economy.resources.gold,last:n.council.influence.westwood.player.lastGift};});
+            const beforeGift=await snapshot();
+            page.once('dialog',d=>d.dismiss());await giftCounty.click();
+            if(JSON.stringify(await snapshot())!==JSON.stringify(beforeGift))throw Error('Cancelled county gift changed state');
+            page.once('dialog',d=>d.accept());await giftCounty.click();
+            await page.waitForFunction(()=>document.querySelector('#tradeFeedback').textContent.includes('Goodwill gift sent'));
+            const afterGift=await snapshot();
+            if(afterGift.score!==beforeGift.score+2||afterGift.from!==beforeGift.from-30||afterGift.to!==beforeGift.to+30)throw Error('County gift accounting');
+            await page.reload();await page.locator('#map [data-county="westwood"]').click();await page.locator('[data-tab="Relations"]').first().click();
+            if(!await giftCounty.isDisabled()||JSON.stringify(await snapshot())!==JSON.stringify(afterGift))throw Error('County gift persistence or cooldown');
+            console.log('County gift cancellation, exact transfer, independent cooldown and reload PASS');
+            await page.goto('http://localhost:8765/tests/browser-verification.html');
+            await page.locator('#run').click();
+            try { await page.waitForFunction(()=>document.querySelector('#results').textContent.includes(' failed.'),{},{timeout:120000}); } catch(e) { console.log(await page.locator('#results').innerText()); throw e; }
+            const results=await page.locator('#results').innerText();
+            console.log(results);
+            if(!results.includes('14 passed, 0 failed.'))throw Error('Browser verification failed');
+          } finally {await browser.close();}
+          JS
