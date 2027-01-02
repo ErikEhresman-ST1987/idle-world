@@ -28,3 +28,5 @@
 .royal-confirm::backdrop{background:#201a14b8}
 .royal-letterhead{text-align:center;text-transform:uppercase;letter-spacing:.09em;font-size:.75rem;color:#74562e;border-bottom:1px solid #b69b6b;padding-bottom:12px;margin:0 0 16px}
 .royal-confirm-heading{display:flex;gap:16px;align-items:center}.royal-confirm-heading .heraldic-portrait.miniature{width:86px;flex:0 0 86px}.royal-confirm-heading h2{margin:0 0 6px;font-size:clamp(1.25rem,4vw,1.8rem);line-height:1.2}.royal-party{margin:0;color:#68502f}.royal-terms{line-height:1.5;margin:18px 0}.royal-warning{padding:12px;background:#e5d1a2;border-left:3px solid #9b783c;line-height:1.4}.royal-confirm form{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;border-top:1px solid #b69b6b;padding-top:16px;margin-top:18px}.royal-confirm form button{flex:1 1 150px;min-height:44px;white-space:normal}.royal-confirm .royal-accept{background:#496044;color:#fff4d8;border-color:#344c30}.royal-confirm button:focus-visible{outline:3px solid #315b77;outline-offset:2px}
+
+.royal-remark{font-style:italic;color:#654c30;line-height:1.45;margin:16px 0 8px;padding-left:12px;border-left:2px solid #b69b6b}
