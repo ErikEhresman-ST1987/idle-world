@@ -1,0 +1,19 @@
+name: Crown AI audit
+on:
+  push:
+    branches: [verify/crown-ai-audit]
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          cd games/crown-and-county
+          echo BASELINE
+          node audit-simulation.mjs
+          echo ALTERNATIVE
+          cp audit-encounters.txt regional-encounters.js
+          node audit-simulation.mjs
