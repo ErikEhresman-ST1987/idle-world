@@ -1,3 +1,4 @@
+import {royalRemark} from './rival-personalities.js';
 import {pendingOffers,gestureQuote} from './regional-council.js';
 import {TERMS} from './regional-diplomacy.js';
 import {rivalPortrait} from './rival-portrait.js';
@@ -26,8 +27,11 @@ let courtHouse='builder',newCampaign=false;
 const treatyLabels={trade:'Trade agreement',nonaggression:'Nonaggression pact',defense:'Mutual defense',alliance:'Alliance'};
 function courtConfirm(title,house,terms,warning,verb,proceed){
  const dialog=document.createElement('dialog');dialog.className='royal-confirm';dialog.setAttribute('aria-labelledby','royal-confirm-title');
- dialog.innerHTML='<p class="royal-letterhead">Correspondence of the Royal Court</p><div class="royal-confirm-heading">'+rivalPortrait(house,true)+'<div><h2 id="royal-confirm-title"></h2><p class="royal-party"></p></div></div><p class="royal-terms"></p><p class="royal-warning"></p><form method="dialog"><button value="cancel" autofocus>Return to court</button><button class="royal-accept" value="accept"></button></form>';
+ dialog.innerHTML='<p class="royal-letterhead">Correspondence of the Royal Court</p><div class="royal-confirm-heading">'+rivalPortrait(house,true)+'<div><h2 id="royal-confirm-title"></h2><p class="royal-party"></p></div></div><p class="royal-remark"></p><p class="royal-terms"></p><p class="royal-warning"></p><form method="dialog"><button value="cancel" autofocus>Return to court</button><button class="royal-accept" value="accept"></button></form>';
  dialog.querySelector('h2').textContent=title;dialog.querySelector('.royal-party').textContent=HOUSE_NAMES[house]??name(house);
+ const context=verb==='Accept treaty'?'incoming':verb==='Send proposal'?'propose':verb==='Decline proposal'?'decline':verb.startsWith('Send ')?'gift':'end';
+ const remark=royalRemark(house,context,session.council.diplomacy.relations[[house,'player'].sort().join(':')],session.region.turn);
+ dialog.querySelector('.royal-remark').textContent=remark?'“'+remark+'”':'';dialog.querySelector('.royal-remark').hidden=!remark;
  dialog.querySelector('.royal-terms').textContent=terms;dialog.querySelector('.royal-warning').textContent=warning;dialog.querySelector('.royal-warning').hidden=!warning;dialog.querySelector('.royal-accept').textContent=verb;
  const revision=s.revision;dialog.addEventListener('close',()=>{const accepted=dialog.returnValue==='accept';dialog.remove();if(accepted&&!busy&&s.revision===revision)proceed();},{once:true});document.body.append(dialog);dialog.showModal();
 }
