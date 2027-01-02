@@ -8,7 +8,7 @@ import {territoryPanel} from '../army-panel.js';
 import {COUNTY_PREFERENCES} from '../regional-influence.js';
 import {neighbors} from '../regional-ownership.js';
 import {VERSION} from '../definitions.js';
-const result=document.querySelector('#results'),btn=document.querySelector('#run'),eq=(a,b,path=',ok=(x,m='Assertion failed')=>{if(!x)throw Error(m)},reject=async f=>{let rejected=false;try{await f()}catch{rejected=true}ok(rejected,'Unexpected success')};
+const result=document.querySelector('#results'),btn=document.querySelector('#run'),eq=(a,b,path='root')=>{if(Object.is(a,b))return;if(a===null||b===null||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))throw Error('Values differ at '+path+': '+JSON.stringify(a)+' vs '+JSON.stringify(b));const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();if(JSON.stringify(ak)!==JSON.stringify(bk))throw Error('Keys differ at '+path+': '+JSON.stringify(ak)+' vs '+JSON.stringify(bk));if(Array.isArray(a)&&a.length!==b.length)throw Error('Array length differs at '+path);for(const k of ak)eq(a[k],b[k],path+'.'+k)},ok=(x,m='Assertion failed')=>{if(!x)throw Error(m)},reject=async f=>{let rejected=false;try{await f()}catch{rejected=true}ok(rejected,'Unexpected success')};
 const line=x=>result.textContent+=x+'\n';
 const openOld=name=>new Promise((resolve,reject)=>{const q=indexedDB.open(name,2);q.onupgradeneeded=()=>q.result.createObjectStore('campaign');q.onerror=()=>reject(q.error);q.onsuccess=()=>resolve(q.result)});
 const write=(db,k,v)=>new Promise((resolve,reject)=>{const t=db.transaction('campaign','readwrite');t.objectStore('campaign').put(v,k);t.oncomplete=resolve;t.onabort=()=>reject(t.error)});
