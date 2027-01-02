@@ -20,7 +20,7 @@ import {courtOverview,diplomacyPanel,prepareDiplomaticAction} from './diplomacy-
 import {quote} from './regional-trade.js';
 import {COUNTIES,neighbors,HOUSE_NAMES} from './regional-ownership.js';
 import {VERSION,JOBS,PROJECTS,MARKET,calendar} from './definitions.js';
-import {projectReason,marketReason} from './economy.js';
+import {projectReason,marketReason,workforce} from './economy.js';
 document.title='Crown & County — '+VERSION;
 document.querySelectorAll('[data-game-version]').forEach(el=>el.textContent=VERSION);
 const $=id=>document.getElementById(id),name=id=>id[0].toUpperCase()+id.slice(1);
@@ -70,7 +70,16 @@ const tabs=held?['Overview','Labor','Production','Armies','Build','Market','Regi
 const foodEstimate=foodForecast(session,selected);
 const foodHint=foodEstimate&&(foodEstimate.report.short||foodEstimate.army.short)?'<p><b>Food warning:</b> Estimated shortage: '+foodEstimate.report.short+' civilian portions, '+foodEstimate.army.short+' army rations. Buy grain in Market or Regional Trade; review pasture labor and march orders. Estimate before automatic trade and events.</p>':'';
 const overview=(s.turn<12?'<p><b>Preparation year · '+(12-s.turn)+' turns remaining.</b> Rivals develop and defend, but cannot expand yet. Build food reserves, equipment and goodwill.</p>':'')+'<h2>'+name(selected)+'</h2><p>'+(owner?name(owner)+' house':'Independent stewardship')+' · '+shapes[selected][3]+'</p><div class="stats">'+Object.entries({population:v.population,morale:v.morale,...v.resources,iron:session.production[selected].iron}).map(([k,n])=>'<div>'+name(k)+' <b>'+n+'</b></div>').join('')+'</div>'+foodHint+countyMilitary(session,selected);
-const build='<h3>Improvements</h3>'+Object.entries(PROJECTS).map(([k,p])=>'<div class="line"><span>'+p.name+' · '+v.levels[k]+'/'+p.limit+'</span>'+(held?btn('Build','project','data-project="'+k+'"',!!projectReason(v,k)):'')+'</div>').join('')+'<p>'+(v.project?PROJECTS[v.project.id].name+' — '+v.project.remaining+' work remaining':'No construction underway')+'</p>';
+const buildRate=workforce(v,homeSoldiers(session.military,selected)).jobs.build*2;
+const duration=work=>buildRate?Math.ceil(work/buildRate)+' turns estimated at current labor':'No builders assigned; allocate Construction labor.';
+const build='<h3>Improvements</h3>'+Object.entries(PROJECTS).map(([k,p])=>{
+ const complete=v.levels[k]>=p.limit,reason=projectReason(v,k);
+ const costs=['wood','stone','gold'].map(resource=>name(resource)+' '+p[resource]).join(' · ');
+ const shortages=['wood','stone','gold'].filter(resource=>v.resources[resource]<p[resource]).map(resource=>(p[resource]-v.resources[resource])+' more '+resource);
+ const prerequisite=p.requires?'Requires '+PROJECTS[p.requires].name+' — '+(v.levels[p.requires]?'met':'not met'):'';
+ const details=complete?'<small>Fully developed</small>':'<small>'+costs+'</small><br><small>'+p.benefit.replace('; visual and strategic preparation (tactical use later)','').replace('; tactical use later','')+'</small><br><small>'+duration(p.work)+'</small>'+(prerequisite?'<br><small>'+prerequisite+'</small>':'')+(held&&reason?'<br><small><b>'+ (reason==='Insufficient materials or gold'?'Requires '+shortages.join(', '):reason)+'</b></small>':'')+(held&&shortages.length&&reason!=='Insufficient materials or gold'?'<br><small>Requires '+shortages.join(', ')+'</small>':'');
+ return '<div class="line"><span>'+p.name+' · '+v.levels[k]+'/'+p.limit+'<br>'+details+'</span>'+(held?btn('Build','project','data-project="'+k+'"',!!reason):'')+'</div>';
+}).join('')+'<p>'+(v.project?PROJECTS[v.project.id].name+' — '+v.project.remaining+' work remaining · '+duration(v.project.remaining):'No construction underway')+'</p>';
 const labor=held?'<h3>Labor</h3>'+JOBS.map(([k,n])=>'<div class="line"><span>'+n+' '+v.orders[k]*10+'%</span>'+btn('−','labor','data-job="'+k+'" data-value="'+(v.orders[k]-1)+'"',v.orders[k]===0)+btn('+','labor','data-job="'+k+'" data-value="'+(v.orders[k]+1)+'"',JOBS.reduce((a,[j])=>a+v.orders[j],0)+session.production[selected].mine+session.production[selected].forge>=10)+'</div>').join('')+'<div class="line"><span>Tax '+v.orders.tax+'%</span>'+btn('−','tax','data-value="'+(v.orders.tax-1)+'"',v.orders.tax<=4)+btn('+','tax','data-value="'+(v.orders.tax+1)+'"',v.orders.tax>=20)+'</div>'+btn(v.orders.plant?'Leave fields fallow':'Plant next spring','plant','data-value="'+!v.orders.plant+'"'):'';
 const market=held?'<h3>Local market</h3>'+Object.entries(MARKET).map(([k,m])=>'<div class="line"><span>'+name(k)+' · '+m.lot+'</span>'+['buy','sell'].map(side=>btn(name(side)+' '+m[side]*m.lot,'trade','data-resource="'+k+'" data-side="'+side+'"',!!marketReason(v,k,side))).join('')+'</div>').join(''):'';
 const q=session.production[selected],free=10-JOBS.reduce((n,[k])=>n+v.orders[k],0)-q.mine-q.forge;
