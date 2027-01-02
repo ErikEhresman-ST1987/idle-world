@@ -9,7 +9,7 @@ const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 const clone=s=>JSON.parse(JSON.stringify(s));
 const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===k.length&&k.every(x=>Object.hasOwn(o,x));
 export function freshInfluence(){return Object.fromEntries(COUNTIES.map(c=>[c,Object.fromEntries(HOUSES.map(h=>[h,{score:0,lastAid:null,lastCommerce:null,lastDecay:null,lastDevelopment:null}]))]))}
-export function validateInfluence(s){check(exact(s,COUNTIES),'Invalid counties');for(const c of COUNTIES){check(exact(s[c],HOUSES),'Invalid houses');for(const h of HOUSES){const v=s[c][h];check(exact(v,['score','lastAid','lastCommerce','lastDecay','lastDevelopment'])&&Number.isSafeInteger(v.score)&&v.score>=0&&v.score<=100&&['lastAid','lastCommerce','lastDecay','lastDevelopment'].every(k=>v[k]===null||Number.isSafeInteger(v[k])&&v[k]>=0),'Invalid influence');}}return s}
+export function validateInfluence(s){check(exact(s,COUNTIES),'Invalid counties');for(const c of COUNTIES){check(exact(s[c],HOUSES),'Invalid houses');for(const h of HOUSES){const v=s[c][h];check((exact(v,['score','lastAid','lastCommerce','lastDecay','lastDevelopment'])||exact(v,['score','lastAid','lastCommerce','lastDecay','lastDevelopment','lastGift'])&&(v.lastGift===null||Number.isSafeInteger(v.lastGift)&&v.lastGift>=0))&&Number.isSafeInteger(v.score)&&v.score>=0&&v.score<=100&&['lastAid','lastCommerce','lastDecay','lastDevelopment'].every(k=>v[k]===null||Number.isSafeInteger(v[k])&&v[k]>=0),'Invalid influence');}}return s}
 export function aidQuote(region,influence,house,from,to){validateRegion(region);validateInfluence(influence);check(HOUSES.includes(house)&&COUNTIES.includes(from)&&COUNTIES.includes(to),'Invalid parties');const a=region.counties[from].economy,b=region.counties[to].economy,v=influence[to][house];let reason='';const need=Math.max(0,b.population*2-b.resources.grain),reserve=a.population*4,amount=Math.max(0,Math.min(40,need,a.resources.grain-reserve,capacity(b).grain-b.resources.grain));if(region.ownership.owners[from]!==house||region.ownership.owners[to]!==null||!neighbors(from).includes(to))reason='Requires adjacent independent county';else if(v.lastAid!==null&&region.turn-v.lastAid<3)reason='Recent assistance';else if(HOUSES.some(h=>influence[to][h].lastAid===region.turn))reason='County already accepted assistance this turn';else if(b.resources.grain>=b.population*1.5)reason='County has sufficient preventive grain stock';else if(amount<10)reason='No meaningful surplus or shortage';return {house,from,to,amount:reason?0:amount,gain:reason?0:Math.min(100-v.score,Math.floor(amount/5)),reason};}
 export function provideAid(region,influence,house,from,to,expected){const q=aidQuote(region,influence,house,from,to);check(!q.reason&&q.gain>0&&q.amount===expected,'Aid unavailable or quote changed');const r=clone(region),s=clone(influence);r.counties[from].economy.resources.grain-=q.amount;r.counties[to].economy.resources.grain+=q.amount;s[to][house].score+=q.gain;s[to][house].lastAid=r.turn;return {region:validateRegion(r),influence:validateInfluence(s),report:q};}
 export function aidCandidates(region,influence,house){return COUNTIES.filter(c=>region.ownership.owners[c]===house).flatMap(from=>neighbors(from).filter(to=>region.ownership.owners[to]===null).map(to=>aidQuote(region,influence,house,from,to))).filter(q=>!q.reason&&q.gain>0).sort((a,b)=>b.gain-a.gain||b.amount-a.amount);}
@@ -39,7 +39,7 @@ export function recognizedCommerce(region,influence,house,buyer,seller,resource,
 }
 export function ageInfluence(influence,turn){
  validateInfluence(influence);check(Number.isSafeInteger(turn)&&turn>=0,'Invalid turn');const s=clone(influence);
- for(const c of COUNTIES)for(const h of HOUSES){const v=s[c][h],last=Math.max(v.lastAid??0,v.lastCommerce??0,v.lastDecay??0,v.lastDevelopment??0);if(turn-last>=24){const steps=Math.floor((turn-last)/24);v.score=Math.max(0,v.score-steps);v.lastDecay=last+steps*24;}}
+ for(const c of COUNTIES)for(const h of HOUSES){const v=s[c][h],last=Math.max(v.lastAid??0,v.lastCommerce??0,v.lastDecay??0,v.lastDevelopment??0,v.lastGift??0);if(turn-last>=24){const steps=Math.floor((turn-last)/24);v.score=Math.max(0,v.score-steps);v.lastDecay=last+steps*24;}}
  return validateInfluence(s);
 }
 
@@ -77,4 +77,20 @@ export function recognizeTradeReceipts(region,influence,receipts){
   s[v.county][h].score+=v.gain;s[v.county][h].lastCommerce=q.turn;
  }
  return validateInfluence(s);
+}
+
+export const COUNTY_GIFT_COST=30,COUNTY_GIFT_COOLDOWN=12;
+export function countyGiftQuote(region,influence,house,from,to){
+ validateRegion(region);validateInfluence(influence);check(HOUSES.includes(house)&&COUNTIES.includes(from)&&COUNTIES.includes(to),'Invalid parties');
+ const a=region.counties[from].economy.resources,b=region.counties[to].economy.resources,v=influence[to][house],remaining=v.lastGift==null?0:Math.max(0,COUNTY_GIFT_COOLDOWN-(region.turn-v.lastGift));let reason='';
+ if(region.ownership.owners[from]!==house||region.ownership.owners[to]!==null||!neighbors(from).includes(to))reason='Requires adjacent independent county';
+ else if(remaining)reason='Available in '+remaining+' turns';
+ else if(a.gold<COUNTY_GIFT_COST)reason='Insufficient gold';
+ else if(v.score>=100)reason='Maximum goodwill';
+ return {house,from,to,cost:COUNTY_GIFT_COST,gain:reason?0:Math.min(2,100-v.score),remaining,reason};
+}
+export function provideCountyGift(region,influence,house,from,to,cost){
+ const q=countyGiftQuote(region,influence,house,from,to);check(!q.reason&&q.gain>0&&q.cost===cost,'Gift unavailable or quote changed');
+ const r=clone(region),s=clone(influence);r.counties[from].economy.resources.gold-=q.cost;r.counties[to].economy.resources.gold+=q.cost;s[to][house].score+=q.gain;s[to][house].lastGift=r.turn;
+ return {region:validateRegion(r),influence:validateInfluence(s),report:q};
 }
