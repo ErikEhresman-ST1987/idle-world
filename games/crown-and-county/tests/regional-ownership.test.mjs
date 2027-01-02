@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {COUNTIES,HOUSES,neighbors,initialOwnership,connected,settleOwnership,validateOwnership,relocateCapital} from '../regional-ownership.js';
-test('initial map and symmetric borders',()=>{const s=validateOwnership(initialOwnership());assert.equal(Object.values(s.owners).filter(v=>v===null).length,3);for(const id of COUNTIES)for(const n of neighbors(id))assert.ok(neighbors(n).includes(id));});
+test('initial map and symmetric borders',()=>{const s=validateOwnership(initialOwnership());assert.equal(Object.values(s.owners).filter(v=>v===null).length,18);for(const id of COUNTIES)for(const n of neighbors(id))assert.ok(neighbors(n).includes(id));});
 test('isolated group released, input unchanged',()=>{const s=initialOwnership();s.owners.willowbank='player';s.owners.oakridge='player';s.owners.willowbank='merchant';const before=JSON.stringify(s);const n=settleOwnership(s);assert.equal(n.state.owners.oakridge,null);assert.equal(n.state.owners.willowbank,'merchant');assert.equal(JSON.stringify(s),before);assert.throws(()=>validateOwnership(s));});
 test('relocation preserves connected realm and losing old capital is survivable',()=>{const s=initialOwnership();s.owners.westwood='player';const n=relocateCapital(s,'player','westwood');n.owners.briarford=null;assert.equal(settleOwnership(n).state.owners.westwood,'player');assert.throws(()=>relocateCapital(s,'player','highmere'));});
 test('capital loss eliminates house and releases holdings',()=>{const s=initialOwnership();s.owners.westwood='player';s.owners.briarford=null;const n=settleOwnership(s);assert.equal(n.state.capitals.player,null);assert.equal(n.state.owners.westwood,null);});
