@@ -37,3 +37,24 @@ export function advanceShipments(s){
  }
  s.shipments=remaining;return remaining;
 }
+
+ // Conservative internal logistics: one shipment per rival per turn, using real surplus.
+export function rivalShipments(s){
+ const list=s.shipments??=[];if(list.length>=1000)return;
+ for(const owner of HOUSES.filter(h=>h!=='player')){
+  if(list.length>=1000)break;
+  const held=COUNTIES.filter(id=>s.region.ownership.owners[id]===owner);
+  const reserve=(id,k)=>{const e=s.region.counties[id].economy,q=s.production[id],recipe=RECIPES[q.recipe];return k==='grain'?Math.min(capacity(e).grain,Math.ceil(e.population*2)):k==='iron'?Math.max(12,q.forge*recipe.iron):k==='wood'?Math.max(40,q.forge*recipe.wood):k==='stone'?40:12;};
+  let best=null;
+  for(const to of held)for(const resource of GOODS){
+   const incoming=list.filter(q=>q.owner===owner&&q.to===to&&q.resource===resource).reduce((n,q)=>n+q.amount,0);
+   const target=reserve(to,resource),need=target-stock(s,to,resource)[resource]-incoming;
+   if(need<=0)continue;
+   for(const from of held){if(from===to)continue;const surplus=stock(s,from,resource)[resource]-reserve(from,resource);if(surplus<=0)continue;const p=route(s.region,owner,from,to);if(!p)continue;
+    const amount=Math.min(need,surplus),score=amount/Math.max(1,target)/(p.length-1);
+    if(!best||score>best.score)best={from,to,resource,amount,score};
+   }
+  }
+  if(best){const {from,to,resource,amount}=best,id='rival-supply-'+owner+'-'+s.region.turn;if(!list.some(q=>q.id===id))dispatch(s,owner,{id,from,to,resource,amount});}
+ }
+}
